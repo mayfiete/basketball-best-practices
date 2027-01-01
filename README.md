@@ -1,6 +1,6 @@
 # Basketball best practices
 
-A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. Dribbling has the six numbered moves, the 15-minute Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
+A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. Dribbling has the six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
 
 ## Try it on your own computer
 
@@ -25,7 +25,7 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 | A skill page: its cues, rules and drills | `content/shooting.json`, `passing.json`, `defense.json`, `cardio.json`. `where` is `home` or `practice`. A new drill also needs a line in `content/videos.json`. |
 | The cues, rules and move how-tos on the dribbling page | `content/dribbling.json` |
 | Dribbling drills and the home plan | `content/practice.json` |
-| The recording | Put the new mp3 in `media/`, replace `content/drills.json` with the one it was made from, then update the file name and `timings` in `content/recording.json`. |
+| The recording: its pace, words and reminders | Edit `content/drills.json`, then run `tools/make-recording.py`. It makes the mp3, the drill sheet and the `timings` in `content/recording.json`. Setup is at the top of that file. `every` is the seconds between calls, and `slot` is the seconds for a trip through the cones. Delete the old mp3 if the name changes. |
 | Example videos | `content/videos.json`, as below |
 | The homework form's words, weeks and choices | `content/homework.json` |
 | The advanced section: what unlocks it, its levels, drills and sources | `content/advanced.json` |

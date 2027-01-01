@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Dribbling | Basketball Best Practices</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Hear a number, make the move. Our team's 15-minute ball handling workout, six numbered moves, practice drills and rules.">
+<meta name="description" content="Hear a number, make the move. Our team's {{minutes}}-minute ball handling workout, six numbered moves, practice drills and rules.">
 <meta name="theme-color" content="#131a3a">
 <link rel="icon" href="{{icon}}">
 <style>{{css}}</style>
@@ -16,13 +16,13 @@
 <header id="top" class="band paint hero">
   <div class="words">
     <h1>Dribbling</h1>
-    <p><b>Hear a number. Make the move.</b> Our team's ball handling workout: six moves, 15 minutes, one voice calling them out.</p>
+    <p><b>Hear a number. Make the move.</b> Our team's ball handling workout: six moves, {{minutes}} minutes, one voice calling them out.</p>
     <div class="acts"><button id="start" class="go"><span class="tri"></span>Start the workout</button><a class="btn ghost" href="media/{{sheet}}" download>Drill sheet (PDF)</a></div>
   </div>
   <section id="board" aria-label="Call board">
     <div class="now"><p id="tag">Six moves</p><div id="nums" class="nums"></div><div><p id="note"></p><p id="next"></p></div></div>
     <audio id="audio" controls preload="metadata" src="media/{{audio}}"></audio>
-    <div class="scrub"><div class="parts" aria-hidden="true">{{strip}}</div><input id="seek" type="range" min="0" max="900" value="0" step="1" aria-label="Place in the workout"></div>
+    <div class="scrub"><div class="parts" aria-hidden="true">{{strip}}</div><input id="seek" type="range" min="0" max="{{seconds}}" value="0" step="1" aria-label="Place in the workout"></div>
     <div class="ctl"><p><span id="time">0:00</span> of {{length}}</p><div>
       <button id="back" aria-label="Back 15 seconds">-15</button>
       <button id="play" class="round" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l15-9z"/></svg></button>
@@ -53,10 +53,10 @@
 
 <section id="workout" class="band floor">
   <h2>What the voice will call</h2>
-  <p>One whistle means go. Two mean stop. Between calls, keep pounding the ball.</p>
+  <p>One whistle means go. Two mean stop. Between calls, keep pounding the ball. Halfway through each set, the voice reminds you what the numbers are.</p>
   <ul class="need"><li>A ball</li><li>Water</li><li>A hoop</li><li>4 cones, or shoes, or bottles</li></ul>
   <div class="levels">{{levels}}</div>
-  <p class="foot">No signal at the gym? <a href="media/{{audio}}" download>Save the recording</a> (14 MB) or print the <a href="media/{{sheet}}" download>drill sheet</a>.</p>
+  <p class="foot">No signal at the gym? <a href="media/{{audio}}" download>Save the recording</a> ({{size}} MB) or print the <a href="media/{{sheet}}" download>drill sheet</a>.</p>
 </section>
 
 <section id="cues" class="band paint">

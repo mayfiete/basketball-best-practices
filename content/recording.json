@@ -1,20 +1,20 @@
 {
   "title": "Build Your Bag",
-  "about": "A 15-minute ball handling workout. A coach's voice calls the numbers, you make the moves.",
-  "audio": "build-your-bag-15-min.mp3",
+  "about": "A ball handling workout. A coach's voice calls the numbers, you make the moves.",
+  "audio": "build-your-bag-24-min.mp3",
   "sheet": "build-your-bag-drill-sheet.pdf",
-  "length": 900,
+  "length": 1426,
   "timings": {
-    "singles": [45, 74.5, 97.2, 118.5, 146.7],
-    "pairs": [169, 196.8, 220.6, 243.2, 266.2, 288.5],
-    "break1": [311],
-    "cones1": [348, 373.2, 390.5, 408],
-    "combos": [426, 455.1, 480.5, 504.8, 529.2],
-    "break2": [566],
-    "cones2": [602, 626, 644.5, 663],
-    "react": [681, 719, 750],
-    "break3": [783],
-    "finish": [819, 840.6, 857.7, 874.8]
+    "singles": [51.9, 96.4, 133.1, 167.7, 214.8],
+    "pairs": [249.3, 297.0, 342.5, 380.5, 418.7, 456.0],
+    "break1": [493.5],
+    "cones1": [530.8, 565.7, 592.2, 618.7],
+    "combos": [647.2, 695.9, 739.8, 782.5, 825.2],
+    "break2": [897.1],
+    "cones2": [933.7, 966.7, 995.2, 1023.7],
+    "react": [1050.9, 1115.9, 1174.4],
+    "break3": [1234.8],
+    "finish": [1272.7, 1310.8, 1344.9, 1378.8]
   },
-  "end": 889.9
+  "end": 1413.7
 }

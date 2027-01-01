@@ -14,7 +14,7 @@
       { "id": "g-5", "text": "Move 5: 10 clean in a row, eyes up" },
       { "id": "g-6", "text": "Move 6: 10 clean in a row, eyes up" },
       { "id": "g-layups", "text": "3 right-hand layups and 3 left-hand layups" },
-      { "id": "g-workout", "text": "The whole 15-minute workout, start to finish", "auto": "workout" }
+      { "id": "g-workout", "text": "The whole workout, start to finish", "auto": "workout" }
     ]
   },
   "levels": [

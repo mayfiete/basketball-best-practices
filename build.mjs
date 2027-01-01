@@ -1,5 +1,5 @@
 // Turns the files in content/ into the pages in dist/: home, and one for each skill. Run: npm run build
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync, readdirSync } from 'node:fs';
 
 const at = p => new URL(p, import.meta.url);
 const json = f => JSON.parse(readFileSync(at(`content/${f}.json`), 'utf8'));
@@ -172,7 +172,7 @@ const fill = {
   hwWeeks: Array.from({ length: homework.weeks }, (_, i) => `<label><input type="radio" name="hwweek" value="${i + 1}" id="hww-${i + 1}"><span>${i + 1}</span></label>`).join(''),
   hwDid: homework.did.map(d => `<label><input type="checkbox" value="${esc(d.id)}" id="hwd-${esc(d.id)}"><span>${esc(d.text)}</span></label>`).join(''),
   gateTitle: esc(advanced.gate.title), gateHow: esc(advanced.gate.how), gate: advanced.gate.checks.map(check).join(''), advLevels,
-  recTitle: esc(rec.title), recAbout: esc(rec.about), audio: esc(rec.audio), sheet: esc(rec.sheet), length: clock(rec.length),
+  recTitle: esc(rec.title), recAbout: esc(rec.about), audio: esc(rec.audio), sheet: esc(rec.sheet), length: clock(rec.length), seconds: rec.length, minutes: Math.round(rec.length / 60), size: Math.round(statSync(at(`media/${rec.audio}`)).size / 1e6),
   track: JSON.stringify([...track, ...(rec.end ? [{ t: rec.end, tag: 'Finish', hand: '', rows: [], note: 'Great work today', id: '' }] : [])]).replace(/</g, '\\u003c'),
 };
 const into = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => {

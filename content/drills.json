@@ -1,38 +1,55 @@
 {
-  "title": "Build Your Bag: 15-minute ball handling workout",
+  "title": "Build Your Bag: ball handling workout",
   "moves": {
-    "1": {"name": "Between the legs, right to left", "from": "R", "to": "L"},
-    "2": {"name": "Between the legs, left to right", "from": "L", "to": "R"},
-    "3": {"name": "Crossover", "from": "either", "to": "other"},
-    "4": {"name": "Behind the back", "from": "either", "to": "other"},
-    "5": {"name": "Inside outside, right hand only", "from": "R", "to": "R"},
-    "6": {"name": "Inside outside, left hand only", "from": "L", "to": "L"}
+    "1": {"name": "Between the legs, right to left", "say": "right to left between the legs", "from": "R", "to": "L"},
+    "2": {"name": "Between the legs, left to right", "say": "left to right between the legs", "from": "L", "to": "R"},
+    "3": {"name": "Crossover", "say": "normal crossover", "from": "either", "to": "other"},
+    "4": {"name": "Behind the back", "say": "behind the back", "from": "either", "to": "other"},
+    "5": {"name": "Inside outside, right hand only", "say": "right hand inside outside", "from": "R", "to": "R"},
+    "6": {"name": "Inside outside, left hand only", "say": "left hand inside outside", "from": "L", "to": "L"}
   },
+  "intro": [
+    "Welcome. Today we build your bag.",
+    "You need a ball, a hoop and four cones. Shoes or water bottles work too.",
+    "Put the first cone at the free throw line. Line up the other three going back toward half court, two big steps apart.",
+    "Pause me here if you need time to set up.",
+    "Every move has a number.",
+    "One, between your legs, right to left. Two, between your legs, left to right. Three, crossover.",
+    "Four, behind the back. Five, right hand only, inside outside. And six, left hand only, inside outside.",
+    "One whistle means go. Two whistles mean stop. Between calls, keep pounding the ball.",
+    "Halfway through each set, I'll remind you what the numbers are. Keep your dribble alive while I talk."
+  ],
+  "outro": [
+    "That's it. That's your bag.",
+    "You just worked both hands for {minutes} minutes.",
+    "Do this again and the numbers start to feel automatic.",
+    "Great work today."
+  ],
   "blocks": [
     {"id": "singles", "title": "Level 1: One move at a time", "type": "called",
      "say": "Level one. One move at a time. Pound the ball between every call.",
      "sets": [
-      {"start": "R", "loop": [5], "calls": 6, "every": 2.2, "say": "Ball in your right hand. Number five is inside outside. Push it out, pull it back, same hand."},
-      {"start": "L", "loop": [6], "calls": 6, "every": 2.2, "say": "Now your left hand. Number six is the same move on this side."},
-      {"start": "R", "loop": [3], "calls": 6, "every": 2.0, "say": "Right hand. Three is the crossover. Keep it below your knees."},
-      {"start": "R", "loop": [1, 2], "calls": 8, "every": 2.0, "say": "Right hand. One goes between your legs, right to left. Two brings it back. Split your feet and stay low."},
-      {"start": "R", "loop": [4], "calls": 6, "every": 2.0, "say": "Right hand. Four is behind the back. Wrap it all the way around."}
+      {"start": "R", "loop": [5], "calls": 6, "every": 3.2, "say": "Ball in your right hand. Number five is inside outside. Push it out, pull it back, same hand."},
+      {"start": "L", "loop": [6], "calls": 6, "every": 3.2, "say": "Now your left hand. Number six is the same move on this side."},
+      {"start": "R", "loop": [3], "calls": 6, "every": 3.0, "say": "Right hand. Three is the crossover. Keep it below your knees."},
+      {"start": "R", "loop": [1, 2], "calls": 8, "every": 3.0, "say": "Right hand. One goes between your legs, right to left. Two brings it back. Split your feet and stay low."},
+      {"start": "R", "loop": [4], "calls": 6, "every": 3.0, "say": "Right hand. Four is behind the back. Wrap it all the way around."}
      ]},
     {"id": "pairs", "title": "Level 2: Two moves together", "type": "called",
      "say": "Level two. Now we put two moves together.",
      "sets": [
-      {"start": "R", "loop": [5, 3, 6, 3], "calls": 8, "every": 1.8, "cue": "Eyes up.", "say": "Right hand. Five three. Then six three."},
-      {"start": "R", "loop": [5, 1, 6, 2], "calls": 8, "every": 1.8, "cue": "Stay low.", "say": "Right hand. Five one. Then six two."},
-      {"start": "R", "loop": [3, 2], "calls": 8, "every": 1.7, "cue": "Push the ball hard.", "say": "Right hand. Three two."},
-      {"start": "L", "loop": [3, 1], "calls": 8, "every": 1.7, "cue": "Same thing, other side.", "say": "Left hand. Three one."},
-      {"start": "R", "loop": [1, 4], "calls": 8, "every": 1.7, "cue": "Eyes up.", "say": "Right hand. One four."},
-      {"start": "L", "loop": [2, 4], "calls": 8, "every": 1.7, "cue": "Nice and tight.", "say": "Left hand. Two four."}
+      {"start": "R", "loop": [5, 3, 6, 3], "calls": 8, "every": 2.7, "cue": "Eyes up.", "say": "Right hand. Five three. Then six three."},
+      {"start": "R", "loop": [5, 1, 6, 2], "calls": 8, "every": 2.7, "cue": "Stay low.", "say": "Right hand. Five one. Then six two."},
+      {"start": "R", "loop": [3, 2], "calls": 8, "every": 2.6, "cue": "Push the ball hard.", "say": "Right hand. Three two."},
+      {"start": "L", "loop": [3, 1], "calls": 8, "every": 2.6, "cue": "Same thing, other side.", "say": "Left hand. Three one."},
+      {"start": "R", "loop": [1, 4], "calls": 8, "every": 2.6, "cue": "Eyes up.", "say": "Right hand. One four."},
+      {"start": "L", "loop": [2, 4], "calls": 8, "every": 2.6, "cue": "Nice and tight.", "say": "Left hand. Two four."}
      ]},
     {"id": "break1", "title": "Break 1", "type": "break",
      "say": "Break time. Get some water. You've got all six moves now.",
      "mid": "Next, the cones. Start at the one farthest from the hoop. Do your move at every cone, then finish with a layup.",
      "end": "Put the water down. Head to your far cone."},
-    {"id": "cones1", "title": "Level 3: Cones and layups, one move per cone", "type": "trips", "slot": 17.0,
+    {"id": "cones1", "title": "Level 3: Cones and layups, one move per cone", "type": "trips", "slot": 25,
      "say": "Level three. One move at each cone, then a layup. Get your rebound and dribble back to the far cone every time.",
      "sets": [
       {"start": "R", "cones": [[3], [3], [3], [3]], "say": "Start right hand. Three at every cone. Finish on the right."},
@@ -43,17 +60,17 @@
     {"id": "combos", "title": "Level 4: Three and four move combos", "type": "called",
      "say": "Level four. Stay in one spot. Longer combos, and a little faster.",
      "sets": [
-      {"start": "R", "loop": [5, 3, 2], "calls": 6, "every": 1.5, "own": 5, "cue": "Sell the fake.", "say": "Right hand. Five, three, two."},
-      {"start": "L", "loop": [6, 3, 1], "calls": 6, "every": 1.5, "own": 5, "cue": "Left hand works just as hard.", "say": "Left hand. Six, three, one."},
-      {"start": "R", "loop": [5, 1, 4], "calls": 6, "every": 1.5, "own": 5, "cue": "Eyes up.", "say": "Right hand. Five, one, four."},
-      {"start": "L", "loop": [6, 2, 4], "calls": 6, "every": 1.5, "own": 5, "cue": "Stay low.", "say": "Left hand. Six, two, four."},
-      {"start": "R", "loop": [5, 3, 2, 4, 6, 3, 1, 4], "calls": 16, "every": 1.5, "cue": "Run it again.", "say": "Big one. Right hand. Five, three, two, four. Then the other side. Six, three, one, four."}
+      {"start": "R", "loop": [5, 3, 2], "calls": 6, "every": 2.3, "own": 8, "cue": "Sell the fake.", "say": "Right hand. Five, three, two."},
+      {"start": "L", "loop": [6, 3, 1], "calls": 6, "every": 2.3, "own": 8, "cue": "Left hand works just as hard.", "say": "Left hand. Six, three, one."},
+      {"start": "R", "loop": [5, 1, 4], "calls": 6, "every": 2.3, "own": 8, "cue": "Eyes up.", "say": "Right hand. Five, one, four."},
+      {"start": "L", "loop": [6, 2, 4], "calls": 6, "every": 2.3, "own": 8, "cue": "Stay low.", "say": "Left hand. Six, two, four."},
+      {"start": "R", "loop": [5, 3, 2, 4, 6, 3, 1, 4], "calls": 16, "every": 2.3, "cue": "Run it again.", "say": "Big one. Right hand. Five, three, two, four. Then the other side. Six, three, one, four."}
      ]},
     {"id": "break2", "title": "Break 2", "type": "break",
      "say": "Break. Water. Shake out your hands. That was the hard part, and you hung in there.",
      "mid": "Next, back to the cones. This time it's a whole combo at every cone. Go slow enough to keep the ball, then explode to the hoop.",
      "end": "Water down. Back to your far cone."},
-    {"id": "cones2", "title": "Level 5: Combos at every cone, then a layup", "type": "trips", "slot": 18.0,
+    {"id": "cones2", "title": "Level 5: Combos at every cone, then a layup", "type": "trips", "slot": 27,
      "say": "Level five. Same path, but a combo at every cone.",
      "sets": [
       {"start": "R", "cones": [[3, 2], [3, 2], [3, 2], [3, 2]], "say": "Start right hand. Three two at every cone. Finish on the right."},
@@ -64,21 +81,21 @@
     {"id": "react", "title": "Level 6: React to the call", "type": "random",
      "say": "Level six. Stay in one spot. No pattern now. Just listen and react. If you lose the ball, grab it and jump back in.",
      "sets": [
-      {"start": "R", "seq": [3, 2, 5, 1, 6, 4, 5, 3, 6, 2], "every": 2.1, "say": "Start right hand."},
-      {"start": "L", "seq": [6, 3, 1, 4, 3, 2, 5, 4, 6, 2, 1, 3], "every": 1.8, "say": "Left hand. A little faster."},
-      {"start": "R", "seq": [1, 4, 5, 3, 2, 3, 6, 4, 1, 6, 2, 4, 3, 5], "every": 1.6, "say": "Last one. Right hand. Fastest yet."}
+      {"start": "R", "seq": [3, 2, 5, 1, 6, 4, 5, 3, 6, 2], "every": 3.0, "say": "Start right hand."},
+      {"start": "L", "seq": [6, 3, 1, 4, 3, 2, 5, 4, 6, 2, 1, 3], "every": 2.7, "say": "Left hand. A little faster."},
+      {"start": "R", "seq": [1, 4, 5, 3, 2, 3, 6, 4, 1, 6, 2, 4, 3, 5], "every": 2.4, "say": "Last one. Right hand. Fastest yet."}
      ]},
     {"id": "break3", "title": "Break 3", "type": "break",
      "say": "Last break. Water. Slow your breathing down.",
-     "mid": "For the finish, stand just behind the cone closest to the hoop. I'll call four moves. When I say go, attack for a layup on the side your ball is on.",
+     "mid": "For the finish, stand just behind the cone closest to the hoop. I'll tell you the four moves, then call them. When I say go, attack for a layup on the side your ball is on.",
      "end": "Water down. Step up to the cone closest to the hoop."},
     {"id": "finish", "title": "Level 7: Combo and go", "type": "go",
      "say": "Level seven. Four moves, then attack the rim.",
      "sets": [
-      {"start": "R", "seq": [5, 3, 2, 4], "every": 1.5, "say": "Right hand.", "go": "Go! Left side."},
-      {"start": "L", "seq": [6, 3, 1, 4], "every": 1.5, "say": "Left hand.", "go": "Go! Right side."},
-      {"start": "R", "seq": [3, 2, 4, 6], "every": 1.4, "say": "Right hand. Two more.", "go": "Go! Left side."},
-      {"start": "L", "seq": [3, 1, 4, 5], "every": 1.4, "say": "Left hand. Last one. Make it count.", "go": "Go! Right side."}
+      {"start": "R", "seq": [5, 3, 2, 4], "every": 2.3, "say": "Right hand.", "go": "Go! Left side."},
+      {"start": "L", "seq": [6, 3, 1, 4], "every": 2.3, "say": "Left hand.", "go": "Go! Right side."},
+      {"start": "R", "seq": [3, 2, 4, 6], "every": 2.1, "say": "Right hand. Two more.", "go": "Go! Left side."},
+      {"start": "L", "seq": [3, 1, 4, 5], "every": 2.1, "say": "Left hand. Last one. Make it count.", "go": "Go! Right side."}
      ]}
   ]
 }
