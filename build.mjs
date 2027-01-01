@@ -1,5 +1,6 @@
 // Turns the files in content/ into one page in dist/. Run: npm run build
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const at = p => new URL(p, import.meta.url);
 const json = f => JSON.parse(readFileSync(at(`content/${f}.json`), 'utf8'));
@@ -8,7 +9,7 @@ const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const HAND = { R: 'Right', L: 'Left' };
 
-const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), videos = json('videos');
+const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), homework = json('homework'), videos = json('videos');
 const skills = []; // every skill that gets its own example video
 
 /* ---------- example videos ---------- */
@@ -124,10 +125,13 @@ const unknown = Object.keys(videos).filter(k => !skills.some(s => s.id === k));
 if (unknown.length) throw Error(`content/videos.json has lines for skills that aren't on the page: ${unknown}`);
 
 const fill = {
-  css: readFileSync(at('src/style.css'), 'utf8'), js: ['player', 'video', 'unlock'].map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n'),
+  css: readFileSync(at('src/style.css'), 'utf8'), js: ['player', 'video', 'unlock', 'homework'].map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n'),
   levels, moves, rules: ruleCards, groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
+  hwTitle: esc(homework.title), hwIntro: esc(homework.intro), hwSure: esc(homework.sure), hwVideoHelp: esc(homework.videoHelp), hwPrivacy: esc(homework.privacy),
+  hwWeeks: Array.from({ length: homework.weeks }, (_, i) => `<label><input type="radio" name="hwweek" value="${i + 1}" id="hww-${i + 1}"><span>${i + 1}</span></label>`).join(''),
+  hwDid: homework.did.map(d => `<label><input type="checkbox" value="${esc(d.id)}" id="hwd-${esc(d.id)}"><span>${esc(d.text)}</span></label>`).join(''),
   gateTitle: esc(advanced.gate.title), gateHow: esc(advanced.gate.how), gate: advanced.gate.checks.map(check).join(''), advLevels,
   recTitle: esc(rec.title), recAbout: esc(rec.about), audio: esc(rec.audio), sheet: esc(rec.sheet), length: clock(rec.length),
   track: JSON.stringify([...track, ...(rec.end ? [{ t: rec.end, tag: 'Finish', hand: '', rows: [], note: 'Great work today', id: '' }] : [])]).replace(/</g, '\\u003c'),
@@ -137,10 +141,15 @@ const html = readFileSync(at('src/page.html'), 'utf8').replace(/\{\{(\w+)\}\}/g,
   return fill[k];
 });
 
-for (const f of [rec.audio, rec.sheet]) if (!existsSync(at(`media/${f}`))) throw Error(`media/${f} is missing`);
-rmSync(at('dist'), { recursive: true, force: true });
-mkdirSync(at('dist'), { recursive: true });
-cpSync(at('media'), at('dist/media'), { recursive: true });
-cpSync(at('src/fonts'), at('dist/fonts'), { recursive: true });
-writeFileSync(at('dist/index.html'), html);
-console.log(`Built dist/index.html: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);
+// Tests import this file for its checks, and only running it writes dist/
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const f of [rec.audio, rec.sheet]) if (!existsSync(at(`media/${f}`))) throw Error(`media/${f} is missing`);
+  rmSync(at('dist'), { recursive: true, force: true });
+  mkdirSync(at('dist'), { recursive: true });
+  cpSync(at('media'), at('dist/media'), { recursive: true });
+  cpSync(at('src/fonts'), at('dist/fonts'), { recursive: true });
+  writeFileSync(at('dist/index.html'), html);
+  writeFileSync(at('dist/coach.html'), readFileSync(at('src/coach.html'), 'utf8').replace('{{css}}', () => fill.css + readFileSync(at('src/coach.css'), 'utf8')));
+  cpSync(at('src/coach.js'), at('dist/coach.js'));
+  console.log(`Built dist/index.html: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);
+}

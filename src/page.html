@@ -11,7 +11,7 @@
 <style>{{css}}</style>
 </head>
 <body>
-<nav><a href="#top"><b>Build Your Bag</b></a><div><a href="#workout">Workout</a><a href="#rules">Rules</a><a href="#drills">Drills</a><a href="#advanced">Advanced</a></div></nav>
+<nav><a href="#top"><b>Build Your Bag</b></a><div><a href="#workout">Workout</a><a href="#rules">Rules</a><a href="#drills">Drills</a><a href="#homework" id="hwlink" hidden>Homework</a><a href="#advanced">Advanced</a></div></nav>
 
 <header id="top" class="band hero">
   <div class="words">
@@ -70,6 +70,23 @@
     <ol>{{home}}</ol>
   </div>
   <div class="check"><h3>{{checkTitle}}</h3><ul>{{tests}}</ul><p>{{checkNote}}</p></div>
+</section>
+
+<section id="homework" class="band maple" hidden>
+  <h2>{{hwTitle}}</h2>
+  <p>{{hwIntro}}</p>
+  <form id="hwform" novalidate>
+    <label class="field" for="hwcode">Your player code<input id="hwcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14"></label>
+    <fieldset><legend>Week</legend><div class="picks">{{hwWeeks}}</div></fieldset>
+    <fieldset><legend>What I did</legend><div class="picks wide">{{hwDid}}</div></fieldset>
+    <div id="hwvideo" hidden><label class="field" for="hwfile">Add a video if you want<input id="hwfile" type="file" accept="video/*"></label><p class="foot">{{hwVideoHelp}}</p></div>
+    <label class="sure"><input id="hwsure" type="checkbox"><span>{{hwSure}}</span></label>
+    <button id="hwsend" class="go">Send it to Coach</button>
+    <progress id="hwbar" max="100" value="0" aria-label="Video upload" hidden></progress>
+    <p id="hwsay" role="status"></p>
+    <button id="hwretry" type="button" hidden>Try the video again</button>
+  </form>
+  <p class="foot" id="hwprivacy" data-text="{{hwPrivacy}}"></p>
 </section>
 
 <section id="advanced" class="band night">

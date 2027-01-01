@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { endHand, readVideo } from './build.mjs';
-import { server } from './server.mjs';
+import { createHomework } from './homework.mjs';
+import { makeServer } from './server.mjs';
+
+const server = makeServer(createHomework({}));
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const drills = JSON.parse(read('content/drills.json')), rec = JSON.parse(read('content/recording.json')), html = read('dist/index.html');

@@ -1,0 +1,17 @@
+{
+  "title": "Turn in your homework",
+  "intro": "Send this each time you finish. It takes 20 seconds.",
+  "weeks": 7,
+  "goal": 4,
+  "videoSeconds": 30,
+  "did": [
+    { "id": "recording", "text": "Build Your Bag recording" },
+    { "id": "pound", "text": "Pound series" },
+    { "id": "moves", "text": "Moves 1 to 4" },
+    { "id": "weak", "text": "Weak hand, walking or jogging" },
+    { "id": "week", "text": "This week's move at full speed" }
+  ],
+  "sure": "I did this homework myself.",
+  "videoHelp": "30 seconds or less. Film only you. Show the ball and your feet, your face doesn't need to be in it.",
+  "privacy": "Coach sees your code, the week, what you ticked and your video. Nobody else on this site can. Videos are deleted after {days} days. You or your parent can ask Coach to delete anything sooner."
+}
