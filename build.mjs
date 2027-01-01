@@ -104,9 +104,12 @@ const moves = Object.entries(drills.moves).map(([n, m]) => {
 }).join('');
 
 /* ---------- the rest ---------- */
+const steps = d => `<ol>${d.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>`;
+const drill = (d, group) => `<article class="drill"><h4>${esc(d.name)}</h4><p class="dose">${esc(d.dose)}</p>${steps(d)}${video(d.id, d.name, group)}</article>`;
+const howTo = PAGES[0].moves.map(m => `<li><div><div class="nums"><p>${chips(m.nums)}</p></div><h3>${esc(m.name)}</h3></div><div class="drill">${steps(m)}<p class="fix">${esc(m.fix)}</p></div></li>`).join('');
 const bullets = items => items.map(i => `<li>${rich(i)}</li>`).join('');
 const ruleRows = list => list.map(r => `<li${r.pending ? ' class="pending"' : ''}><h3>${esc(r.title)}</h3>${r.pending ? `<p>${esc(r.pending)}</p>` : `<ul class="lines">${bullets(r.items)}</ul>`}</li>`).join('');
-const groups = practice.groups.map(g => `<section><h3>${esc(g.title)}</h3><div>${g.drills.map(d => `<article class="drill"><h4>${esc(d.name)}</h4><p>${esc(d.how)}</p>${video(d.id, d.name)}</article>`).join('')}</div></section>`).join('');
+const groups = practice.groups.map(g => `<section><h3>${esc(g.title)}</h3><div>${g.drills.map(d => drill(d)).join('')}</div></section>`).join('');
 const total = practice.home.steps.reduce((a, s) => a + s.min, 0);
 const home = practice.home.steps.map(s => `<li style="flex-grow:${s.min}"><b>${s.min} min</b>${esc(s.what)}</li>`).join('');
 const tests = practice.check.tests.map(t => `<li><b>${esc(t.name)}</b> ${esc(t.how)}</li>`).join('');
@@ -126,11 +129,10 @@ const advLevels = advanced.levels.map((l, i) => `<article class="adv" id="${l.id
 <fieldset class="ready"><legend>${i + 1 < advanced.levels.length ? `Ready for level ${i + 2} when you can do` : 'Finished when you can do'}</legend><ul>${l.ready.map(check).join('')}</ul></fieldset></div></article>`).join('');
 
 /* ---------- the other skill pages ---------- */
-const steps = d => `<ol>${d.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>`;
 const WHERE = { home: 'On your own', practice: 'At practice' };
 const skillDrills = p => {
   for (const d of p.drills) if (!WHERE[d.where]) throw Error(`"where" for "${d.id}" has to be one of: ${Object.keys(WHERE).join(', ')}`);
-  return Object.entries(WHERE).map(([where, title]) => `<section><h3>${title}</h3><div>${p.drills.filter(d => d.where === where).map(d => `<article class="drill"><h4>${esc(d.name)}</h4><p class="dose">${esc(d.dose)}</p>${steps(d)}${video(d.id, d.name, p.title)}</article>`).join('')}</div></section>`).join('');
+  return Object.entries(WHERE).map(([where, title]) => `<section><h3>${title}</h3><div>${p.drills.filter(d => d.where === where).map(d => drill(d, p.title)).join('')}</div></section>`).join('');
 };
 const drillsFor = Object.fromEntries(PAGES.slice(1).map(p => [p.id, skillDrills(p)])); // lists their video spots, so it comes before the check below
 
@@ -163,7 +165,7 @@ const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
 const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div></nav>`;
 const fill = {
   css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'video', 'unlock', 'homework'),
-  levels, strip, moves, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
+  levels, strip, moves, howTo, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
   hwTitle: esc(homework.title), hwIntro: esc(homework.intro), hwSure: esc(homework.sure), hwVideoHelp: esc(homework.videoHelp), hwPrivacy: esc(homework.privacy),

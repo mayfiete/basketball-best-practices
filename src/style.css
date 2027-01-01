@@ -99,6 +99,8 @@ nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-
 .moves svg{display:block;flex:1 1 0;max-width:200px;margin-left:auto}.moves text{font:600 13px var(--body);fill:currentColor}
 .moves h3,.moves .soon{flex:0 0 100%}.moves .soon{margin-top:var(--s1)}.moves .watch{margin-block:10px}
 
+#how{margin-top:var(--s6)}#how .nums{margin-bottom:var(--s3)}#how .drill{align-items:center;border:0;padding:0}#how ol{margin-top:0}.fix{background:var(--tint);border-radius:var(--r-small);padding:var(--s3) var(--s4)}
+
 /* ---------- what's on the recording ---------- */
 .need{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);margin-top:var(--s5);font-weight:600}.need li{flex:none;max-width:100%;display:flex;align-items:center;gap:10px}.need li::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--ball)}
 .levels{columns:2;column-gap:var(--s4);margin-top:var(--s5)}

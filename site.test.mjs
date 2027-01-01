@@ -25,6 +25,13 @@ test('every sequence on the page matches drills.json', () => {
   }
 });
 
+test('every move has steps, and every dribbling drill has reps and steps', () => {
+  const { moves } = JSON.parse(read('content/dribbling.json')), { groups } = JSON.parse(read('content/practice.json'));
+  assert.deepEqual(moves.flatMap(m => m.nums).sort(), Object.keys(drills.moves).map(Number));
+  for (const m of moves) assert.ok(m.how.length && m.fix, m.name);
+  for (const d of groups.flatMap(g => g.drills)) assert.ok(d.dose && Array.isArray(d.how) && d.how.length, d.id);
+});
+
 test('impossible sequences are refused', () => {
   assert.throws(() => endHand('L', [1]));
   assert.equal(endHand('R', [5, 3, 2, 4]), 'L');

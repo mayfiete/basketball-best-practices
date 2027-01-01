@@ -6,11 +6,63 @@
   "cues": [
     "**Eyes up.** See the court, not the ball.",
     "**Stay low.** Cross over below your knees.",
-    "**Push the ball hard,** with both hands."
+    "**Push the ball hard.** Use both hands."
   ],
   "rules": [
     "**10 seconds** to get over half court, starting with game 2. Then don't go back.",
     "**5 seconds** is the most you can dribble in place when you're closely guarded.",
     "**1 step** is the most you can take without dribbling."
+  ],
+  "moves": [
+    {
+      "nums": [
+        1,
+        2
+      ],
+      "name": "Between the legs",
+      "how": [
+        "Start with the ball in your right hand and your left foot in front. That's move 1.",
+        "Bend your knees and bounce the ball hard through the gap, halfway between your feet.",
+        "Catch it low with your left hand. Move 2 is the same thing coming back, with your right foot in front."
+      ],
+      "fix": "Hitting your leg? Step wider and get lower."
+    },
+    {
+      "nums": [
+        3
+      ],
+      "name": "Crossover",
+      "how": [
+        "Pound the ball once by your side.",
+        "Snap it across your body, below your knees.",
+        "Have your other hand low and waiting, then push off and go."
+      ],
+      "fix": "Losing it? Keep the bounce short and close to you."
+    },
+    {
+      "nums": [
+        4
+      ],
+      "name": "Behind the back",
+      "how": [
+        "Bring the ball back beside your hip.",
+        "Wrap your hand around it and push it behind you, toward your other foot.",
+        "Pick it up with your other hand as it comes forward."
+      ],
+      "fix": "Ball hitting your heels? Push it more sideways, and keep your chest up."
+    },
+    {
+      "nums": [
+        5,
+        6
+      ],
+      "name": "Inside outside",
+      "how": [
+        "Start with the ball in your right hand for move 5, or your left for move 6.",
+        "Roll your hand over the top and push the ball in, like you're crossing over. Lean your shoulders that way too.",
+        "Roll your hand to the inside of the ball and push it back out. It never changes hands."
+      ],
+      "fix": "Keep your hand on top of the ball, never under it. Under is a carry."
+    }
   ]
 }
