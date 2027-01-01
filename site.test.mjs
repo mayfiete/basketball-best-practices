@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { endHand } from './build.mjs';
+import { endHand, readVideo } from './build.mjs';
 import { server } from './server.mjs';
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -33,6 +33,28 @@ test('timings, when present, cover every set in order', () => {
   });
   assert.deepEqual(all, [...all].sort((a, b) => a - b));
   assert.ok(all.at(-1) < rec.end && rec.end < rec.length);
+});
+
+test('advanced drills are complete, and credit a source or say they are ours', () => {
+  const adv = JSON.parse(read('content/advanced.json')), ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'ids on the page are unique');
+  for (const l of adv.levels) {
+    assert.ok(l.ready.length);
+    for (const d of l.drills) {
+      for (const k of ['how', 'cues', 'mistakes']) assert.ok(d[k].length, `${d.id} ${k}`);
+      assert.ok(d.source ? adv.sources[d.source].url.startsWith('https://') : /\bour/i.test(d.credit), `${d.id} credit`);
+      assert.ok(html.includes(`<h4>${d.name}</h4>`));
+    }
+  }
+});
+
+test('every skill has a video spot, and links are read correctly', () => {
+  const videos = JSON.parse(read('content/videos.json'));
+  const spots = html.match(/class="(soon|watch)"/g).length;
+  assert.equal(spots, Object.keys(videos).length);
+  for (const l of ['https://youtu.be/abcdefghijk?si=x', 'https://www.youtube.com/watch?v=abcdefghijk&t=3', 'https://youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/watch?v=abcdefghijk']) assert.deepEqual(readVideo(l), { youtube: 'abcdefghijk' });
+  assert.deepEqual(readVideo('https://clips.example.com/a%20b.mp4'), { file: 'https://clips.example.com/a%20b.mp4' });
+  for (const l of ['crossover.mp4', 'https://youtube.com/@someone', 'http://example.com/a.mp4', 'javascript:alert(1)//.mp4', 'https://evil.example/youtu.be/abcdefghijk']) assert.throws(() => readVideo(l));
 });
 
 test('no em-dashes anywhere on the page', () => assert.ok(!html.includes('\u2014')));

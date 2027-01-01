@@ -8,7 +8,28 @@ const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const HAND = { R: 'Right', L: 'Left' };
 
-const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), videos = json('videos');
+const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), videos = json('videos');
+const skills = []; // every skill that gets its own example video
+
+/* ---------- example videos ---------- */
+// A pasted YouTube link of any kind, or an https link straight to an mp4 or webm
+export function readVideo(link) {
+  let u;
+  try { u = new URL(link); } catch { throw Error(`"${link}" isn't a full link. Start it with https://`); }
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  const id = host === 'youtu.be' ? u.pathname.slice(1)
+    : ['youtube.com', 'youtube-nocookie.com'].includes(host) ? u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1] : null;
+  if (id && /^[\w-]{11}$/.test(id)) return { youtube: id };
+  if (u.protocol === 'https:' && /\.(mp4|webm)$/i.test(u.pathname)) return { file: u.href };
+  throw Error(`"${link}" isn't a YouTube link or an https link to an .mp4 or .webm`);
+}
+function video(id, name) {
+  skills.push({ id, name });
+  if (!(id in videos)) throw Error(`content/videos.json needs a line for "${id}"`);
+  if (!videos[id]) return '<p class="soon">Video coming soon</p>';
+  const v = readVideo(videos[id]);
+  return `<button class="watch" data-name="${esc(name)}" ${v.youtube ? `data-youtube="${v.youtube}"` : `data-file="${esc(v.file)}"`}>Watch the example</button>`;
+}
 
 /* ---------- drills ---------- */
 // Follows the ball from hand to hand, and stops the build if a sequence can't be done.
@@ -75,27 +96,39 @@ const moves = Object.entries(drills.moves).map(([n, m]) => {
   const feet = p.feet.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="16" fill="#c9d0f2"/>`).join('');
   const tips = p.tips.map(([x, y, d]) => `<path d="M7 0-7-8V8Z" fill="${INK}" transform="translate(${x} ${y}) rotate(${d})"/>`).join('');
   const ball = p.start ? `<circle cx="${p.start[0]}" cy="${p.start[1]}" r="8" fill="#ff7a2b"/>` : '';
-  return `<li><strong>${n}</strong><svg viewBox="0 0 120 104" aria-hidden="true">${feet}<path d="${p.path}" fill="none" stroke="${INK}" stroke-width="4"/>${tips}${ball}<text x="6" y="100">L</text><text x="114" y="100" text-anchor="end">R</text></svg><p>${esc(m.name)}</p></li>`;
+  return `<li><strong>${n}</strong><svg viewBox="0 0 120 104" aria-hidden="true">${feet}<path d="${p.path}" fill="none" stroke="${INK}" stroke-width="4"/>${tips}${ball}<text x="6" y="100">L</text><text x="114" y="100" text-anchor="end">R</text></svg><p>${esc(m.name)}</p>${video(`move-${n}`, `${n}. ${m.name}`)}</li>`;
 }).join('');
 
 /* ---------- the rest ---------- */
 const ruleCards = rules.map(r => `<article${r.pending ? ' class="pending"' : ''}><h3>${esc(r.title)}</h3>${r.pending ? `<p>${esc(r.pending)}</p>` : `<ul>${r.items.map(i => `<li>${rich(i)}</li>`).join('')}</ul>${r.note ? `<small>${esc(r.note)}</small>` : ''}`}</article>`).join('');
-const groups = practice.groups.map(g => `<article><h3>${esc(g.title)}</h3><dl>${g.drills.map(d => `<dt>${esc(d.name)}</dt><dd>${esc(d.how)}</dd>`).join('')}</dl></article>`).join('');
+const groups = practice.groups.map(g => `<article><h3>${esc(g.title)}</h3><dl>${g.drills.map(d => `<dt>${esc(d.name)}</dt><dd>${esc(d.how)}${video(d.id, d.name)}</dd>`).join('')}</dl></article>`).join('');
 const total = practice.home.steps.reduce((a, s) => a + s.min, 0);
 const home = practice.home.steps.map(s => `<li style="flex-grow:${s.min}"><b>${s.min} min</b>${esc(s.what)}</li>`).join('');
 const tests = practice.check.tests.map(t => `<li><b>${esc(t.name)}</b> ${esc(t.how)}</li>`).join('');
-const videoCards = videos.length
-  ? videos.map(v => {
-    if (!v.file && !/^[\w-]{11}$/.test(v.youtube || '')) throw Error(`Video "${v.title}" needs a file or a YouTube id`);
-    const player = v.file ? `<video controls playsinline preload="metadata" src="media/${esc(v.file)}"></video>` : `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtube}" title="${esc(v.title)}" loading="lazy" allowfullscreen></iframe>`;
-    return `<figure>${player}<figcaption><b>${esc(v.title)}</b> ${esc(v.about || '')}</figcaption></figure>`;
-  }).join('')
-  : '<p class="empty">Coach will post videos here. Until then, the recording has you covered.</p>';
+
+/* ---------- the advanced section ---------- */
+const check = c => `<li><label><input type="checkbox" id="${c.id}"${c.auto ? ` data-auto="${c.auto}"` : ''}><span>${esc(c.text)}</span></label></li>`;
+const list = (title, items) => `<div><h5>${title}</h5><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
+const combos = d => d.combos ? `<ul class="combos">${d.combos.map(c => { endHand(c.start, c.seq); return `<li><span>${HAND[c.start]} hand</span><div class="nums"><p>${chips(c.seq)}</p></div></li>`; }).join('')}</ul>` : '';
+const credit = d => {
+  if (!d.source) return `<p class="credit">${esc(d.credit)}</p>`;
+  const s = advanced.sources[d.source];
+  if (!s) throw Error(`No source called "${d.source}"`);
+  return `<p class="credit">${esc(d.credit)} <a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a></p>`;
+};
+const advLevels = advanced.levels.map((l, i) => `<article class="adv" id="${l.id}" data-level="${i + 1}"><header><h3>Level ${i + 1}: ${esc(l.title)}</h3><p class="state"></p></header><div class="open">
+<p>${esc(l.why)}</p>${l.drills.map(d => `<section><h4>${esc(d.name)}</h4><p class="dose">${esc(d.dose)}</p>${video(d.id, d.name)}<ol>${d.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>${combos(d)}<div class="pair">${list('Think about', d.cues)}${list('Watch out for', d.mistakes)}</div>${credit(d)}</section>`).join('')}
+<fieldset class="ready"><legend>${i + 1 < advanced.levels.length ? `Ready for level ${i + 2} when you can do` : 'Finished when you can do'}</legend><ul>${l.ready.map(check).join('')}</ul></fieldset></div></article>`).join('');
+
+const unknown = Object.keys(videos).filter(k => !skills.some(s => s.id === k));
+if (unknown.length) throw Error(`content/videos.json has lines for skills that aren't on the page: ${unknown}`);
 
 const fill = {
-  css: readFileSync(at('src/style.css'), 'utf8'), js: readFileSync(at('src/player.js'), 'utf8'),
+  css: readFileSync(at('src/style.css'), 'utf8'), js: ['player', 'video', 'unlock'].map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n'),
   levels, moves, rules: ruleCards, groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
-  tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note), videos: videoCards,
+  tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
+  advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
+  gateTitle: esc(advanced.gate.title), gateHow: esc(advanced.gate.how), gate: advanced.gate.checks.map(check).join(''), advLevels,
   recTitle: esc(rec.title), recAbout: esc(rec.about), audio: esc(rec.audio), sheet: esc(rec.sheet), length: clock(rec.length),
   track: JSON.stringify([...track, ...(rec.end ? [{ t: rec.end, tag: 'Finish', hand: '', rows: [], note: 'Great work today', id: '' }] : [])]).replace(/</g, '\\u003c'),
 };
@@ -104,10 +137,10 @@ const html = readFileSync(at('src/page.html'), 'utf8').replace(/\{\{(\w+)\}\}/g,
   return fill[k];
 });
 
-for (const f of [rec.audio, rec.sheet, ...videos.map(v => v.file).filter(Boolean)]) if (!existsSync(at(`media/${f}`))) throw Error(`media/${f} is missing`);
+for (const f of [rec.audio, rec.sheet]) if (!existsSync(at(`media/${f}`))) throw Error(`media/${f} is missing`);
 rmSync(at('dist'), { recursive: true, force: true });
 mkdirSync(at('dist'), { recursive: true });
 cpSync(at('media'), at('dist/media'), { recursive: true });
 cpSync(at('src/fonts'), at('dist/fonts'), { recursive: true });
 writeFileSync(at('dist/index.html'), html);
-console.log(`Built dist/index.html: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${videos.length} videos`);
+console.log(`Built dist/index.html: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);

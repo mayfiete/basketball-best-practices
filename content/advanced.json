@@ -1,0 +1,155 @@
+{
+  "title": "The advanced bag",
+  "intro": "Built from ball handling Stephen Curry has shown or talked about in public, set up step by step for grades 6 to 8. Earn it: master the basics first, then open one level at a time.",
+  "fine": "The levels, times and reps are our coaching suggestions, not Stephen Curry's. He isn't involved with this site.",
+  "routine": "Each time you train: 2 minutes of moves 1 to 6, both drills in your level, then 5 layups on each side. Stop when your dribble gets sloppy.",
+  "gate": {
+    "title": "Unlock it",
+    "how": "Tick each one when you can really do it. Tick all eight and level 1 opens.",
+    "checks": [
+      { "id": "g-1", "text": "Move 1: 10 clean in a row, eyes up" },
+      { "id": "g-2", "text": "Move 2: 10 clean in a row, eyes up" },
+      { "id": "g-3", "text": "Move 3: 20 clean in a row, eyes up" },
+      { "id": "g-4", "text": "Move 4: 10 clean in a row, eyes up" },
+      { "id": "g-5", "text": "Move 5: 10 clean in a row, eyes up" },
+      { "id": "g-6", "text": "Move 6: 10 clean in a row, eyes up" },
+      { "id": "g-layups", "text": "3 right-hand layups and 3 left-hand layups" },
+      { "id": "g-workout", "text": "The whole 15-minute workout, start to finish", "auto": "workout" }
+    ]
+  },
+  "levels": [
+    {
+      "id": "adv-1",
+      "title": "Two balls, feet still",
+      "why": "A second ball shows you which hand is behind. Do this before you move your feet.",
+      "drills": [
+        {
+          "id": "two-ball-pound",
+          "name": "Two-ball pound, high and low",
+          "how": ["Stand low with a ball in each hand.", "Pound both balls at the same time, waist high, off the sides of your feet.", "Every 10 seconds, drop to knee height. Then come back up."],
+          "dose": "3 rounds of 20 seconds, rest 20",
+          "cues": ["Eyes up.", "Pound them as hard with your weak hand."],
+          "mistakes": ["Standing up tall when it gets hard.", "Slapping at the ball. Use your fingers."],
+          "credit": "Curry does most of his dribbling drills with two balls, and advises starting in place.",
+          "source": "masterclass-practice"
+        },
+        {
+          "id": "two-ball-alternate",
+          "name": "Two-ball switch",
+          "how": ["Start from the two-ball pound.", "Change the beat so one ball is down while the other is up, like running feet.", "Go back to both together without stopping."],
+          "dose": "3 rounds of 20 seconds, rest 20",
+          "cues": ["Count the beat out loud.", "Bounce both balls to the same height."],
+          "mistakes": ["Letting the weak-hand ball die.", "Watching the balls."],
+          "credit": "Our own next step from his two-ball work.",
+          "source": null
+        }
+      ],
+      "ready": [
+        { "id": "r-1a", "text": "20 seconds of two-ball pound without losing one" },
+        { "id": "r-1b", "text": "20 seconds of two-ball switch without losing one" }
+      ]
+    },
+    {
+      "id": "adv-2",
+      "title": "Take it for a walk",
+      "why": "Now your feet move and the ball has to come with you.",
+      "drills": [
+        {
+          "id": "two-ball-walk",
+          "name": "Two-ball walk",
+          "how": ["Pound two balls together and walk from the baseline to half court.", "Walk back using the two-ball switch.", "When that's easy, jog it."],
+          "dose": "3 trips, rest between trips",
+          "cues": ["Push the balls a little ahead of you.", "Look at the far rim."],
+          "mistakes": ["Going faster than you can control.", "Bending at the waist. Bend your knees."],
+          "credit": "Once two balls feel comfortable in place, Curry's advice is to take them on the move.",
+          "source": "masterclass-practice"
+        },
+        {
+          "id": "court-walk",
+          "name": "Court walk, there and back",
+          "how": ["One ball. Walk the length of the court, making a move every two steps: 3, then 1 or 2.", "At the far end, turn your back to where you're going and walk backward with the same moves.", "On your last trip, turn at the free throw line and finish with a layup."],
+          "dose": "3 trips there and back",
+          "cues": ["Sit low, even going backward.", "Change your speed on every move."],
+          "mistakes": ["Rushing the backward walk.", "Carrying the ball on the turn."],
+          "credit": "His pregame warm-up has gone like this: crossovers and between the legs down the court, then the same moves walking backward.",
+          "source": "espn-pregame"
+        }
+      ],
+      "ready": [
+        { "id": "r-2a", "text": "Baseline to half court with two balls, no drops" },
+        { "id": "r-2b", "text": "One full court walk, there and back, no drops" }
+      ]
+    },
+    {
+      "id": "adv-3",
+      "title": "Combos that beat someone",
+      "why": "Put your numbers together, then use them on a defender.",
+      "drills": [
+        {
+          "id": "six-two-one",
+          "name": "6, 2, 1 combos",
+          "how": ["Pick a combo below. Do it 6 times in a row.", "Then 2 times, faster.", "Then 1 time at game speed, past a cone and into a layup."],
+          "combos": [{ "start": "R", "seq": [3, 2] }, { "start": "L", "seq": [3, 1] }, { "start": "R", "seq": [1, 4] }, { "start": "L", "seq": [2, 4] }, { "start": "R", "seq": [5, 3, 2] }, { "start": "L", "seq": [6, 3, 1] }],
+          "dose": "3 combos a day, and start from both hands",
+          "cues": ["Every rep looks the same, just faster.", "Explode out of the last move."],
+          "mistakes": ["Speeding up before it's clean.", "Extra dribbles between moves."],
+          "credit": "The 6, 2, 1 count is his: each combo six times, then two, then one. The combos here are ours.",
+          "source": "masterclass-practice"
+        },
+        {
+          "id": "front-foot",
+          "name": "Beat the front foot",
+          "how": ["Partner on defense at half speed, near the three-point line.", "Dribble one way and watch their front foot.", "When it steps with you, switch hands with 1, 2, 3 or 4, go by the other side and lay it in."],
+          "dose": "5 each way, then switch roles",
+          "cues": ["Sell the first step.", "Go by them shoulder to hip."],
+          "mistakes": ["Picking your move before they move.", "Going around them in a wide circle."],
+          "credit": "Curry teaches players to watch the defender's body, lead them one way, then switch when the front foot goes.",
+          "source": "masterclass-crossover"
+        }
+      ],
+      "ready": [
+        { "id": "r-3a", "text": "Three combos done 6, 2, 1 with no drops" },
+        { "id": "r-3b", "text": "3 layups out of 5 tries against a partner at half speed" }
+      ]
+    },
+    {
+      "id": "adv-4",
+      "title": "Overload",
+      "why": "Give your brain a second job, so dribbling in a game feels slow.",
+      "drills": [
+        {
+          "id": "tennis-toss",
+          "name": "Tennis ball toss",
+          "how": ["Pound a basketball with one hand and hold a tennis ball in the other.", "Toss the tennis ball to eye level and catch it. Keep the dribble going.", "Got it? Have a partner toss it back and forth with you."],
+          "dose": "10 catches with each hand dribbling, 2 rounds",
+          "cues": ["Watch the tennis ball, feel the basketball.", "Small tosses first."],
+          "mistakes": ["Stopping the dribble to catch.", "Only doing it with your strong hand dribbling."],
+          "credit": "Curry has been filmed dribbling with his left hand while he tosses and catches a tennis ball with his right.",
+          "source": "espn-tennis"
+        },
+        {
+          "id": "two-ball-weave",
+          "name": "Two balls, legs and back",
+          "how": ["Pound two balls. Send one between your legs while the other keeps its beat, then bring it back.", "Do the same behind your back.", "Hard day? Use one ball and alternate 1 and 2, then 4."],
+          "dose": "5 each way, 2 rounds",
+          "cues": ["Steady hand first, moving hand second.", "Wide feet, low hips."],
+          "mistakes": ["Both balls speeding up.", "Feet too close together."],
+          "credit": "His pregame routine has included two balls at once, between his legs and behind his back.",
+          "source": "inc-pregame"
+        }
+      ],
+      "ready": [
+        { "id": "r-4a", "text": "10 tennis ball catches in a row with your weak hand dribbling" },
+        { "id": "r-4b", "text": "5 two-ball weaves each way, no drops" }
+      ]
+    }
+  ],
+  "done": "You finished the whole bag. Now teach one drill to a teammate.",
+  "sources": {
+    "masterclass-practice": { "label": "MasterClass, practice tips", "url": "https://www.masterclass.com/articles/stephen-currys-practice-tips" },
+    "masterclass-crossover": { "label": "MasterClass, the crossover", "url": "https://www.masterclass.com/articles/stephen-curry-teaches-the-art-of-the-basketball-crossover-move" },
+    "espn-pregame": { "label": "ESPN, his pregame routine", "url": "https://www.espn.com/nba/story/_/id/22215844/steph-curry-pregame-show-anything-routine" },
+    "espn-tennis": { "label": "ESPN, training with a tennis ball", "url": "https://www.espn.com/nba/story/_/id/18002545/kawhi-leonard-strobe-light-training-nba" },
+    "inc-pregame": { "label": "Inc., his pregame routine", "url": "https://www.inc.com/ilan-mochari/nba-finals-flow.html" }
+  }
+}

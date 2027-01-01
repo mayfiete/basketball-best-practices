@@ -35,7 +35,10 @@
   },
   {
     "title": "League game rules",
-    "pending": "Coach will post the 2027 game rules for our grade here.",
-    "items": []
+    "note": "For grades 6 to 8. Coach will add the rest.",
+    "items": [
+      "Pressing and trapping are allowed.",
+      "Picking the ball is not allowed."
+    ]
   }
 ]
