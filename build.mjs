@@ -1,6 +1,5 @@
 // Turns the files in content/ into the pages in dist/: home, and one for each skill. Run: npm run build
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 
 const at = p => new URL(p, import.meta.url);
 const json = f => JSON.parse(readFileSync(at(`content/${f}.json`), 'utf8'));
@@ -46,7 +45,7 @@ export function endHand(start, seq) {
   }
   return h;
 }
-const chips = seq => seq.map(n => `<i>${n}</i>`).join('');
+const chips = seq => seq.map(n => `<i class="m${n}">${n}</i>`).join('');
 const layup = s => `${HAND[endHand(s.start, s.seq || s.cones.flat())]} side layup`;
 
 // One row of a level: the numbers to show, and the words beside them
@@ -66,6 +65,7 @@ function describe(block, s) {
 }
 
 const track = []; // what the player shows, and when
+const parts = []; // the levels and breaks, for the strip under the board
 const levels = drills.blocks.map(b => {
   const t = rec.timings?.[b.id] || [], sets = b.sets || [];
   const [, tag, name] = b.title.match(/^(.+?): (.+)$/) || [, b.title, 'Get some water'];
@@ -75,12 +75,14 @@ const levels = drills.blocks.map(b => {
     if (t[i] != null) track.push({ t: t[i], tag, hand: `${HAND[s.start]} hand`, ...d, id });
     return `<li id="${id}"><span>${HAND[s.start]} hand</span><div class="nums">${d.rows.map(r => `<p>${chips(r)}</p>`).join('')}</div><small>${esc(d.note)}</small></li>`;
   }).join('');
-  const jump = t.length ? `<button class="jump" data-t="${t[0]}" aria-label="Play ${esc(tag)} from ${clock(t[0])}">${clock(t[0])}</button>` : '';
+  const jump = t.length ? `<button class="jump" data-t="${t[0]}" aria-label="Play ${esc(tag)} from ${clock(t[0])}"><span class="tri"></span>${clock(t[0])}</button>` : '';
+  if (t.length) parts.push({ t: t[0], name: tag, wet: !sets.length });
   return sets.length
-    ? `<article class="level"><header><div><h3>${esc(tag)}</h3><p>${esc(name)}</p></div>${jump}</header><ol>${rows}</ol></article>`
-    : `<article class="rest" id="${b.id}"><div><h3>${esc(tag)}</h3><p>${esc(name)}</p></div>${jump}</article>`;
+    ? `<article class="level"><details><summary><h3>${esc(tag)}</h3><span>${esc(name)}</span></summary><ol>${rows}</ol></details>${jump}</article>`
+    : `<article class="rest" id="${b.id}"><h3>${esc(tag)}</h3><p>${esc(name)}</p>${jump}</article>`;
 }).join('');
 track.sort((a, b) => a.t - b.t);
+const strip = [{ t: 0, name: '' }, ...parts].map((p, i, all) => `<span style="flex-grow:${Math.round((all[i + 1]?.t ?? rec.end ?? rec.length) - p.t)}"${p.wet ? ' class="wet"' : ''}>${p.wet ? '' : p.name.replace(/\D/g, '')}</span>`).join('');
 
 /* ---------- the six moves, seen from above ---------- */
 // Each picture: the feet, the ball's path, and where the arrowheads sit as [x, y, direction in degrees]
@@ -93,19 +95,18 @@ const PICTURES = {
   5: { feet: SIDE_BY_SIDE, path: 'M100 76 C98 52 58 46 58 28 C58 10 86 14 97 25', start: [100, 76], tips: [[101, 29, 46]] },
   6: { feet: SIDE_BY_SIDE, path: 'M20 76 C22 52 62 46 62 28 C62 10 34 14 23 25', start: [20, 76], tips: [[19, 29, 134]] },
 };
-const INK = '#131a3a';
 const moves = Object.entries(drills.moves).map(([n, m]) => {
   const p = PICTURES[n];
-  const feet = p.feet.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="16" fill="#c9d0f2"/>`).join('');
-  const tips = p.tips.map(([x, y, d]) => `<path d="M7 0-7-8V8Z" fill="${INK}" transform="translate(${x} ${y}) rotate(${d})"/>`).join('');
-  const ball = p.start ? `<circle cx="${p.start[0]}" cy="${p.start[1]}" r="8" fill="#ff7a2b"/>` : '';
-  return `<li><strong>${n}</strong><svg viewBox="0 0 120 104" aria-hidden="true">${feet}<path d="${p.path}" fill="none" stroke="${INK}" stroke-width="4"/>${tips}${ball}<text x="6" y="100">L</text><text x="114" y="100" text-anchor="end">R</text></svg><p>${esc(m.name)}</p>${video(`move-${n}`, `${n}. ${m.name}`, 'The six moves')}</li>`;
+  const feet = p.feet.map(([x, y]) => `<ellipse fill="currentColor" opacity=".3" cx="${x}" cy="${y}" rx="9" ry="17"/>`).join('');
+  const tips = p.tips.map(([x, y, d]) => `<path fill="currentColor" d="M9 0-7-9V9Z" transform="translate(${x} ${y}) rotate(${d})"/>`).join('');
+  const ball = p.start ? `<circle cx="${p.start[0]}" cy="${p.start[1]}" r="9" fill="#ff7a2b" stroke="#fff" stroke-width="2"/>` : '';
+  return `<li class="m${n}"><strong>${n}</strong><svg viewBox="0 0 120 104" aria-hidden="true">${feet}<path fill="none" stroke="currentColor" stroke-width="5" d="${p.path}"/>${tips}${ball}<text x="6" y="100">L</text><text x="114" y="100" text-anchor="end">R</text></svg><h3>${esc(m.name)}</h3>${video(`move-${n}`, `${n}. ${m.name}`, 'The six moves')}</li>`;
 }).join('');
 
 /* ---------- the rest ---------- */
-const bullets = items => `<ul>${items.map(i => `<li>${rich(i)}</li>`).join('')}</ul>`;
-const cards = list => list.map(r => `<article${r.pending ? ' class="pending"' : ''}><h3>${esc(r.title)}</h3>${r.pending ? `<p>${esc(r.pending)}</p>` : bullets(r.items)}</article>`).join('');
-const groups = practice.groups.map(g => `<article><h3>${esc(g.title)}</h3><dl>${g.drills.map(d => `<dt>${esc(d.name)}</dt><dd>${esc(d.how)}${video(d.id, d.name)}</dd>`).join('')}</dl></article>`).join('');
+const bullets = items => items.map(i => `<li>${rich(i)}</li>`).join('');
+const ruleRows = list => list.map(r => `<li${r.pending ? ' class="pending"' : ''}><h3>${esc(r.title)}</h3>${r.pending ? `<p>${esc(r.pending)}</p>` : `<ul class="lines">${bullets(r.items)}</ul>`}</li>`).join('');
+const groups = practice.groups.map(g => `<section><h3>${esc(g.title)}</h3><div>${g.drills.map(d => `<article class="drill"><h4>${esc(d.name)}</h4><p>${esc(d.how)}</p>${video(d.id, d.name)}</article>`).join('')}</div></section>`).join('');
 const total = practice.home.steps.reduce((a, s) => a + s.min, 0);
 const home = practice.home.steps.map(s => `<li style="flex-grow:${s.min}"><b>${s.min} min</b>${esc(s.what)}</li>`).join('');
 const tests = practice.check.tests.map(t => `<li><b>${esc(t.name)}</b> ${esc(t.how)}</li>`).join('');
@@ -125,13 +126,17 @@ const advLevels = advanced.levels.map((l, i) => `<article class="adv" id="${l.id
 <fieldset class="ready"><legend>${i + 1 < advanced.levels.length ? `Ready for level ${i + 2} when you can do` : 'Finished when you can do'}</legend><ul>${l.ready.map(check).join('')}</ul></fieldset></div></article>`).join('');
 
 /* ---------- the other skill pages ---------- */
+const steps = d => `<ol>${d.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>`;
 const WHERE = { home: 'On your own', practice: 'At practice' };
-const drillsOn = p => Object.entries(WHERE).map(([where, title]) => `<h3>${title}</h3><div class="drills">${p.drills.filter(d => d.where === where).map(d => `<article><h4>${esc(d.name)}</h4><p class="dose">${esc(d.dose)}</p><ol>${d.how.map(h => `<li>${esc(h)}</li>`).join('')}</ol>${video(d.id, d.name, p.title)}</article>`).join('')}</div>`).join('');
-for (const p of PAGES) for (const d of p.drills || []) if (!WHERE[d.where]) throw Error(`"where" for "${d.id}" has to be one of: ${Object.keys(WHERE).join(', ')}`);
-const know = p => `<section id="know" class="band know"><div><h2>Remember</h2>${bullets(p.cues)}</div><div><h2>Rules to know</h2>${bullets(p.rules)}</div></section>`;
+const skillDrills = p => {
+  for (const d of p.drills) if (!WHERE[d.where]) throw Error(`"where" for "${d.id}" has to be one of: ${Object.keys(WHERE).join(', ')}`);
+  return Object.entries(WHERE).map(([where, title]) => `<section><h3>${title}</h3><div>${p.drills.filter(d => d.where === where).map(d => `<article class="drill"><h4>${esc(d.name)}</h4><p class="dose">${esc(d.dose)}</p>${steps(d)}${video(d.id, d.name, p.title)}</article>`).join('')}</div></section>`).join('');
+};
+const drillsFor = Object.fromEntries(PAGES.slice(1).map(p => [p.id, skillDrills(p)])); // lists their video spots, so it comes before the check below
 
 /* ---------- a picture for each skill ---------- */
 // Drawn the way coaches draw plays: a wavy line is a dribble, dashes are a pass or shot, a solid line is a run
+const INK = '#131a3a';
 const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#ff7a2b" stroke="${INK}" stroke-width="2"/>`;
 const player = (x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
 const tip = (x, y, d) => `<path d="M9 0-7-9V9Z" fill="${INK}" transform="translate(${x} ${y}) rotate(${d})"/>`;
@@ -144,39 +149,21 @@ const ART = {
   defense: HALF + player(48, 60) + ball(62, 52) + line('M84 50 104 70M104 50 84 70') + line('M94 40V24M94 80V96') + tip(94, 18, -90) + tip(94, 102, 90),
   cardio: '<path d="M14 6V114M58 6V114M100 6V114M142 6V114M186 6V114" stroke="#fff" stroke-width="3"/>' + line('M14 26H50M14 50H92M14 74H134M14 98H178') + tip(50, 26, 0) + tip(92, 50, 0) + tip(134, 74, 0) + tip(178, 98, 0),
 };
-const picture = id => `<svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#e9b777"/>${ART[id]}</svg>`;
-
-/* ---------- what every page shares ---------- */
-const SITE = 'Basketball Best Practices';
-const ICON = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E`;
-const css = readFileSync(at('src/style.css'), 'utf8');
-const top = (id, title, about) => `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>${esc(title)}</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="${esc(about)}">
-<meta name="theme-color" content="#2338b8">
-<link rel="icon" href="${ICON}">
-<style>${css}</style>
-</head>
-<body>
-<nav><a href="./"><b>Best Practices</b></a><div>${PAGES.map(p => `<a href="${p.id}"${p.id === id ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div></nav>`;
-const footer = motto => `<footer class="band"><b>${esc(motto)}</b><a href="./">All skills and game rules</a></footer>`;
-const screen = '<dialog id="screen" aria-labelledby="screenname"><header><b id="screenname"></b><button id="screenclose">Close</button></header><div id="screenbox"></div><a id="screenlink" rel="noopener">Open it on YouTube</a></dialog>';
-const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n');
-const shared = p => ({ top: top(p.id, `${p.title} | ${SITE}`, `${p.title} for our team. ${p.line}`), title: esc(p.title), line: esc(p.line), know: know(p), footer: footer(p.motto), screen });
-const skillPages = PAGES.slice(1).map(p => ({ ...p, drills: drillsOn(p) })); // also lists their video spots, so it comes before the check below
+const picture = id => `<svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#f0bf7e"/>${ART[id]}</svg>`;
 
 const unknown = Object.keys(videos).filter(k => !skills.some(s => s.id === k));
 if (unknown.length) throw Error(`content/videos.json has lines for skills that aren't on the page: ${unknown}`);
 
 const spots = ['The six moves', 'Dribbling drills', 'Advanced', ...PAGES.slice(1).map(p => p.title)].map(g => `<h3>${g}</h3><ul>${skills.filter(s => s.group === g).map(s => `<li data-skill="${s.id}" data-name="${esc(s.name)}"${videos[s.id] ? ' data-link' : ''}></li>`).join('')}</ul>`).join('');
 
+const css = ['tokens', 'style'].map(f => readFileSync(at(`src/${f}.css`), 'utf8')).join('');
+const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n');
+const SITE = 'Basketball Best Practices';
+const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E";
+const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div></nav>`;
 const fill = {
-  ...shared(PAGES[0]), js: script('player', 'video', 'unlock', 'homework'),
-  levels, moves, groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
+  css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'video', 'unlock', 'homework'),
+  levels, strip, moves, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
   hwTitle: esc(homework.title), hwIntro: esc(homework.intro), hwSure: esc(homework.sure), hwVideoHelp: esc(homework.videoHelp), hwPrivacy: esc(homework.privacy),
@@ -186,31 +173,52 @@ const fill = {
   recTitle: esc(rec.title), recAbout: esc(rec.about), audio: esc(rec.audio), sheet: esc(rec.sheet), length: clock(rec.length),
   track: JSON.stringify([...track, ...(rec.end ? [{ t: rec.end, tag: 'Finish', hand: '', rows: [], note: 'Great work today', id: '' }] : [])]).replace(/</g, '\\u003c'),
 };
-const page = (file, values) => readFileSync(at(`src/${file}.html`), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => {
-  if (!(k in values)) throw Error(`Nothing to put in {{${k}}} in src/${file}.html`);
+const into = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  if (!(k in values)) throw Error(`Nothing to put in {{${k}}}`);
   return values[k];
 });
+const src = f => readFileSync(at(`src/${f}.html`), 'utf8');
+const html = into(src('dribbling'), fill);
+
+/* ---------- home, and the other skills ---------- */
+const framed = values => into(src('frame'), { css, icon, nav: nav(), about: 'Dribbling, shooting, passing, defense and cardio for our team, and the game rules in short.', motto: 'Work hard. Share the ball.', extra: '', ...values });
+const SCREEN = '<dialog id="screen" aria-labelledby="screenname"><header><b id="screenname"></b><button id="screenclose">Close</button></header><div id="screenbox"></div><a id="screenlink" rel="noopener">Open it on YouTube</a></dialog>';
+// Links from when everything was on one page still land in the right place
+const MOVED = "<script>if (['#board', '#numbers', '#workout', '#drills', '#homework', '#advanced'].includes(location.hash)) location.replace('/dribbling' + location.hash);</script>";
 const site = {
-  index: page('home', {
-    top: top('', SITE, 'Dribbling, shooting, passing, defense and cardio for our team, and the game rules in short.'),
-    tiles: PAGES.map(p => `<li><a href="${p.id}">${picture(p.id)}<b>${esc(p.title)}</b><span>${esc(p.tile)}</span></a></li>`).join(''),
-    numbers: rules.numbers.map(x => `<li><b>${esc(x.n)}</b> ${esc(x.what)}</li>`).join(''),
-    game: cards(rules.game), team: cards(rules.team), source: esc(rules.source),
-    footer: '<footer class="band"><b>Work hard. Share the ball. Have fun.</b><a href="#top">Back to the top</a></footer>',
-  }),
-  dribbling: page('dribbling', fill),
-  ...Object.fromEntries(skillPages.map(p => [p.id, page('skill', { ...shared(p), picture: picture(p.id), drills: p.drills, js: script('video') })])),
+  index: framed({ title: SITE, extra: MOVED, body: into(src('home'), {
+    tiles: PAGES.map(p => `<li><a href="/${p.id}">${picture(p.id)}<h2>${esc(p.title)}</h2><p>${esc(p.tile)}</p></a></li>`).join(''),
+    facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
+    game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
+  }) }),
+  dribbling: html,
+  ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({
+    title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('video')}</script>`,
+    body: into(src('skill'), { title: esc(p.title), line: esc(p.line), picture: picture(p.id), cues: bullets(p.cues), rules: bullets(p.rules), drills: drillsFor[p.id] }),
+  })])),
 };
 
-// Tests import this file for its checks, and only running it writes dist/
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/* ---------- more pages ---------- */
+// Every file in src/pages/ becomes a page in the same frame and look. Its first line is its title.
+const pages = readdirSync(at('src/pages')).filter(f => f.endsWith('.html')).map(f => {
+  const [, title, body] = readFileSync(at(`src/pages/${f}`), 'utf8').match(/^<!-- (.+?) -->\r?\n([^]*)$/) || [];
+  if (!title) throw Error(`src/pages/${f} needs its title on the first line, like <!-- Parents -->`);
+  if (site[f.slice(0, -5)]) throw Error(`src/pages/${f} has the same address as a page that's already here`);
+  return { f, page: framed({ title: esc(title), body }) };
+});
+
+export function build() {
   for (const f of [rec.audio, rec.sheet]) if (!existsSync(at(`media/${f}`))) throw Error(`media/${f} is missing`);
   rmSync(at('dist'), { recursive: true, force: true });
   mkdirSync(at('dist'), { recursive: true });
   cpSync(at('media'), at('dist/media'), { recursive: true });
   cpSync(at('src/fonts'), at('dist/fonts'), { recursive: true });
-  for (const [name, html] of Object.entries(site)) writeFileSync(at(`dist/${name}.html`), html);
-  writeFileSync(at('dist/coach.html'), readFileSync(at('src/coach.html'), 'utf8').replace('{{spots}}', () => spots).replace('{{css}}', () => css + readFileSync(at('src/coach.css'), 'utf8')));
+  for (const [name, page] of Object.entries(site)) writeFileSync(at(`dist/${name}.html`), page);
+  for (const p of pages) writeFileSync(at(`dist/${p.f}`), p.page);
+  writeFileSync(at('dist/coach.html'), readFileSync(at('src/coach.html'), 'utf8').replace('{{spots}}', () => spots).replace('{{css}}', () => fill.css + readFileSync(at('src/coach.css'), 'utf8')));
   writeFileSync(at('dist/coach.js'), ['clip', 'coach'].map(f => readFileSync(at(`src/${f}.js`), 'utf8').replace(/^export /gm, '')).join('\n'));
-  console.log(`Built ${Object.keys(site).length} pages: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);
+  console.log(`Built ${Object.keys(site).length + pages.length} pages: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);
 }
+
+// Tests import this file for its checks, and only running it writes dist/
+if (/build\.mjs$/.test(process.argv[1] || '')) build();

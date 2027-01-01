@@ -1,20 +1,16 @@
-{{top}}
-<header id="top" class="band hero">
-  <div class="words"><h1>{{title}}</h1><p>{{line}}</p></div>
+<header id="top" class="band paint top">
+  <div><h1>{{title}}</h1><p class="lead">{{line}}</p></div>
   {{picture}}
 </header>
-
-<main>
-{{know}}
-
-<section id="drills" class="band">
-  <h2>Drills</h2>
-  {{drills}}
+<section id="cues" class="band night">
+  <h2>Remember</h2>
+  <ul class="shout">{{cues}}</ul>
 </section>
-</main>
-
-{{footer}}
-{{screen}}
-<script>{{js}}</script>
-</body>
-</html>
+<section id="rules" class="band">
+  <h2>Rules to know</h2>
+  <ul class="lines big">{{rules}}</ul>
+</section>
+<section id="drills" class="band floor">
+  <h2>Drills</h2>
+  <div class="rows">{{drills}}</div>
+</section>

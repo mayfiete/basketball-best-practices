@@ -1,0 +1,38 @@
+/* The look, in one place. Change a value here and every page follows.
+   See them all at /style. Pages use these names and never raw colors. */
+@font-face{font-family:"Big Shoulders Display";font-weight:100 900;src:url(fonts/big-shoulders-display-latin.woff2)format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2)format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2)format("woff2");font-display:swap}
+:root{
+  color-scheme:light;
+  /* Color: each has one job, and they still differ in gray */
+  --paint:#2338b8;      /* the painted key: big fields, moves 1 and 2 */
+  --paint-deep:#1a2a92;
+  --ball:#ff7a2b;       /* the ball, and the buttons that start something. Nothing else. */
+  --ball-deep:#d9570f;  /* shade on drawings only */
+  --floor:#fbeed9;      /* quiet warm ground */
+  --wood:#f0bf7e;       /* the court, moves 3 and 4 */
+  --ink:#131a3a;        /* text, dark fields, moves 5 and 6 */
+  --ink-2:#2b3569;      /* raised on ink */
+  --water:#a9dcf7;      /* rest and water breaks */
+  --white:#fff;
+  --quiet:#474d6d;      /* small text on white or floor */
+  --quiet-dark:#c9d0f2; /* small text on ink or paint */
+  --line:#d3d8ee;
+  --tint:#e6eafc;       /* quiet buttons and chips */
+  --alert:#a8290c;
+  /* Type */
+  --head:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:Barlow,system-ui,sans-serif;
+  --t-hero:clamp(46px,6vw,84px);
+  --t-1:clamp(38px,4.6vw,58px);  /* section titles */
+  --t-2:28px;                    /* card titles */
+  --t-3:22px;
+  --t-body:17px;
+  --t-small:15px;
+  /* Space: steps of 4 */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:36px;--s7:clamp(44px,6vw,84px);
+  --gutter:max(16px,calc((100vw - 1200px)/2));
+  /* Shape */
+  --r:12px;--r-small:8px;--tap:48px;--tape:6px;
+}

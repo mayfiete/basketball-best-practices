@@ -1,0 +1,41 @@
+<!-- How this site looks -->
+<section class="band paint"><h1>How this site looks</h1><p style="font-size:20px;margin-top:18px">Start here before you add a section or a page. Copy a piece, change the words, and it will match.</p></section>
+<section class="band">
+  <h2>Five rules</h2>
+  <ul class="rows">
+    <li><h3>One idea per band</h3><p>A band is one full-width color with one title. If it needs two titles, make two bands.</p></li>
+    <li><h3>Orange starts something</h3><p>Only the ball and the buttons that play or send. Everything else uses the quiet button.</p></li>
+    <li><h3>Numbers keep their color</h3><p>1 and 2 are blue, 3 and 4 are wood, 5 and 6 are ink, everywhere. The number itself is always there too.</p></li>
+    <li><h3>Big, then small</h3><p>Titles are huge and short. Text is 17 pixels. Nothing is under 13.</p></li>
+    <li><h3>Say it like a coach</h3><p>Short words, no dashes, no slogans. Never a player's name or photo.</p></li>
+  </ul>
+</section>
+<section class="band floor">
+  <h2>Color</h2><p>Set once in <b>src/tokens.css</b>. The figures are the contrast of the text on that color. Small text needs 4.5 or more.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px;margin-top:24px">
+    <div class="paint" style="padding:60px 16px 14px"><h4>paint</h4>White on it: 9.0</div>
+    <div style="background:var(--ink);color:#fff;padding:60px 16px 14px"><h4>ink</h4>White on it: 17.0</div>
+    <div style="background:var(--wood);padding:60px 16px 14px"><h4>wood</h4>Ink on it: 10.1</div>
+    <div style="background:var(--ball);padding:60px 16px 14px"><h4>ball</h4>Ink on it: 6.5</div>
+    <div style="background:var(--water);padding:60px 16px 14px"><h4>water</h4>Ink on it: 11.5</div>
+    <div style="background:#fff;padding:60px 16px 14px"><h4>white</h4>Small text: 8.2</div>
+  </div>
+</section>
+<section class="band">
+  <h2>Pieces to copy</h2>
+  <ul class="rows">
+    <li><h3>Buttons</h3><div class="acts"><button class="go"><span class="tri"></span>Main button</button><button>Quiet button</button><button class="watch">Watch the example</button></div></li>
+    <li><h3>Numbers</h3><div class="nums"><p><i class="m1">1</i><i class="m2">2</i><i class="m3">3</i><i class="m4">4</i><i class="m5">5</i><i class="m6">6</i></p></div></li>
+    <li><h3>Video spot</h3><p class="soon">Video coming soon</p></li>
+    <li><h3>Rows</h3><p>This list. A name on the left, what it means on the right.</p></li>
+    <li><h3>Card</h3><div class="card floor">For a thing that needs an edge, like the board. Not for every list.</div></li>
+  </ul>
+</section>
+<section class="band night"><h2>A new band</h2><p>Choose <b>paint</b>, <b>floor</b>, <b>night</b> or plain white, and don't put the same color twice in a row.</p>
+<pre style="overflow-x:auto;background:var(--ink-2);border-radius:12px;padding:16px;margin-top:24px;font-size:15px">&lt;section id="defense" class="band floor"&gt;
+  &lt;h2&gt;Short title&lt;/h2&gt;
+  &lt;p&gt;One line on what it's for.&lt;/p&gt;
+  &lt;ul class="rows"&gt;
+    &lt;li&gt;&lt;h3&gt;Name&lt;/h3&gt;&lt;p&gt;What to do.&lt;/p&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/section&gt;</pre></section>

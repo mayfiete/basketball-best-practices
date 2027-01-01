@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { endHand, readVideo } from './build.mjs';
 import { createHomework } from './homework.mjs';
-import { makeServer } from './server.mjs';
+import { win32 } from 'node:path';
+import { fileFor, makeServer } from './server.mjs';
 
 const server = makeServer(createHomework({}));
 
@@ -15,7 +16,7 @@ test('every sequence on the page matches drills.json', () => {
   for (const b of drills.blocks) for (const [i, s] of (b.sets || []).entries()) {
     const li = html.match(new RegExp(`<li id="${b.id}-${i + 1}">(.*?)</li>`))?.[1];
     assert.ok(li, `${b.id}-${i + 1} is on the page`);
-    const shown = [...li.matchAll(/<i>(\d)<\/i>/g)].map(m => +m[1]);
+    const shown = [...li.matchAll(/<i class="m\d">(\d)<\/i>/g)].map(m => +m[1]);
     const same = s.cones?.every(c => `${c}` === `${s.cones[0]}`);
     assert.deepEqual(shown, s.loop || s.seq || (same ? s.cones[0] : s.cones.flat()));
     assert.ok(li.includes(s.start === 'R' ? 'Right hand' : 'Left hand'));
@@ -64,13 +65,13 @@ test('every skill has a video spot, and links are read correctly', () => {
 test('no em-dashes on any page', () => { for (const [n, p] of Object.entries(pages)) assert.ok(!p.includes('\u2014'), n); });
 
 test('home links to every skill page, and every link between pages goes somewhere', () => {
-  for (const n of NAMES) assert.ok(pages.index.includes(`<li><a href="${n}">`), n);
+  for (const n of NAMES) assert.ok(pages.index.includes(`<li><a href="/${n}">`), n);
   for (const [name, p] of Object.entries(pages)) {
     const ids = [...p.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
     assert.equal(new Set(ids).size, ids.length, `ids on ${name} are unique`);
     for (const [, to] of p.matchAll(/<a [^>]*?href="([^"]+)"/g)) {
       if (/^(https:|media\/)/.test(to)) continue;
-      assert.ok(to === './' || NAMES.includes(to) || ids.includes(to.slice(1)), `${name} links to ${to}`);
+      assert.ok(to === '/' || NAMES.includes(to.slice(1)) || (to[0] === '#' && ids.includes(to.slice(1))), `${name} links to ${to}`);
     }
   }
 });
@@ -81,8 +82,6 @@ test('the server sends recordings in pieces, and only from dist', async t => {
   const base = `http://localhost:${server.address().port}`, mp3 = `${base}/media/${rec.audio}`;
   const size = statSync(new URL(`media/${rec.audio}`, import.meta.url)).size;
   assert.equal((await fetch(base)).headers.get('content-type'), 'text/html; charset=utf-8');
-  for (const n of NAMES) assert.equal(await (await fetch(`${base}/${n}`)).text(), pages[n], n);
-  assert.equal((await fetch(`${base}/coach`)).status, 404);
   const part = await fetch(mp3, { headers: { range: 'bytes=1000-1999' } });
   assert.equal(part.status, 206);
   assert.equal(part.headers.get('content-range'), `bytes 1000-1999/${size}`);
@@ -92,4 +91,27 @@ test('the server sends recordings in pieces, and only from dist', async t => {
   assert.equal((await fetch(`${base}/..%2fpackage.json`)).status, 404);
   assert.equal((await fetch(`${base}/nope`)).status, 404);
   assert.equal((await fetch(base, { method: 'POST' })).status, 405);
+});
+
+test('addresses lead to the right file on Windows too, and never outside dist', () => {
+  const win = url => fileFor(url, 'C:\\Repositories\\site\\dist\\', win32);
+  assert.equal(win('/'), 'C:\\Repositories\\site\\dist\\index.html');
+  assert.equal(win('/style'), 'C:\\Repositories\\site\\dist\\style.html');
+  assert.equal(win('/media/a.mp3'), 'C:\\Repositories\\site\\dist\\media\\a.mp3');
+  for (const u of ['/..%5c..%5cpackage.json', '/a/..%5c..%5c..%5cx.html']) assert.equal(win(u), null, u);
+  assert.equal(win('/%2e%2e/package.json'), 'C:\\Repositories\\site\\dist\\package.json'); // the .. goes nowhere
+  assert.equal(win('/%zz'), null);
+});
+
+test('pages are small, and only what was built is served', async t => {
+  await new Promise(r => server.listen(0, r));
+  t.after(() => server.close());
+  const base = `http://localhost:${server.address().port}`, page = await fetch(`${base}/dribbling`, { headers: { 'accept-encoding': 'gzip' } });
+  assert.equal(page.headers.get('content-encoding'), 'gzip');
+  assert.ok(Number(page.headers.get('content-length')) < 30000);
+  assert.equal(await page.text(), html);
+  assert.equal(await (await fetch(base)).text(), pages.index);
+  for (const n of NAMES) assert.equal(await (await fetch(`${base}/${n}`)).text(), pages[n], n);
+  assert.match(await (await fetch(`${base}/style`)).text(), /How this site looks/);
+  for (const p of ['/coach', '/README', '/program/', '/content/rules.json', '/build.mjs']) assert.equal((await fetch(base + p)).status, 404, p);
 });

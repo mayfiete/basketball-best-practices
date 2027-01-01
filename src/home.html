@@ -1,28 +1,15 @@
-{{top}}
-<header id="top" class="band start">
+<header id="top" class="band paint">
   <h1>Basketball best practices for our team</h1>
-  <p>Pick what you want to work on.</p>
+  <p class="lead">Pick what you want to work on.</p>
   <ul class="tiles">{{tiles}}</ul>
 </header>
-
-<main>
 <section id="rules" class="band">
   <h2>Game rules</h2>
-  <ul class="numbers">{{numbers}}</ul>
-  <div class="cards">{{game}}</div>
+  <ul class="facts">{{facts}}</ul>
+  <ul class="rows rules">{{game}}</ul>
   <p class="foot">{{source}}</p>
 </section>
-
-<section id="ready" class="band maple">
+<section id="ready" class="band floor">
   <h2>Be ready</h2>
-  <div class="cards two">{{team}}</div>
+  <ul class="rows rules">{{team}}</ul>
 </section>
-</main>
-
-{{footer}}
-<script>
-// Links from when everything was on one page still land in the right place
-if (['#numbers', '#workout', '#drills', '#homework', '#advanced'].includes(location.hash)) location.replace('dribbling' + location.hash);
-</script>
-</body>
-</html>

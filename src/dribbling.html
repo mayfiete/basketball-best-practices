@@ -1,62 +1,84 @@
-{{top}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dribbling | Basketball Best Practices</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Hear a number, make the move. Our team's 15-minute ball handling workout, six numbered moves, practice drills and rules.">
+<meta name="theme-color" content="#131a3a">
+<link rel="icon" href="{{icon}}">
+<style>{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#board">Skip to the workout</a>
+{{nav}}
 
-<header id="top" class="band hero">
+<header id="top" class="band paint hero">
   <div class="words">
-    <h1>{{title}}</h1>
-    <p>{{line}}</p>
-    <button id="start" class="go" data-t="0">Start the 15-minute workout</button>
+    <h1>Dribbling</h1>
+    <p><b>Hear a number. Make the move.</b> Our team's ball handling workout: six moves, 15 minutes, one voice calling them out.</p>
+    <div class="acts"><button id="start" class="go"><span class="tri"></span>Start the workout</button><a class="btn ghost" href="media/{{sheet}}" download>Drill sheet (PDF)</a></div>
   </div>
-  <svg class="court" viewBox="0 0 640 400" role="img" aria-label="The cone path seen from above: four cones in a line, two big steps apart, the last one at the free throw line, then a layup at the hoop">
-    <rect width="640" height="400" fill="#e9b777"/>
-    <g stroke="#d9a361" stroke-width="2"><path d="M0 40H640M0 80H640M0 120H640M0 160H640M0 200H640M0 240H640M0 280H640M0 320H640M0 360H640"/><path d="M90 0V40M300 40V80M180 80V120M420 120V160M60 160V200M250 200V240M390 240V280M130 280V320M330 320V360M210 360V400"/></g>
-    <path d="M640 24H470A176 176 0 0 0 470 376H640" fill="#dba55f"/>
-    <path d="M640 24H470A176 176 0 0 0 470 376H640" fill="none" stroke="#fff" stroke-width="5"/>
-    <rect x="420" y="130" width="196" height="140" fill="#2338b8"/>
-    <path d="M420 130A70 70 0 0 0 420 270" fill="none" stroke="#fff" stroke-width="5"/>
-    <path d="M616 130H420V270H616M616 0V400" fill="none" stroke="#fff" stroke-width="5"/>
-    <path d="M590 168V232" stroke="#fff" stroke-width="7"/><circle cx="574" cy="200" r="13" fill="none" stroke="#ff7a2b" stroke-width="6"/>
-    <path d="M34 200C60 150 84 150 104 200S160 250 196 200 260 150 304 200 370 250 420 214 500 150 560 188" fill="none" stroke="#131a3a" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round"/>
-    <g id="cones"><g transform="translate(84 214)"><ellipse cx="6" cy="17" rx="25" ry="8" fill="#131a3a" opacity=".22"/><path d="M-20 16 -4-28H4L20 16Z" fill="#ff7a2b"/><path d="M4-28 20 16H6L1-28Z" fill="#d9570f"/><path d="M-13-4H13L10-14H-10Z" fill="#fff"/></g></g>
-    <use href="#cones" x="108"/><use href="#cones" x="216"/><use href="#cones" x="328"/>
-    <g transform="translate(34 196)"><ellipse cx="5" cy="22" rx="20" ry="6" fill="#131a3a" opacity=".22"/><circle r="21" fill="#ff7a2b"/><path d="M-21 0H21M0-21V21M-14-16Q-2 0-14 16M14-16Q2 0 14 16" fill="none" stroke="#131a3a" stroke-width="2.5"/></g>
-    <g class="lab"><text x="20" y="272">Start</text><text x="250" y="272" text-anchor="middle">4 cones, 2 big steps apart</text><text x="518" y="302" text-anchor="middle">Finish with a layup</text></g>
-  </svg>
+  <section id="board" aria-label="Call board">
+    <div class="now"><p id="tag">Six moves</p><div id="nums" class="nums"></div><div><p id="note"></p><p id="next"></p></div></div>
+    <audio id="audio" controls preload="metadata" src="media/{{audio}}"></audio>
+    <div class="scrub"><div class="parts" aria-hidden="true">{{strip}}</div><input id="seek" type="range" min="0" max="900" value="0" step="1" aria-label="Place in the workout"></div>
+    <div class="ctl"><p><span id="time">0:00</span> of {{length}}</p><div>
+      <button id="back" aria-label="Back 15 seconds">-15</button>
+      <button id="play" class="round" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l15-9z"/></svg></button>
+      <button id="fwd" aria-label="Forward 15 seconds">+15</button></div></div>
+  </section>
 </header>
 
+<div class="strip"><svg viewBox="0 0 1440 236" role="img" aria-label="How to set up, seen from above: four cones in a line, two big steps apart, the last one at the free throw line, then a layup at the hoop">
+  <defs><g id="cone"><ellipse cx="9" cy="26" rx="34" ry="10" fill="#131a3a" opacity=".24"/><path d="M-28 24-5-38H5L28 24Z" fill="#ff7a2b"/><path d="M5-38 28 24H9L1-38Z" fill="#d9570f"/><path d="M-18-4H18L13.500-16H-13.500Z" fill="#fff"/><path d="M-34 24H34L30 31H-30Z" fill="#d9570f"/></g></defs>
+  <g stroke="#dda35f" stroke-width="2"><path d="M0 40H1440M0 80H1440M0 120H1440M0 160H1440M0 200H1440M150 0V40M610 0V40M1020 40V80M330 40V80M760 80V120M90 80V120M1180 120V160M480 120V160M250 160V200M900 160V200M640 200V236M60 200V236"/></g>
+  <path d="M0 0H1440V40H0ZM0 120H1440V160H0Z" fill="#fff" opacity=".1"/>
+  <path d="M1090 42H1412V194H1090A76 76 0 0 1 1090 42" fill="#2338b8" stroke="#fff" stroke-width="6"/><path d="M1090 42V194M1412 0V236" stroke="#fff" stroke-width="6"/>
+  <path d="M90 118C160 40 220 40 290 118S470 196 540 118 720 40 790 118 970 196 1040 118 1230 60 1330 112" fill="none" stroke="#131a3a" stroke-width="6" stroke-dasharray="3 15" stroke-linecap="round"/>
+  <use href="#cone" x="215" y="122"/><use href="#cone" x="465" y="122"/><use href="#cone" x="715" y="122"/><use href="#cone" x="965" y="122"/>
+  <path d="M1386 78V158" stroke="#fff" stroke-width="9"/><circle cx="1360" cy="118" r="20" fill="none" stroke="#ff7a2b" stroke-width="8"/>
+  <g transform="translate(78 118)"><ellipse cx="7" cy="34" rx="30" ry="8" fill="#131a3a" opacity=".24"/><circle r="32" fill="#ff7a2b"/><path d="M23-23A32 32 0 0 1-23 23 40 40 0 0 0 23-23" fill="#d9570f"/><path d="M-32 0H32M0-32V32M-21-24Q-3 0-21 24M21-24Q3 0 21 24" fill="none" stroke="#131a3a" stroke-width="3"/></g>
+  <text x="590" y="222" text-anchor="middle">Two big steps between cones</text><text x="1005" y="222" text-anchor="middle">Free throw line</text>
+</svg></div>
+
 <main>
-<div class="band jumps"><a href="#numbers">The six moves</a><a href="#workout">Workout</a><a href="#drills">Drills</a><a href="#homework" id="hwlink" hidden>Homework</a><a href="#advanced">Advanced</a></div>
+<div class="band jumps"><a class="btn" href="#numbers">The six moves</a><a class="btn" href="#workout">What the voice calls</a><a class="btn" href="#rules">Rules to know</a><a class="btn" href="#drills">Practice drills</a><a class="btn" href="#homework" id="hwlink" hidden>Homework</a><a class="btn" href="#advanced">Unlock levels</a></div>
 <section id="numbers" class="band">
-  <h2>Every move has a number</h2>
-  <p>The pictures look down at your feet. The orange dot is where the ball starts. No dot means it works from either hand.</p>
+  <h2>Learn these six first</h2>
+  <p>You're looking down at your own feet. The ball starts at the dot. No dot means either hand.</p>
   <ol class="moves">{{moves}}</ol>
 </section>
 
-{{know}}
-
-<section id="workout" class="band maple">
-  <div class="intro"><div>
-    <h2>{{recTitle}}</h2>
-    <p>{{recAbout}} One whistle means go. Two whistles mean stop. Between calls, keep pounding the ball.</p></div>
-    <p class="links"><a href="media/{{sheet}}">Printable drill sheet</a></p>
-  </div>
-  <p class="need"><b>You need</b> a ball, water, a hoop, and 4 cones. Shoes or water bottles work too. Put them in a line, 2 big steps apart, with the last one at the free throw line.</p>
-  <audio id="audio" controls preload="metadata" src="media/{{audio}}"></audio>
+<section id="workout" class="band floor">
+  <h2>What the voice will call</h2>
+  <p>One whistle means go. Two mean stop. Between calls, keep pounding the ball.</p>
+  <ul class="need"><li>A ball</li><li>Water</li><li>A hoop</li><li>4 cones, or shoes, or bottles</li></ul>
   <div class="levels">{{levels}}</div>
-  <p class="foot">The hand shown is where the ball starts. Tap a time to jump there.</p>
+  <p class="foot">No signal at the gym? <a href="media/{{audio}}" download>Save the recording</a> (14 MB) or print the <a href="media/{{sheet}}" download>drill sheet</a>.</p>
 </section>
 
-<section id="drills" class="band">
-  <h2>Practice drills</h2>
-  <div class="cols">{{groups}}</div>
+<section id="cues" class="band paint">
+  <h2>Every time you dribble</h2>
+  <ul class="shout">{{cues}}</ul>
+</section>
+<section id="rules" class="band">
+  <h2>Rules to know</h2>
+  <ul class="lines big">{{rules}}</ul>
+</section>
+
+<section id="drills" class="band floor">
+  <h2>What we run at practice</h2>
+  <div class="rows">{{groups}}</div>
   <p class="foot">{{credit}}</p>
   <div class="home">
-    <h3>{{homeTitle}}</h3>
+    <h2>{{homeTitle}}</h2>
     <ol>{{home}}</ol>
+    <div class="check"><h3>{{checkTitle}}</h3><p>{{checkNote}}</p><ul>{{tests}}</ul></div>
   </div>
-  <div class="check"><h3>{{checkTitle}}</h3><ul>{{tests}}</ul><p>{{checkNote}}</p></div>
 </section>
 
-<section id="homework" class="band maple" hidden>
+<section id="homework" class="band" hidden>
   <h2>{{hwTitle}}</h2>
   <p>{{hwIntro}}</p>
   <form id="hwform" novalidate>
@@ -95,19 +117,14 @@
 </section>
 </main>
 
-{{footer}}
+<footer class="band paint"><div><strong>Lost the ball? Grab it. Next call.</strong><p>Run by our team's volunteer coach. Questions? Ask Coach at practice.</p></div><a href="/">All skills and game rules</a></footer>
 
-<aside id="bar" hidden aria-label="Workout player">
-  <div class="now"><p id="tag"></p><div id="nums" class="nums"></div><p id="note"></p></div>
-  <div class="ctl">
-    <button id="back" aria-label="Back 15 seconds">-15</button>
-    <button id="play" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
-    <button id="fwd" aria-label="Forward 15 seconds">+15</button>
-  </div>
-  <label><span id="time">0:00</span><input id="seek" type="range" min="0" max="900" value="0" step="1" aria-label="Place in the workout"><span>{{length}}</span></label>
+<aside id="bar" hidden aria-label="Now playing">
+  <a href="#board"><span id="mtag"></span><span id="mnums" class="nums"></span></a>
+  <button id="mplay" class="round" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
 </aside>
 
-{{screen}}
+<dialog id="screen" aria-labelledby="screenname"><header><b id="screenname"></b><button id="screenclose">Close</button></header><div id="screenbox"></div><a id="screenlink" rel="noopener">Open it on YouTube</a></dialog>
 
 <script type="application/json" id="track">{{track}}</script>
 <script>{{js}}</script>
