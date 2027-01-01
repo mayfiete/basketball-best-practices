@@ -1,8 +1,10 @@
-// The homework form and the coach page. Off until every setting it needs is there.
+// The coach page and the homework form. The coach page, with its example videos, needs storage and a password.
+// The homework form also needs player codes, and stays off without them.
 // Players are only ever a code. No names, no free text, and nothing about a player goes in the logs.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { bucket } from './s3.mjs';
+import { examples } from './examples.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('content/homework.json', import.meta.url), 'utf8'));
 const DID = plan.did.map(d => d.id);
@@ -25,13 +27,13 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   };
   const players = codes(env.PLAYER_CODES), filming = new Set([...codes(env.VIDEO_CODES)].filter(c => players.has(c)));
   const password = env.COACH_PASSWORD || '', videoDays = Math.min(90, Math.max(1, Number(env.VIDEO_DAYS) || 30));
-  const missing = [
-    !players.size && 'PLAYER_CODES', [...players].some(c => c.length < 6 || c.length > 12) && 'PLAYER_CODES with 6 to 12 characters in every code',
+  const coachMissing = [
     password.length < 14 && 'COACH_PASSWORD with 14 characters or more',
     !store && !s3.endpoint && 'S3_ENDPOINT', !store && !s3.name && 'S3_BUCKET', !store && !s3.id && 'S3_ACCESS_KEY_ID', !store && !s3.secret && 'S3_SECRET_ACCESS_KEY',
   ].filter(Boolean);
-  const on = !missing.length;
-  if (on && !store) store = bucket(s3);
+  const missing = [...coachMissing, !players.size && 'PLAYER_CODES', [...players].some(c => c.length < 6 || c.length > 12) && 'PLAYER_CODES with 6 to 12 characters in every code'].filter(Boolean);
+  const coachOn = !coachMissing.length, on = !missing.length;
+  if (coachOn && !store) store = bucket(s3);
 
   /* ---------- small helpers ---------- */
   const say = (res, status, body, head = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...head }).end(JSON.stringify(body));
@@ -82,7 +84,10 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     for (const k of await store.list('homework/')) { const e = read(k); if (e && old(e.at, LIMITS.entryDays)) await store.remove(k); }
   }
 
+  const show = examples({ store, now, say, stop, body, coach });
+  const OPEN = ['POST /api/coach/sign-in', 'POST /api/coach/sign-out', 'GET /api/coach', ...Object.keys(show.routes)]; // work without the homework form
   const routes = {
+    ...show.routes,
     'GET /api/homework': (req, res) => say(res, 200, { on, video: on && filming.size > 0, maxBytes: LIMITS.bytes, seconds: plan.videoSeconds, videoDays }),
 
     async 'POST /api/homework'(req, res) {
@@ -121,10 +126,12 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
 
     async 'GET /api/coach'(req, res) {
       coach(req);
+      const shown = { on, clips: await show.clips(), maxClip: show.max };
+      if (!on) return say(res, 200, shown);
       const [entries, videos] = await Promise.all([store.list('homework/'), store.list('videos/')]);
       const has = new Set(videos.map(readVideo).filter(v => v && now() - v.at < videoDays * DAY).map(v => v.id));
       say(res, 200, {
-        players: [...players].map(code => ({ code, video: filming.has(code) })), weeks: plan.weeks, did: plan.did, goal: plan.goal, videoDays,
+        ...shown, players: [...players].map(code => ({ code, video: filming.has(code) })), weeks: plan.weeks, did: plan.did, goal: plan.goal, videoDays,
         entries: entries.map(read).filter(Boolean).map(e => ({ ...e, video: has.has(e.id) })).sort((a, b) => b.at - a.at),
       });
     },
@@ -147,16 +154,16 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   };
 
   return {
-    on, missing, sweep,
+    on, missing, coachOn, coachMissing, sweep, storage: coachOn ? store.origin || '' : '',
     async handle(req, res, path) {
-      const route = routes[`${req.method} ${path}`];
+      const name = `${req.method} ${path}`, route = routes[name], clip = req.method === 'GET' && /^\/api\/examples\/([a-z0-9-]+)\/([0-9A-Za-z-]+)$/.exec(path);
       try {
-        if (!route) throw stop(404, 'Not here');
-        if (!on && path !== '/api/homework') throw stop(404, 'Not here');
-        if (!on && req.method === 'POST') throw stop(404, 'Not here');
+        if (name === 'GET /api/examples' && !coachOn) return say(res, 200, { clips: {} });
+        if (clip && coachOn) return await show.watch(res, clip[1], clip[2]);
+        if (!route || !(on || name === 'GET /api/homework' || (coachOn && OPEN.includes(name)))) throw stop(404, 'Not here');
         await route(req, res);
       } catch (e) {
-        if (!e.status) console.error('homework:', e.message);
+        if (!e.status) console.error('site:', e.message);
         if (!res.headersSent) say(res, e.status || 502, { error: e.status ? e.message : 'That didn\'t save. Try again in a minute.' });
       }
     },

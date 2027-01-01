@@ -9,7 +9,7 @@
     return r;
   }
   const tell = text => { $('say').textContent = text; };
-  const door = shut => { $('signin').hidden = !shut; $('board').hidden = $('out').hidden = shut; };
+  const door = shut => { $('signin').hidden = !shut; $('examples').hidden = $('out').hidden = shut; $('board').hidden = shut || !data.on; if (shut && $('room').open) $('room').close(); };
 
   function draw() {
     const of = (code, w) => data.entries.filter(e => e.code === code && e.week === w);
@@ -51,16 +51,88 @@
   async function watch(e) {
     try {
       const { url } = await ask('/api/coach/video', { id: e.id });
-      $('name').textContent = `${e.code}, week ${e.week}`;
-      $('player').src = $('save').href = url;
-      $('screen').showModal();
+      play(`${e.code}, week ${e.week}`, url);
     } catch (x) { tell(x.message); }
+  }
+  function play(name, url) {
+    $('name').textContent = name;
+    $('player').src = $('save').href = url;
+    $('screen').showModal();
   }
   async function open() {
     data = await ask('/api/coach');
-    week ||= data.entries[0]?.week || 1;
-    tell(''); door(false); draw();
+    week ||= data.entries?.[0]?.week || 1;
+    tell(''); door(false); spots();
+    if (data.on) draw();
   }
+
+  /* ---------- example videos ---------- */
+  let spot, clip, going, news = {}; // the skill being filmed, its checked clip, the upload under way, and the last word on a skill
+  const day = id => new Date(id.replace(/^(....)(..)(..)T(..)(..)(..)Z.*$/, '$1-$2-$3T$4:$5:$6Z')).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  function spots() {
+    const all = [...document.querySelectorAll('#examples [data-skill]')], has = li => data.clips[li.dataset.skill] || 'link' in li.dataset;
+    $('count').textContent = `${all.filter(has).length} of ${all.length} skills have a video.`;
+    for (const li of all) {
+      const { skill, name } = li.dataset, id = data.clips[skill];
+      const choose = make('button', { textContent: id ? 'Replace' : 'Add a clip', onclick: () => { spot = li.dataset; $('pick').value = ''; $('pick').click(); } });
+      choose.setAttribute('aria-label', `${id ? 'Replace the clip for' : 'Add a clip for'} ${name}`);
+      const acts = make('div', { className: 'acts' }, choose);
+      if (id) acts.prepend(make('button', { className: 'watch', textContent: 'Watch', onclick: () => play(name, `/api/examples/${skill}/${id}`) }));
+      if (id) acts.append(sure('Remove', () => change(skill, 'remove', {}, 'Removed.')));
+      li.replaceChildren(make('div', {}, make('b', { textContent: name }), make('small', { textContent: news[skill] || (id ? `Your clip from ${day(id)}` : 'link' in li.dataset ? 'Showing a pasted link' : 'No video yet') })), acts);
+    }
+  }
+  async function change(skill, what, more, done) {
+    try { await ask(`/api/coach/example/${what}`, { skill, ...more }); news = { [skill]: done }; await open(); }
+    catch (x) { news = { [skill]: x.message }; if (what === 'done') throw x; spots(); }
+  }
+  const room = (text, ready, fix = false) => { $('roomsay').textContent = text; $('put').hidden = $('try').hidden = !ready; $('roomfix').hidden = !fix; $('other').hidden = false; };
+  const size = n => n < 1048576 ? 'under 1 MB' : `${Math.round(n / 1048576)} MB`;
+  $('pick').addEventListener('change', async () => {
+    const file = $('pick').files[0];
+    if (!file) return;
+    clip = null;
+    $('roomname').textContent = spot.name;
+    room('Checking your clip...', false);
+    if (!$('room').open) $('room').showModal();
+    try {
+      const r = await readClip(file);
+      if (file !== $('pick').files[0] || !$('room').open) return;
+      if (r.clip.size > data.maxClip) throw Error(`That clip is ${size(r.clip.size)}, and the most is ${size(data.maxClip)}. Trim it, then pick it again.`);
+      clip = r.clip;
+      URL.revokeObjectURL($('try').src);
+      $('try').src = URL.createObjectURL(clip);
+      const n = Math.round(r.seconds);
+      room(`${n} seconds, ${size(clip.size)}.${n > 30 ? ' That\'s fine, though clips of 30 seconds or less are easier to follow.' : ''}${r.sound ? '' : ' It has no sound.'} Any location saved in it is removed.`, true);
+    } catch (x) { room(x.message, false, x.format); }
+  });
+  // The clip goes from the phone straight to the private bucket
+  const send = ({ url, fields }, file) => new Promise((done, fail) => {
+    const x = going = new XMLHttpRequest(), form = new FormData();
+    for (const [k, v] of Object.entries(fields)) form.append(k, v);
+    form.append('file', file);
+    $('sent').hidden = false; $('sent').value = 0;
+    x.upload.onprogress = e => { if (e.lengthComputable) $('sent').value = e.loaded / e.total * 100; };
+    x.onloadend = () => { $('sent').hidden = true; going = null; x.status >= 200 && x.status < 300 ? done() : fail(Error('The clip didn\'t upload. Check your signal and try again.')); };
+    x.open('POST', url);
+    x.send(form);
+  });
+  $('put').addEventListener('click', async () => {
+    const { skill } = spot, file = clip;
+    $('put').disabled = true; $('other').hidden = true;
+    $('roomsay').textContent = 'Uploading. Keep this page open.';
+    try {
+      const { id, upload } = await ask('/api/coach/example', { skill, size: file.size });
+      if ($('room').open) await send(upload, file);
+      if (!$('room').open) return;
+      await change(skill, 'done', { id }, 'On the site now.');
+      $('room').close();
+    } catch (x) { room(x.message, true); }
+    finally { $('put').disabled = false; }
+  });
+  $('other').addEventListener('click', () => { $('pick').value = ''; $('pick').click(); });
+  $('roomclose').addEventListener('click', () => $('room').close());
+  $('room').addEventListener('close', () => { going?.abort(); URL.revokeObjectURL($('try').src); $('try').removeAttribute('src'); $('try').load(); });
 
   $('signin').addEventListener('submit', async e => {
     e.preventDefault();

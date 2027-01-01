@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Coach's homework page</title>
+<title>Coach's page</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <style>{{css}}</style>
@@ -10,21 +10,33 @@
 <body class="coach">
 <nav><a href="/"><b>Build Your Bag</b></a><div><button id="out" hidden>Sign out</button></div></nav>
 <main class="band">
-  <h1>Homework</h1>
+  <h1>Coach's page</h1>
   <form id="signin" hidden>
     <label class="field" for="password">Coach password<input id="password" type="password" autocomplete="current-password"></label>
     <button class="go">Sign in</button>
   </form>
   <p id="say" role="status"></p>
+  <section id="examples" hidden>
+    <h2>Example videos</h2>
+    <p>Pick a skill and choose a clip from your phone. It shows on the site right away, and anyone with the site's address can watch it.</p>
+    <p class="mind">No other players on camera without the league's approval.</p>
+    <p id="count"></p>
+    {{spots}}
+  </section>
   <div id="board" hidden>
+    <h2>Homework</h2>
     <p id="sum"></p>
     <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
-    <h2 id="weekname"></h2>
+    <h3 id="weekname"></h3>
     <ul id="list"></ul>
     <p class="foot" id="keep"></p>
   </div>
 </main>
 <dialog id="screen"><header><b id="name"></b><button id="close">Close</button></header><video id="player" controls playsinline></video><a id="save" target="_blank" rel="noopener noreferrer">Won't play? Open the file</a></dialog>
+<input id="pick" type="file" accept="video/*" hidden>
+<dialog id="room" aria-labelledby="roomname"><header><b id="roomname"></b><button id="roomclose">Cancel</button></header><video id="try" controls playsinline></video>
+<div class="inner"><p id="roomsay" role="status"></p><ul id="roomfix" hidden><li>For this clip: pick it again, tap <b>Options</b> on the photo screen, and choose <b>Most Compatible</b>.</li><li>For new clips: open Settings, then Camera, then Formats, and choose <b>Most Compatible</b>.</li></ul>
+<progress id="sent" max="100" value="0" hidden></progress><div class="acts"><button id="put" class="watch">Put it on the site</button><button id="other">Pick another clip</button></div></div></dialog>
 <script src="coach.js"></script>
 </body>
 </html>

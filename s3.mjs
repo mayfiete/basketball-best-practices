@@ -34,6 +34,7 @@ export function bucket({ endpoint, region = 'auto', name, id, secret, pathStyle 
   }
 
   return {
+    origin: base.origin,
     put: key => call('PUT', key),
     remove: key => call('DELETE', key),
     async list(prefix) {
