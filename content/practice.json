@@ -11,7 +11,6 @@
     { "title": "On the move", "drills": [
       { "id": "stop-and-go", "name": "Stop and go", "how": "Dribble hard, stop on the signal while keeping your dribble alive, then burst on the next signal." },
       { "id": "one-cone-move-and-finish", "name": "One-cone move and finish", "how": "Attack the cone, make one move, then reach the rim in two dribbles. Switch sides after every turn." },
-      { "id": "weak-hand-layups", "name": "Weak-hand layups", "how": "Start outside the three-point line and use only your weak hand, from the first dribble to the finish. Count team makes in 2 minutes." },
       { "id": "retreat-and-attack", "name": "Retreat and attack", "how": "Two hard dribbles in, two back with your body between the ball and the defender, cross over, then go." }
     ]},
     { "title": "Pressure", "drills": [

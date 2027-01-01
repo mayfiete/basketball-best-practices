@@ -1,22 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Build Your Bag</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Our team's basketball best practices: the move numbers, a 15-minute ball handling workout, the rules and the drills.">
-<meta name="claude:search" content="A one-page basketball best practices site for a youth team. Players press play on a 15-minute ball handling workout and follow the numbered moves on screen, then read the rules and practice drills and tick off skills to unlock an advanced section. Court blue and orange, with a top-down court drawing.">
-<meta name="theme-color" content="#2338b8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E">
-<style>{{css}}</style>
-</head>
-<body>
-<nav><a href="#top"><b>Build Your Bag</b></a><div><a href="#workout">Workout</a><a href="#rules">Rules</a><a href="#drills">Drills</a><a href="#homework" id="hwlink" hidden>Homework</a><a href="#advanced">Advanced</a></div></nav>
+{{top}}
 
 <header id="top" class="band hero">
   <div class="words">
-    <h1>Basketball best practices for our team</h1>
-    <p>Learn six moves by number. Press play. Do what the voice calls.</p>
+    <h1>{{title}}</h1>
+    <p>{{line}}</p>
     <button id="start" class="go" data-t="0">Start the 15-minute workout</button>
   </div>
   <svg class="court" viewBox="0 0 640 400" role="img" aria-label="The cone path seen from above: four cones in a line, two big steps apart, the last one at the free throw line, then a layup at the hoop">
@@ -37,11 +24,14 @@
 </header>
 
 <main>
+<div class="band jumps"><a href="#numbers">The six moves</a><a href="#workout">Workout</a><a href="#drills">Drills</a><a href="#homework" id="hwlink" hidden>Homework</a><a href="#advanced">Advanced</a></div>
 <section id="numbers" class="band">
   <h2>Every move has a number</h2>
   <p>The pictures look down at your feet. The orange dot is where the ball starts. No dot means it works from either hand.</p>
   <ol class="moves">{{moves}}</ol>
 </section>
+
+{{know}}
 
 <section id="workout" class="band maple">
   <div class="intro"><div>
@@ -55,14 +45,8 @@
   <p class="foot">The hand shown is where the ball starts. Tap a time to jump there.</p>
 </section>
 
-<section id="rules" class="band court-blue">
-  <h2>The rules</h2>
-  <div class="cards">{{rules}}</div>
-</section>
-
 <section id="drills" class="band">
   <h2>Practice drills</h2>
-  <p>Same three cues at every station: <b>eyes up, stay low, push the ball hard.</b></p>
   <div class="cols">{{groups}}</div>
   <p class="foot">{{credit}}</p>
   <div class="home">
@@ -111,7 +95,7 @@
 </section>
 </main>
 
-<footer class="band"><b>Eyes up. Stay low. Push the ball hard.</b><a href="#top">Back to the top</a></footer>
+{{footer}}
 
 <aside id="bar" hidden aria-label="Workout player">
   <div class="now"><p id="tag"></p><div id="nums" class="nums"></div><p id="note"></p></div>
@@ -123,7 +107,7 @@
   <label><span id="time">0:00</span><input id="seek" type="range" min="0" max="900" value="0" step="1" aria-label="Place in the workout"><span>{{length}}</span></label>
 </aside>
 
-<dialog id="screen" aria-labelledby="screenname"><header><b id="screenname"></b><button id="screenclose">Close</button></header><div id="screenbox"></div><a id="screenlink" rel="noopener">Open it on YouTube</a></dialog>
+{{screen}}
 
 <script type="application/json" id="track">{{track}}</script>
 <script>{{js}}</script>

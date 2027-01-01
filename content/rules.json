@@ -1,44 +1,52 @@
-[
-  {
-    "title": "Every time you dribble",
-    "items": [
-      "**Eyes up.** See the court, not the ball.",
-      "**Stay low.** Keep your crossover below your knees.",
-      "**Push the ball hard.** Keep pounding it between moves.",
-      "**Work both hands.** Your weak hand works just as hard as your strong one.",
-      "**Lost the ball?** Grab it and jump back in on the next call."
-    ]
-  },
-  {
-    "title": "Every practice and game",
-    "note": "From our league's winter 2027 welcome letter.",
-    "items": [
-      "Wear closed-toe athletic shoes and athletic clothes.",
-      "Bring a filled water bottle.",
-      "Bring a basketball for warm-ups and practice.",
-      "Take off all jewelry.",
-      "Treat players, coaches, officials and families with caring, honesty, respect and responsibility."
-    ]
-  },
-  {
-    "title": "Your ball size",
-    "note": "League sizes for winter 2027.",
-    "items": [
-      "**29.5:** boys in grades 6 and 7, and everyone in the grade 8 to 10 coed group.",
-      "**28.5:** girls and coed teams in grades 6 to 9."
-    ]
-  },
-  {
-    "title": "Team rules",
-    "pending": "Coach is writing these. Check back soon.",
-    "items": []
-  },
-  {
-    "title": "League game rules",
-    "note": "For grades 6 to 8. Coach will add the rest.",
-    "items": [
-      "Pressing and trapping are allowed.",
-      "Picking the ball is not allowed."
-    ]
-  }
-]
+{
+  "source": "From the YMCA's winter 2027 rules for grade 6 and 7 boys. The officials have the final say.",
+  "numbers": [
+    { "n": "4 x 10", "what": "minute quarters, 5 on 5" },
+    { "n": "Half", "what": "the game or more for every player, and some of every quarter" },
+    { "n": "5", "what": "fouls and you're out of the game" },
+    { "n": "2", "what": "timeouts each half, 30 seconds long" },
+    { "n": "29.5", "what": "is the boys ball size" }
+  ],
+  "game": [
+    {
+      "title": "You can",
+      "items": [
+        "**Steal** passes and dribbles once the ball is over half court.",
+        "**Play any defense** once the ball is over half court.",
+        "**Run fast breaks.**",
+        "**Press full court** in the last 2 minutes of the 2nd and 4th quarters, unless we lead by 30 or more."
+      ]
+    },
+    {
+      "title": "You can't",
+      "items": [
+        "**Press or steal in the backcourt** the rest of the game.",
+        "**Travel.** That's more than 1 step without dribbling.",
+        "**Stay in the lane** more than 3 seconds on offense.",
+        "**Hold the ball or dribble in place** more than 5 seconds when closely guarded.",
+        "**Take more than 10 seconds** to cross half court, or go back once you're over."
+      ]
+    },
+    {
+      "title": "Free throws",
+      "items": [
+        "**Fouled and missed the shot?** You get 2, or 3 if it was a three.",
+        "**Fouled and made it?** It counts, and you get 1 more.",
+        "**Too many team fouls:** after 5 in a quarter, each new foul gives the other team 2."
+      ]
+    }
+  ],
+  "team": [
+    {
+      "title": "Every practice and game",
+      "items": [
+        "Wear athletic shoes, and your YMCA uniform on game day.",
+        "Take off all jewelry.",
+        "Bring water, and a ball for warm-ups if you have one.",
+        "Check in at the scorer's table before you go in.",
+        "Be kind to players, coaches, officials and families."
+      ]
+    },
+    { "title": "Team rules", "pending": "Coach is writing these. Check back soon.", "items": [] }
+  ]
+}

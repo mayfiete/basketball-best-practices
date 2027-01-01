@@ -1,0 +1,61 @@
+{
+  "title": "Shooting",
+  "tile": "Form first, then layups, free throws and game shots",
+  "line": "Start close. Get the same shot every time, then step back.",
+  "motto": "Feet set. Elbow in. Hold your follow-through.",
+  "cues": [
+    "**Feet set.** Shoulder width, knees bent.",
+    "**Elbow in.** Keep it under the ball.",
+    "**Hold your follow-through** until the ball lands."
+  ],
+  "rules": [
+    "**Free throws:** you can shoot from 1 foot in front of the line.",
+    "**After your free throw,** wait until the ball hits the rim before you go in the lane.",
+    "**3 seconds** is the most you can stay in the lane."
+  ],
+  "drills": [
+    {
+      "id": "one-hand-form",
+      "where": "home",
+      "name": "One-hand form shots",
+      "dose": "5 makes from each of 3 spots",
+      "how": [
+        "Stand about 3 feet from the rim: left, middle, then right.",
+        "Shoot with one hand. Keep your guide hand just off the ball.",
+        "Hold your follow-through until the ball lands. Take one step back only after 5 makes."
+      ]
+    },
+    {
+      "id": "free-throw-routine",
+      "where": "home",
+      "name": "Free throw routine",
+      "dose": "10 shots, two at a time",
+      "how": [
+        "Pick a routine, like three dribbles and one breath.",
+        "Do it the same way before every shot.",
+        "Step off the line after two, like in a game. Write down your makes."
+      ]
+    },
+    {
+      "id": "weak-hand-layups",
+      "where": "practice",
+      "name": "Weak-hand layups",
+      "dose": "2 minutes, count team makes",
+      "how": [
+        "Start outside the three-point line.",
+        "Use only your weak hand, from the first dribble to the finish."
+      ]
+    },
+    {
+      "id": "catch-and-shoot",
+      "where": "practice",
+      "name": "Catch and shoot",
+      "dose": "In pairs, 3 makes from each of 5 spots",
+      "how": [
+        "Show your hands and bend your knees before the pass comes.",
+        "Catch, set your feet and shoot without dribbling.",
+        "Your partner rebounds and passes. Switch after 5 spots. Stay close enough to keep good form."
+      ]
+    }
+  ]
+}

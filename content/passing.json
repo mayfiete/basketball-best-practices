@@ -1,0 +1,62 @@
+{
+  "title": "Passing",
+  "tile": "Hit your target, both hands, on the move",
+  "line": "The ball moves faster than any defender. Use it.",
+  "motto": "Step to it. Hit the target. Move after you pass.",
+  "cues": [
+    "**Step to your target.**",
+    "**Hit the hands.** If they're running, pass ahead of them.",
+    "**Come to the ball.** Show two hands when you catch."
+  ],
+  "rules": [
+    "**5 seconds** is the most you can hold the ball when you're closely guarded.",
+    "**Don't pass back** over half court once you've crossed it.",
+    "**After the other team scores,** pass it in from behind the end line."
+  ],
+  "drills": [
+    {
+      "id": "wall-passes",
+      "where": "home",
+      "name": "Wall passes",
+      "dose": "20 chest, 20 bounce, 20 overhead",
+      "how": [
+        "Stand 6 to 8 feet from a solid wall. Ask first if it's a house wall.",
+        "Pick a spot at chest height and hit it every time.",
+        "For bounce passes, aim at the floor about two thirds of the way there."
+      ]
+    },
+    {
+      "id": "pivot-and-pass",
+      "where": "home",
+      "name": "Pivot, fake, pass",
+      "dose": "10 on each pivot foot",
+      "how": [
+        "Catch the ball off the wall and land on two feet.",
+        "Pivot, fake high, then pass low. Next time, fake low and pass high.",
+        "Keep your pivot foot on the floor the whole time."
+      ]
+    },
+    {
+      "id": "passing-on-the-run",
+      "where": "practice",
+      "name": "Passing on the run",
+      "dose": "4 trips, chest then bounce",
+      "how": [
+        "Run the floor in pairs, about 12 feet apart.",
+        "Pass ahead of your partner, so they never slow down.",
+        "No dribbles. Finish with a layup, then switch sides."
+      ]
+    },
+    {
+      "id": "two-on-one-keep-away",
+      "where": "practice",
+      "name": "Keep away",
+      "dose": "1 minute in the middle, then switch",
+      "how": [
+        "Two passers stand 12 feet apart with one defender between them.",
+        "Fake before every pass. No passes over the defender's head.",
+        "You have 3 seconds to get rid of it."
+      ]
+    }
+  ]
+}

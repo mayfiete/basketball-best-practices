@@ -1,6 +1,6 @@
 # Basketball best practices
 
-One page for our youth basketball team: the six numbered moves, the 15-minute Build Your Bag recording with the sequences on screen, the rules, practice drills, an advanced section players unlock, a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
+A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. Dribbling has the six numbered moves, the 15-minute Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
 
 ## Run it
 
@@ -15,13 +15,15 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 
 | To change | Edit |
 | --- | --- |
-| The rules | `content/rules.json`. The team rules box is marked `pending`. Fill in `items` and delete the `pending` line. |
-| Practice drills and the home plan | `content/practice.json` |
+| The game rules and what to bring, on the home page | `content/rules.json`. The team rules box is marked `pending`. Fill in `items` and delete the `pending` line. |
+| A skill page: its cues, rules and drills | `content/shooting.json`, `passing.json`, `defense.json`, `cardio.json`. `where` is `home` or `practice`. A new drill also needs a line in `content/videos.json`. |
+| The cues and rules on the dribbling page | `content/dribbling.json` |
+| Dribbling drills and the home plan | `content/practice.json` |
 | The recording | Put the new mp3 in `media/`, replace `content/drills.json` with the one it was made from, then update the file name and `timings` in `content/recording.json`. |
 | Example videos | `content/videos.json`, as below |
 | The homework form's words, weeks and choices | `content/homework.json` |
 | The advanced section: what unlocks it, its levels, drills and sources | `content/advanced.json` |
-| The site's name and words | `src/page.html` |
+| The other words on the pages | `src/home.html`, `src/dribbling.html`, `src/skill.html` |
 
 `timings` holds the second each set starts, so the page can follow the recording. Without it the recording still plays, but the page doesn't follow along.
 

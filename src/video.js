@@ -5,7 +5,7 @@
     const b = e.target.closest('button.watch');
     if (!b) return;
     const { youtube, file, name } = b.dataset;
-    $('audio').pause();
+    $('audio')?.pause();
     $('screenname').textContent = name;
     $('screenlink').hidden = !youtube;
     if (youtube) {

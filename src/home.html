@@ -1,0 +1,28 @@
+{{top}}
+<header id="top" class="band start">
+  <h1>Basketball best practices for our team</h1>
+  <p>Pick what you want to work on.</p>
+  <ul class="tiles">{{tiles}}</ul>
+</header>
+
+<main>
+<section id="rules" class="band">
+  <h2>Game rules</h2>
+  <ul class="numbers">{{numbers}}</ul>
+  <div class="cards">{{game}}</div>
+  <p class="foot">{{source}}</p>
+</section>
+
+<section id="ready" class="band maple">
+  <h2>Be ready</h2>
+  <div class="cards two">{{team}}</div>
+</section>
+</main>
+
+{{footer}}
+<script>
+// Links from when everything was on one page still land in the right place
+if (['#numbers', '#workout', '#drills', '#homework', '#advanced'].includes(location.hash)) location.replace('dribbling' + location.hash);
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "title": "Defense",
+  "tile": "Stance, slides, closeouts and when you can press",
+  "line": "Anyone can play great defense. It starts with your feet.",
+  "motto": "Stay low. Move your feet. Finish with the rebound.",
+  "cues": [
+    "**Stay low.** Feet wide, hands out.",
+    "**Move your feet.** Slide, don't reach.",
+    "**Talk.** Call \"ball\", \"help\" and \"shot\"."
+  ],
+  "rules": [
+    "**Run back first.** Start guarding them at half court.",
+    "**Steal it** once the ball is over half court.",
+    "**Press full court** only in the last 2 minutes of the 2nd and 4th quarters, and never when we lead by 30 or more."
+  ],
+  "drills": [
+    {
+      "id": "lane-slides",
+      "where": "home",
+      "name": "Lane slides",
+      "dose": "4 rounds of 20 seconds, rest 40",
+      "how": [
+        "Put two shoes 12 feet apart, or use the lane.",
+        "Slide from one to the other and touch the floor by each.",
+        "Push off your back foot. Don't cross or click your feet."
+      ]
+    },
+    {
+      "id": "closeouts",
+      "where": "home",
+      "name": "Closeouts",
+      "dose": "2 rounds of 6",
+      "how": [
+        "Start under the rim, or 15 feet from a cone.",
+        "Sprint most of the way to the cone.",
+        "Chop your feet for the last few steps and finish low with one hand high."
+      ]
+    },
+    {
+      "id": "zigzag-slides",
+      "where": "practice",
+      "name": "Zigzag",
+      "dose": "2 trips each, then switch",
+      "how": [
+        "In pairs, go baseline to half court inside one third of the floor.",
+        "The ball handler zigzags at half speed. Stay in front with your hands behind your back.",
+        "Second trip, hands out and full speed."
+      ]
+    },
+    {
+      "id": "box-out",
+      "where": "practice",
+      "name": "Box out",
+      "dose": "First to 3 rebounds",
+      "how": [
+        "Pair up near the rim. Coach shoots.",
+        "Call \"shot\", find your player, then turn and put your back on them.",
+        "Stay low and wide, then go get the ball with two hands. No pushing."
+      ]
+    }
+  ]
+}

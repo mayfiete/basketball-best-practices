@@ -1,0 +1,62 @@
+{
+  "title": "Cardio",
+  "tile": "Legs and lungs for all four quarters",
+  "line": "Be as quick in the 4th quarter as you were in the 1st.",
+  "motto": "Warm up. Work hard. Rest, then go again.",
+  "cues": [
+    "**Warm up first.** 5 minutes of jogging, skipping and side slides.",
+    "**Go hard, then rest.** Drink water every time you rest.",
+    "**Feel dizzy, chest pain or can't catch your breath?** Stop and tell an adult right away."
+  ],
+  "rules": [
+    "**The clock keeps running** most of the game, so there aren't many breaks.",
+    "**Everyone plays** in all four quarters, and at least half the game.",
+    "**Run back right away** when the other team gets the ball."
+  ],
+  "drills": [
+    {
+      "id": "jump-rope",
+      "where": "home",
+      "name": "Jump rope",
+      "dose": "5 rounds of 30 seconds, rest 30",
+      "how": [
+        "Stay on the balls of your feet with small, quick jumps.",
+        "Turn the rope with your wrists.",
+        "No rope? Jump side to side over a line."
+      ]
+    },
+    {
+      "id": "sprint-and-walk",
+      "where": "home",
+      "name": "Sprint and walk",
+      "dose": "6 sprints of 10 seconds",
+      "how": [
+        "Mark a start on grass, a court or a track.",
+        "Sprint for 10 seconds.",
+        "Walk back, and rest until a full minute has passed."
+      ]
+    },
+    {
+      "id": "line-touches",
+      "where": "practice",
+      "name": "Line touches",
+      "dose": "3 rounds, rest 90 seconds",
+      "how": [
+        "Start on the baseline.",
+        "Run to the near free throw line and back, half court and back, far free throw line and back, then far baseline and back.",
+        "Touch every line with your hand. Bend your knees to get there."
+      ]
+    },
+    {
+      "id": "full-court-layups",
+      "where": "practice",
+      "name": "Full-court layups",
+      "dose": "2 minutes, count team makes",
+      "how": [
+        "Two lines, on opposite baselines, going opposite ways.",
+        "Dribble the floor at full speed and finish.",
+        "The next player gets the rebound and goes. Try to beat your team's last score."
+      ]
+    }
+  ]
+}

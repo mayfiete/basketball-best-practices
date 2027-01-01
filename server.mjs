@@ -16,8 +16,8 @@ export const makeServer = homework => createServer((req, res) => {
   if (!['GET', 'HEAD'].includes(req.method)) return end(405, { allow: 'GET, HEAD' });
   let path, info;
   try {
-    path = normalize(decodeURIComponent(url === '/coach' ? '/coach.html' : url));
-    path = join(ROOT, path.endsWith('/') ? `${path}index.html` : path);
+    path = normalize(decodeURIComponent(/^\/[a-z]+$/.test(url) ? `${url}.html` : url));
+    path = join(ROOT, /[\\/]$/.test(path) ? `${path}index.html` : path);
     if (!path.startsWith(ROOT)) return end(404);
     if (!homework.coachOn && path === join(ROOT, 'coach.html')) return end(404);
     info = statSync(path);

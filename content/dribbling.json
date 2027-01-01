@@ -1,0 +1,16 @@
+{
+  "title": "Dribbling",
+  "tile": "Six moves, a 15-minute workout, and levels to unlock",
+  "line": "Learn six moves by number. Press play. Do what the voice calls.",
+  "motto": "Eyes up. Stay low. Push the ball hard.",
+  "cues": [
+    "**Eyes up.** See the court, not the ball.",
+    "**Stay low.** Cross over below your knees.",
+    "**Push the ball hard,** with both hands."
+  ],
+  "rules": [
+    "**10 seconds** to get over half court, starting with game 2. Then don't go back.",
+    "**5 seconds** is the most you can dribble in place when you're closely guarded.",
+    "**1 step** is the most you can take without dribbling."
+  ]
+}
