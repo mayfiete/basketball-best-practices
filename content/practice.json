@@ -1,0 +1,42 @@
+{
+  "groups": [
+    { "title": "Warm-up", "drills": [
+      { "name": "Dribble tag", "how": "Everyone dribbles inside the three-point line, and so do the two taggers. If you're tagged or lose your ball, do 5 crossovers and rejoin. Switch taggers every minute." }
+    ]},
+    { "title": "Control", "drills": [
+      { "name": "Pound series", "how": "20 seconds each of right hand, left hand and crossover, at ankle, knee and waist height. Coach holds up fingers and you call the number." },
+      { "name": "Two-ball pounds", "how": "In pairs. One player dribbles two balls for 30 seconds, first together, then alternating. Your partner rests, then you switch." },
+      { "name": "Partner reads", "how": "Dribble and read your partner. Hands up means pass, hips turned means drive, a step back means shoot." }
+    ]},
+    { "title": "On the move", "drills": [
+      { "name": "Stop and go", "how": "Dribble hard, stop on the signal while keeping your dribble alive, then burst on the next signal." },
+      { "name": "One-cone move and finish", "how": "Attack the cone, make one move, then reach the rim in two dribbles. Switch sides after every turn." },
+      { "name": "Weak-hand layups", "how": "Start outside the three-point line and use only your weak hand, from the first dribble to the finish. Count team makes in 2 minutes." },
+      { "name": "Retreat and attack", "how": "Two hard dribbles in, two back with your body between the ball and the defender, cross over, then go." }
+    ]},
+    { "title": "Pressure", "drills": [
+      { "name": "1-on-1 alley", "how": "Mark a lane about 12 feet wide. Get from one end to the other while the defender turns you. Switch roles each trip." },
+      { "name": "Gauntlet", "how": "Two or three defenders stand one behind another in a lane and only slide sideways. Beat each one and finish." },
+      { "name": "Breakout", "how": "Four defenders stand on the corners of a square and only slide sideways. You have 8 seconds to get out without contact." },
+      { "name": "Trap escape", "how": "You against two defenders in a 15-foot square, with a teammate outside. Back up two dribbles, then split the gap or pass out. Never pick up the ball in the corner." }
+    ]}
+  ],
+  "credit": "Gauntlet, partner reads and breakout come from Jr. NBA practice plans.",
+  "home": {
+    "title": "At home: 10 minutes, four days a week",
+    "steps": [
+      { "min": 3, "what": "Pound series, with more time on your weak hand" },
+      { "min": 3, "what": "Crossover, between the legs and behind the back" },
+      { "min": 2, "what": "Weak hand only, while you walk or jog" },
+      { "min": 2, "what": "This week's move at full speed" }
+    ]
+  },
+  "check": {
+    "title": "Check your progress",
+    "note": "Only compare yourself with your own last score.",
+    "tests": [
+      { "name": "Crossovers in 30 seconds", "how": "A partner counts." },
+      { "name": "Weak-hand trip", "how": "Time one trip from baseline to baseline, weak hand only." }
+    ]
+  }
+}
