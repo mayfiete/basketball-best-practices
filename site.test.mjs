@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { endHand, readVideo } from './build.mjs';
 import { createHomework } from './homework.mjs';
-import { makeServer } from './server.mjs';
+import { win32 } from 'node:path';
+import { fileFor, makeServer } from './server.mjs';
 
 const server = makeServer(createHomework({}));
 
@@ -14,7 +15,7 @@ test('every sequence on the page matches drills.json', () => {
   for (const b of drills.blocks) for (const [i, s] of (b.sets || []).entries()) {
     const li = html.match(new RegExp(`<li id="${b.id}-${i + 1}">(.*?)</li>`))?.[1];
     assert.ok(li, `${b.id}-${i + 1} is on the page`);
-    const shown = [...li.matchAll(/<i>(\d)<\/i>/g)].map(m => +m[1]);
+    const shown = [...li.matchAll(/<i class="m\d">(\d)<\/i>/g)].map(m => +m[1]);
     const same = s.cones?.every(c => `${c}` === `${s.cones[0]}`);
     assert.deepEqual(shown, s.loop || s.seq || (same ? s.cones[0] : s.cones.flat()));
     assert.ok(li.includes(s.start === 'R' ? 'Right hand' : 'Left hand'));
@@ -77,4 +78,25 @@ test('the server sends recordings in pieces, and only from dist', async t => {
   assert.equal((await fetch(`${base}/..%2fpackage.json`)).status, 404);
   assert.equal((await fetch(`${base}/nope`)).status, 404);
   assert.equal((await fetch(base, { method: 'POST' })).status, 405);
+});
+
+test('addresses lead to the right file on Windows too, and never outside dist', () => {
+  const win = url => fileFor(url, 'C:\\Repositories\\site\\dist\\', win32);
+  assert.equal(win('/'), 'C:\\Repositories\\site\\dist\\index.html');
+  assert.equal(win('/style'), 'C:\\Repositories\\site\\dist\\style.html');
+  assert.equal(win('/media/a.mp3'), 'C:\\Repositories\\site\\dist\\media\\a.mp3');
+  for (const u of ['/..%5c..%5cpackage.json', '/a/..%5c..%5c..%5cx.html']) assert.equal(win(u), null, u);
+  assert.equal(win('/%2e%2e/package.json'), 'C:\\Repositories\\site\\dist\\package.json'); // the .. goes nowhere
+  assert.equal(win('/%zz'), null);
+});
+
+test('pages are small, and only what was built is served', async t => {
+  await new Promise(r => server.listen(0, r));
+  t.after(() => server.close());
+  const base = `http://localhost:${server.address().port}`, page = await fetch(base, { headers: { 'accept-encoding': 'gzip' } });
+  assert.equal(page.headers.get('content-encoding'), 'gzip');
+  assert.ok(Number(page.headers.get('content-length')) < 30000);
+  assert.equal(await page.text(), html);
+  assert.match(await (await fetch(`${base}/style`)).text(), /How this site looks/);
+  for (const p of ['/coach', '/README', '/program/', '/content/rules.json', '/build.mjs']) assert.equal((await fetch(base + p)).status, 404, p);
 });

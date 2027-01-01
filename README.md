@@ -2,12 +2,18 @@
 
 One page for our youth basketball team: the six numbered moves, the 15-minute Build Your Bag recording with the sequences on screen, the rules, practice drills, an advanced section players unlock, a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
 
-## Run it
+## Try it on your own computer
 
-You need Node 20 or newer.
+You need [Node](https://nodejs.org) 20 or newer, and nothing else. In PowerShell, from the folder this repo is in:
 
-    npm run dev     # builds, then serves http://localhost:3000
-    npm test        # checks every sequence against content/drills.json, and the server
+    git pull
+    node dev.mjs
+
+Then open `http://localhost:3000`. It's the whole site, recording included, with no settings.
+
+The coach page works there too, at `http://localhost:3000/coach`. The window prints a practice password. Clips you add go to a made-up bucket in your computer's memory. They show on your copy of the site, and they're gone when you press Ctrl+C. Nothing leaves your computer, and only your computer can open it.
+
+To run the checks: `node build.mjs`, then `node --test`.
 
 ## Change what's on the page
 
@@ -22,8 +28,20 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 | The homework form's words, weeks and choices | `content/homework.json` |
 | The advanced section: what unlocks it, its levels, drills and sources | `content/advanced.json` |
 | The site's name and words | `src/page.html` |
+| The look: colors, type and spacing | `src/tokens.css`, as below |
 
 `timings` holds the second each set starts, so the page can follow the recording. Without it the recording still plays, but the page doesn't follow along.
+
+## The look, and how to reuse it
+
+Open `/style` on the site to see every color, size and piece, with a section to copy.
+
+- **`src/tokens.css`** holds the colors, type sizes, spacing and corners. Change a value there and every page follows.
+- **`src/style.css`** holds the pieces built from them: bands, rows, buttons, numbers, video spots and the board.
+- **A new section:** copy the one at the end of `/style` into `src/page.html`.
+- **A new page:** add a file to `src/pages/`, with its title on the first line like `<!-- Parents -->`, then its sections. `parents.html` becomes `/parents`, with the same bar, footer and look.
+
+Three things keep it ours. Orange is only for the ball and for buttons that start something. Each pair of moves keeps its color: 1 and 2 blue, 3 and 4 wood, 5 and 6 ink. Text always has a contrast of 4.5 or more, and no color carries meaning alone.
 
 ## Example videos
 
@@ -40,7 +58,7 @@ Every skill has its own spot. There are two ways to fill it, and an uploaded cli
 
     "move-3": "https://youtu.be/XXXXXXXXXXX",
 
-Don't put video files in this repo. It's public, and a file stays in its history after you delete it.
+Don't put video files in this repo. A file stays in its history after you delete it.
 
 ## The advanced section
 
@@ -48,16 +66,16 @@ It starts locked. A player ticks the basics in `gate`, then each level opens whe
 
 Each drill credits where Stephen Curry has shown or described it, or says that it's our own step. Keep that up when you add one.
 
-The page is public once it's deployed. Keep players' names, photos, rosters, practice places and schedules off it.
+The site is public once it's deployed, even if this repo is private. Keep players' names, photos, rosters, practice places and schedules off it.
 
 ## Put it on Railway
 
-1. Open Railway and create a new project.
-2. Choose **+ New**, then **GitHub Repo**, and pick `mayfiete/basketball-best-practices`. If it isn't listed, give Railway's GitHub app access to it.
-3. Railway runs `npm run build` and `npm start` from `package.json` by itself.
-4. In the service, open **Settings**, then **Networking**, and generate a domain.
+There are no build settings or variables to fill in. Railway reads `package.json`.
 
-Every push to `main` deploys again.
+1. In Railway, create a **New project**, choose **GitHub Repo**, and pick `mayfiete/basketball-best-practices`. If it isn't listed, which is likely when the repo is private, choose **Configure GitHub App** and give Railway access to this repo.
+2. When it has deployed, open the service's **Settings**, then **Networking**, and choose **Generate Domain**.
+
+That's the whole site. Every push to `main` deploys again. Uploading example videos comes later, below.
 
 ## Turn on the coach page
 
@@ -105,4 +123,4 @@ To turn it on, set up the coach page above, then:
 
 Leave `VIDEO_CODES` out and nobody can send a video. `VIDEO_DAYS` changes how long videos are kept, up to 90. Taking a code out of `PLAYER_CODES` stops that player's entries.
 
-The fonts are Barlow and Barlow Condensed, under the SIL Open Font License in `src/fonts/LICENSE`.
+The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License, in `src/fonts/`.

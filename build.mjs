@@ -1,6 +1,5 @@
 // Turns the files in content/ into one page in dist/. Run: npm run build
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
 
 const at = p => new URL(p, import.meta.url);
 const json = f => JSON.parse(readFileSync(at(`content/${f}.json`), 'utf8'));
@@ -45,7 +44,7 @@ export function endHand(start, seq) {
   }
   return h;
 }
-const chips = seq => seq.map(n => `<i>${n}</i>`).join('');
+const chips = seq => seq.map(n => `<i class="m${n}">${n}</i>`).join('');
 const layup = s => `${HAND[endHand(s.start, s.seq || s.cones.flat())]} side layup`;
 
 // One row of a level: the numbers to show, and the words beside them
@@ -65,6 +64,7 @@ function describe(block, s) {
 }
 
 const track = []; // what the player shows, and when
+const parts = []; // the levels and breaks, for the strip under the board
 const levels = drills.blocks.map(b => {
   const t = rec.timings?.[b.id] || [], sets = b.sets || [];
   const [, tag, name] = b.title.match(/^(.+?): (.+)$/) || [, b.title, 'Get some water'];
@@ -74,12 +74,14 @@ const levels = drills.blocks.map(b => {
     if (t[i] != null) track.push({ t: t[i], tag, hand: `${HAND[s.start]} hand`, ...d, id });
     return `<li id="${id}"><span>${HAND[s.start]} hand</span><div class="nums">${d.rows.map(r => `<p>${chips(r)}</p>`).join('')}</div><small>${esc(d.note)}</small></li>`;
   }).join('');
-  const jump = t.length ? `<button class="jump" data-t="${t[0]}" aria-label="Play ${esc(tag)} from ${clock(t[0])}">${clock(t[0])}</button>` : '';
+  const jump = t.length ? `<button class="jump" data-t="${t[0]}" aria-label="Play ${esc(tag)} from ${clock(t[0])}"><span class="tri"></span>${clock(t[0])}</button>` : '';
+  if (t.length) parts.push({ t: t[0], name: tag, wet: !sets.length });
   return sets.length
-    ? `<article class="level"><header><div><h3>${esc(tag)}</h3><p>${esc(name)}</p></div>${jump}</header><ol>${rows}</ol></article>`
-    : `<article class="rest" id="${b.id}"><div><h3>${esc(tag)}</h3><p>${esc(name)}</p></div>${jump}</article>`;
+    ? `<article class="level"><details><summary><h3>${esc(tag)}</h3><span>${esc(name)}</span></summary><ol>${rows}</ol></details>${jump}</article>`
+    : `<article class="rest" id="${b.id}"><h3>${esc(tag)}</h3><p>${esc(name)}</p>${jump}</article>`;
 }).join('');
 track.sort((a, b) => a.t - b.t);
+const strip = [{ t: 0, name: '' }, ...parts].map((p, i, all) => `<span style="flex-grow:${Math.round((all[i + 1]?.t ?? rec.end ?? rec.length) - p.t)}"${p.wet ? ' class="wet"' : ''}>${p.wet ? '' : p.name.replace(/\D/g, '')}</span>`).join('');
 
 /* ---------- the six moves, seen from above ---------- */
 // Each picture: the feet, the ball's path, and where the arrowheads sit as [x, y, direction in degrees]
@@ -92,18 +94,20 @@ const PICTURES = {
   5: { feet: SIDE_BY_SIDE, path: 'M100 76 C98 52 58 46 58 28 C58 10 86 14 97 25', start: [100, 76], tips: [[101, 29, 46]] },
   6: { feet: SIDE_BY_SIDE, path: 'M20 76 C22 52 62 46 62 28 C62 10 34 14 23 25', start: [20, 76], tips: [[19, 29, 134]] },
 };
-const INK = '#131a3a';
 const moves = Object.entries(drills.moves).map(([n, m]) => {
   const p = PICTURES[n];
-  const feet = p.feet.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="16" fill="#c9d0f2"/>`).join('');
-  const tips = p.tips.map(([x, y, d]) => `<path d="M7 0-7-8V8Z" fill="${INK}" transform="translate(${x} ${y}) rotate(${d})"/>`).join('');
-  const ball = p.start ? `<circle cx="${p.start[0]}" cy="${p.start[1]}" r="8" fill="#ff7a2b"/>` : '';
-  return `<li><strong>${n}</strong><svg viewBox="0 0 120 104" aria-hidden="true">${feet}<path d="${p.path}" fill="none" stroke="${INK}" stroke-width="4"/>${tips}${ball}<text x="6" y="100">L</text><text x="114" y="100" text-anchor="end">R</text></svg><p>${esc(m.name)}</p>${video(`move-${n}`, `${n}. ${m.name}`, 'The six moves')}</li>`;
+  const feet = p.feet.map(([x, y]) => `<ellipse fill="currentColor" opacity=".3" cx="${x}" cy="${y}" rx="9" ry="17"/>`).join('');
+  const tips = p.tips.map(([x, y, d]) => `<path fill="currentColor" d="M9 0-7-9V9Z" transform="translate(${x} ${y}) rotate(${d})"/>`).join('');
+  const ball = p.start ? `<circle cx="${p.start[0]}" cy="${p.start[1]}" r="9" fill="#ff7a2b" stroke="#fff" stroke-width="2"/>` : '';
+  return `<li class="m${n}"><strong>${n}</strong><svg viewBox="0 0 120 104" aria-hidden="true">${feet}<path fill="none" stroke="currentColor" stroke-width="5" d="${p.path}"/>${tips}${ball}<text x="6" y="100">L</text><text x="114" y="100" text-anchor="end">R</text></svg><h3>${esc(m.name)}</h3>${video(`move-${n}`, `${n}. ${m.name}`, 'The six moves')}</li>`;
 }).join('');
 
 /* ---------- the rest ---------- */
-const ruleCards = rules.map(r => `<article${r.pending ? ' class="pending"' : ''}><h3>${esc(r.title)}</h3>${r.pending ? `<p>${esc(r.pending)}</p>` : `<ul>${r.items.map(i => `<li>${rich(i)}</li>`).join('')}</ul>${r.note ? `<small>${esc(r.note)}</small>` : ''}`}</article>`).join('');
-const groups = practice.groups.map(g => `<article><h3>${esc(g.title)}</h3><dl>${g.drills.map(d => `<dt>${esc(d.name)}</dt><dd>${esc(d.how)}${video(d.id, d.name)}</dd>`).join('')}</dl></article>`).join('');
+// The first rules are shouted, and the rest sit under them as rows
+const [loud, ...others] = rules;
+const shout = loud.items.map(i => `<li>${rich(i)}</li>`).join('');
+const ruleRows = others.map(r => `<li${r.pending ? ' class="pending"' : ''}><h3>${esc(r.title)}</h3>${r.pending ? `<p>${esc(r.pending)}</p>` : `<div><ul class="lines">${r.items.map(i => `<li>${rich(i)}</li>`).join('')}</ul>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div>`}</li>`).join('');
+const groups = practice.groups.map(g => `<section><h3>${esc(g.title)}</h3><div>${g.drills.map(d => `<article class="drill"><h4>${esc(d.name)}</h4><p>${esc(d.how)}</p>${video(d.id, d.name)}</article>`).join('')}</div></section>`).join('');
 const total = practice.home.steps.reduce((a, s) => a + s.min, 0);
 const home = practice.home.steps.map(s => `<li style="flex-grow:${s.min}"><b>${s.min} min</b>${esc(s.what)}</li>`).join('');
 const tests = practice.check.tests.map(t => `<li><b>${esc(t.name)}</b> ${esc(t.how)}</li>`).join('');
@@ -127,9 +131,10 @@ if (unknown.length) throw Error(`content/videos.json has lines for skills that a
 
 const spots = ['The six moves', 'Practice drills', 'Advanced'].map(g => `<h3>${g}</h3><ul>${skills.filter(s => s.group === g).map(s => `<li data-skill="${s.id}" data-name="${esc(s.name)}"${videos[s.id] ? ' data-link' : ''}></li>`).join('')}</ul>`).join('');
 
+const css = ['tokens', 'style'].map(f => readFileSync(at(`src/${f}.css`), 'utf8')).join('');
 const fill = {
-  css: readFileSync(at('src/style.css'), 'utf8'), js: ['player', 'video', 'unlock', 'homework'].map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n'),
-  levels, moves, rules: ruleCards, groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
+  css, js: ['player', 'video', 'unlock', 'homework'].map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n'),
+  levels, strip, moves, shout, shoutTitle: esc(loud.title), rules: ruleRows, groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
   hwTitle: esc(homework.title), hwIntro: esc(homework.intro), hwSure: esc(homework.sure), hwVideoHelp: esc(homework.videoHelp), hwPrivacy: esc(homework.privacy),
@@ -139,20 +144,33 @@ const fill = {
   recTitle: esc(rec.title), recAbout: esc(rec.about), audio: esc(rec.audio), sheet: esc(rec.sheet), length: clock(rec.length),
   track: JSON.stringify([...track, ...(rec.end ? [{ t: rec.end, tag: 'Finish', hand: '', rows: [], note: 'Great work today', id: '' }] : [])]).replace(/</g, '\\u003c'),
 };
-const html = readFileSync(at('src/page.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => {
-  if (!(k in fill)) throw Error(`Nothing to put in {{${k}}}`);
-  return fill[k];
+const into = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  if (!(k in values)) throw Error(`Nothing to put in {{${k}}}`);
+  return values[k];
+});
+const html = into(readFileSync(at('src/page.html'), 'utf8'), fill);
+
+/* ---------- more pages ---------- */
+// Every file in src/pages/ becomes a page in the same frame and look. Its first line is its title.
+const frame = readFileSync(at('src/frame.html'), 'utf8');
+const pages = readdirSync(at('src/pages')).filter(f => f.endsWith('.html')).map(f => {
+  const [, title, body] = readFileSync(at(`src/pages/${f}`), 'utf8').match(/^<!-- (.+?) -->\r?\n([^]*)$/) || [];
+  if (!title) throw Error(`src/pages/${f} needs its title on the first line, like <!-- Parents -->`);
+  return { f, page: into(frame, { title: esc(title), css, body }) };
 });
 
-// Tests import this file for its checks, and only running it writes dist/
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+export function build() {
   for (const f of [rec.audio, rec.sheet]) if (!existsSync(at(`media/${f}`))) throw Error(`media/${f} is missing`);
   rmSync(at('dist'), { recursive: true, force: true });
   mkdirSync(at('dist'), { recursive: true });
   cpSync(at('media'), at('dist/media'), { recursive: true });
   cpSync(at('src/fonts'), at('dist/fonts'), { recursive: true });
   writeFileSync(at('dist/index.html'), html);
+  for (const p of pages) writeFileSync(at(`dist/${p.f}`), p.page);
   writeFileSync(at('dist/coach.html'), readFileSync(at('src/coach.html'), 'utf8').replace('{{spots}}', () => spots).replace('{{css}}', () => fill.css + readFileSync(at('src/coach.css'), 'utf8')));
   writeFileSync(at('dist/coach.js'), ['clip', 'coach'].map(f => readFileSync(at(`src/${f}.js`), 'utf8').replace(/^export /gm, '')).join('\n'));
   console.log(`Built dist/index.html: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);
 }
+
+// Tests import this file for its checks, and only running it writes dist/
+if (/build\.mjs$/.test(process.argv[1] || '')) build();
