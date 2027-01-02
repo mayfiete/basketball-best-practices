@@ -63,7 +63,7 @@
     { "id": "ball-sprints", "levels": [2, 3], "skill": "Cardio", "name": "Dribble sprints", "goal": "Down and back, then rest and repeat", "video": "dribble-sprints", "how": ["Pick a spot about 20 big steps away.", "Dribble there fast with your right hand. Stop under control.", "Come back with your left hand. Keep your eyes up."] },
     { "id": "lines", "levels": [2, 3], "skill": "Cardio", "name": "Line touches", "goal": "One trip, rest 30 seconds, repeat", "video": "line-touches", "how": ["Leave the ball. Pick three spots: close, farther and farthest.", "Run to each one and back to your start.", "Touch the floor every time. Bend your knees to get there."] },
     { "id": "side-to-side", "levels": [3], "extra": true, "skill": "Cardio", "name": "Side to side sprints", "goal": "8 times across, rest 30 seconds, repeat", "video": "side-to-side", "how": ["Leave the ball. Run from one sideline to the other, or 15 big steps.", "Touch each line with your foot, stay low and push off hard.", "Count every time across. Try to finish as fast as you started."] },
-    { "id": "sideline-layups", "levels": [3], "extra": true, "skill": "Cardio", "name": "Sideline layups", "goal": "Count your makes. Rest when you need it.", "video": "sideline-layups", "how": ["Start at one sideline. Dribble in fast and make a layup.", "Get your rebound and dribble out to the other sideline.", "Turn around and go again from that side, with your other hand."] }
+    { "id": "sideline-layups", "levels": [3], "extra": true, "skill": "Cardio", "name": "Out and back layups", "goal": "Count your makes. Rest when you need it.", "video": "sideline-layups", "how": ["Start at the three-point line on one side, or 7 big steps from the hoop. Dribble in fast and make a layup.", "Get your rebound and dribble fast back out to the three-point line on the other side.", "Turn around and make a layup from that side with your other hand. Keep switching sides."] }
   ],
   "videos": [
     { "id": "grab-it-high", "name": "Grab it high", "group": "Rebounding" },
@@ -78,7 +78,7 @@
     { "id": "superman", "name": "Superman rebounds", "group": "Rebounding" },
     { "id": "backboard-tips", "name": "Backboard tips", "group": "Rebounding" },
     { "id": "side-to-side", "name": "Side to side sprints", "group": "Cardio" },
-    { "id": "sideline-layups", "name": "Sideline layups", "group": "Cardio" }
+    { "id": "sideline-layups", "name": "Out and back layups", "group": "Cardio" }
   ],
   "safe": [
     "**Clear your space.** No cars, no wet spots, nothing to trip on. Stay out of the street.",
