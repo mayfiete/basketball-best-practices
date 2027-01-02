@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHomework } from './homework.mjs';
 import { ENV, fakeBucket, site } from './fake-bucket.mjs';
 import { bucket } from './s3.mjs';
+import { keepTidy } from './server.mjs';
 
 const good = { code: 'test 22', week: 2, did: ['pound', 'week'], sure: true };
 
@@ -114,4 +115,27 @@ test('old videos and entries are deleted, and storage trouble is told without a 
 test('signatures match Amazon\'s own published examples', () => {
   const s3 = bucket({ endpoint: 'https://s3.amazonaws.com', region: 'us-east-1', name: 'examplebucket', id: 'AKIAIOSFODNN7EXAMPLE', secret: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY', now: () => new Date('2013-05-24T00:00:00Z') });
   assert.ok(s3.link('test.txt', 86400).endsWith('X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404'));
+});
+
+test('clean-up needs only storage, so old records still go once the codes or the password are taken away', async t => {
+  const box = await fakeBucket(t), now = Date.parse('2027-06-30T00:00:00Z'), old = '20270101', fresh = '20270620';
+  for (const gone of [{ PLAYER_CODES: '' }, { PLAYER_CODES: '', COACH_PASSWORD: '' }]) {
+    for (const d of [old, fresh]) for (const k of [`practice/TEST22/mikan/d-${d}`, `homework/w1/TEST22/${d}T000000Z-00000000-pound`, `videos/w1/TEST22/${d}T000000Z-00000000.mp4`]) box.files.set(k, 0);
+    const homework = createHomework({ ...ENV, ...box.env, ...gone }, { now: () => now });
+    assert.equal(homework.on, false);
+    const timer = keepTidy(homework);
+    assert.ok(timer, 'the server starts the clean-up');
+    clearInterval(timer);
+    await homework.sweep();
+    assert.ok(box.files.size === 3 && [...box.files.keys()].every(k => k.includes(fresh)), [...box.files.keys()].join());
+  }
+  assert.equal(keepTidy(createHomework({})), undefined, 'no storage, nothing to clean');
+});
+
+test('a level goes only when its code is off the list, it\'s old, and nothing recent is left', async t => {
+  const box = await fakeBucket(t), now = Date.parse('2027-06-30T00:00:00Z');
+  const stay = ['level/TEST22/2-20260101', 'level/GONE33/2-20270620', 'level/GONE44/3-20260101', 'practice/GONE44/mikan/d-20270620'];
+  for (const k of [...stay, 'level/GONE22/2-20260101']) box.files.set(k, 0);
+  await createHomework({ ...ENV, ...box.env }, { now: () => now }).sweep();
+  assert.deepEqual([...box.files.keys()].sort(), stay.sort());
 });

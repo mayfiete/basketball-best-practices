@@ -30,7 +30,7 @@ flowchart LR
   start --> s4["<b>Seen by</b> Coach, as a count"]
   clip --> s3["<b>Seen by</b> anyone on the site"]
 
-  s1 --> d1["<b>Practice:</b> deleted after 150 days<br/><b>Level:</b> kept until changed<br/>Coach can clear a player any time"]
+  s1 --> d1["<b>Practice:</b> deleted after 150 days<br/><b>Level:</b> kept until changed, or 150 days<br/>once the code is off the list and practice is gone<br/>Coach can clear a player any time"]
   s2 --> d2["<b>Entry:</b> deleted after 150 days<br/><b>Video:</b> deleted after 30 days, or VIDEO_DAYS<br/>Coach can delete either any time"]
   s3 --> d3["Kept until Coach<br/>replaces or removes it.<br/><b>Once locked:</b> only a<br/>privacy takedown"]
   s4 --> d4["<b>Who started it:</b> deleted after 150 days<br/><b>The lock:</b> kept as long as the clip"]
@@ -45,7 +45,7 @@ flowchart LR
   class d1,d2,d3,d4 gone
 ```
 
-The clean-up runs when the server starts and every 6 hours, but only while the coach page and `PLAYER_CODES` are set up.
+The clean-up runs when the server starts and every 6 hours, whenever the storage settings are there. It keeps going after the coach page or `PLAYER_CODES` are turned off.
 
 ## Kept only on the player's phone
 

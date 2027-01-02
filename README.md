@@ -165,11 +165,11 @@ The bucket is the only lasting store on the server side. For everything but vide
 | Homework entries | `homework/wWEEK/CODE/TIME-RANDOM-WHAT.THEY.DID` | 150 days |
 | Homework videos | `videos/wWEEK/CODE/TIME-RANDOM.mp4` (or `mov`, `webm`, `3gp`) | 30 days, or `VIDEO_DAYS` |
 | Practice | `practice/CODE/SKILL/KIND-DATE`. The kind is `d` for done, `v` for video watched, `c` for marked by the coach. | 150 days |
-| Levels | `level/CODE/LEVEL-DATE` | Until it changes or the player is cleared |
+| Levels | `level/CODE/LEVEL-DATE` | Until it changes or the player is cleared. Once the code is off `PLAYER_CODES`, it goes when it's over 150 days old and no practice is left. |
 
 The weekly drills aren't stored. They're worked out from the code, the level and the week, so they're the same on every phone.
 
-The clean-up runs when the server starts and every 6 hours after that. It runs only while `PLAYER_CODES` and the coach page are set up, so delete old records before you turn those off for good.
+The clean-up runs when the server starts and every 6 hours after that. It needs only the storage settings, so old records still go after you take away `PLAYER_CODES` or the coach password. Before you remove the storage settings themselves, empty the bucket, because nothing cleans it after that.
 
 These stay on the player's own device, in the browser's `localStorage`:
 

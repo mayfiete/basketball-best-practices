@@ -65,14 +65,18 @@ export const makeServer = homework => createServer((req, res) => {
   createReadStream(path, { start: from, end: to }).on('error', () => res.destroy()).pipe(res);
 });
 
+// Deletes old records now and every 6 hours, whenever there's storage, even with the form or the coach page off
+export function keepTidy(homework) {
+  if (!homework.canSweep) return;
+  const sweep = () => homework.sweep().catch(e => console.error('homework clean-up:', e.message));
+  sweep();
+  return setInterval(sweep, 6 * 36e5);
+}
+
 if (/server\.mjs$/.test(process.argv[1] || '')) {
   const port = process.env.PORT || 3000, homework = createHomework(process.env);
   makeServer(homework).listen(port, () => console.log(`Listening on ${port}`));
   console.log(homework.coachOn ? 'Coach page and example videos: on, at /coach' : `Coach page and example videos: off. Still needed: ${homework.coachMissing.join(', ')}`);
   console.log(homework.on ? 'Homework form: on' : 'Homework form: off');
-  if (homework.on) {
-    const sweep = () => homework.sweep().catch(e => console.error('homework clean-up:', e.message));
-    sweep();
-    setInterval(sweep, 6 * 36e5);
-  }
+  keepTidy(homework);
 }

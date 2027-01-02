@@ -29,13 +29,12 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   };
   const players = codes(env.PLAYER_CODES), filming = new Set([...codes(env.VIDEO_CODES)].filter(c => players.has(c)));
   const password = (env.COACH_PASSWORD || '').trim(), videoDays = Math.min(90, Math.max(1, Number(env.VIDEO_DAYS) || 30));
-  const coachMissing = [
-    password.length < 14 && 'COACH_PASSWORD with 14 characters or more',
-    !store && !s3.endpoint && 'S3_ENDPOINT', !store && !s3.name && 'S3_BUCKET', !store && !s3.id && 'S3_ACCESS_KEY_ID', !store && !s3.secret && 'S3_SECRET_ACCESS_KEY',
-  ].filter(Boolean);
+  const storageMissing = store ? [] : [!s3.endpoint && 'S3_ENDPOINT', !s3.name && 'S3_BUCKET', !s3.id && 'S3_ACCESS_KEY_ID', !s3.secret && 'S3_SECRET_ACCESS_KEY'].filter(Boolean);
+  const coachMissing = [password.length < 14 && 'COACH_PASSWORD with 14 characters or more', ...storageMissing].filter(Boolean);
   const missing = [...coachMissing, !players.size && 'PLAYER_CODES', [...players].some(c => c.length < 6 || c.length > 12) && 'PLAYER_CODES with 6 to 12 characters in every code'].filter(Boolean);
   const coachOn = !coachMissing.length, on = !missing.length;
-  if (coachOn && !store) store = bucket(s3);
+  const canSweep = !storageMissing.length; // old records still go after the codes or the password are taken away
+  if (canSweep && !store) store = bucket(s3);
 
   /* ---------- small helpers ---------- */
   const say = (res, status, body, head = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...head }).end(JSON.stringify(body));
@@ -86,6 +85,7 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     for (const k of await store.list('homework/')) { const e = read(k); if (e && old(e.at, LIMITS.entryDays)) await store.remove(k); }
     await show.sweep(); // before the practice records it reads are gone
     await done.sweep();
+    await given.sweep(LIMITS.entryDays);
   }
 
   const show = examples({ store, now, say, stop, body, coach, watched: async () => (await done.list()).filter(r => r.kind === 'v') });
@@ -162,7 +162,7 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   };
 
   return {
-    on, missing, coachOn, coachMissing, sweep, storage: coachOn ? store.origin || '' : '',
+    on, missing, coachOn, coachMissing, canSweep, sweep, storage: coachOn ? store.origin || '' : '',
     async handle(req, res, path) {
       const name = `${req.method} ${path}`, route = routes[name], clip = req.method === 'GET' && /^\/api\/examples\/([a-z0-9-]+)\/([0-9A-Za-z-]+)$/.exec(path);
       try {

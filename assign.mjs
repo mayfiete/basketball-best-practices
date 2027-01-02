@@ -54,6 +54,15 @@ export function assignments({ players, done, dayOk, who, now, say, stop, body, c
       const [set, records] = await Promise.all([levels(), done.list()]);
       return [...players].map(c => standing(c, set[c] || { level: 1 }, records, today(day)));
     },
+    // A level lasts as long as its player. Once the code is off the list, the level is old and no recent practice is left, it goes.
+    // Waiting for all three means a list emptied by mistake doesn't wipe the levels of players who are still at it.
+    async sweep(days) {
+      const active = new Set((await done.list()).map(r => r.code));
+      for (const k of await store().list('level/')) {
+        const m = KEY.exec(k);
+        if (m && !players.has(m[1]) && !active.has(m[1]) && now() - dayAt(m[3]) > days * DAY) await store().remove(k);
+      }
+    },
     async forget(code) { for (const k of await store().list(`level/${code}/`)) await store().remove(k); },
     routes: {
       async 'POST /api/assigned'(req, res) {
