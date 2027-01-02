@@ -1,19 +1,233 @@
 # Basketball best practices
 
-A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. A Videos page has every example video in one place. A Workout page walks one player with a ball and a hoop through 30 minutes of drills, one at a time. Dribbling has the six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
+A simple, phone-first website for a youth basketball team. Players learn the moves, follow a workout and watch example videos. The coach can add videos and see who practiced.
 
-## Try it on your own computer
+It runs on [Node](https://nodejs.org) alone: no packages to install, no framework and no database.
 
-You need [Node](https://nodejs.org) 22 or newer, and nothing else. 24 is the one this site is built for. In PowerShell, from the folder this repo is in:
+**Contents**
 
-    git pull
+- [What's on the site](#whats-on-the-site)
+- [Quick start](#quick-start)
+- [Architecture](#architecture)
+- [What's in each folder](#whats-in-each-folder)
+- [Change what's on the page](#change-whats-on-the-page)
+- [The look, and how to reuse it](#the-look-and-how-to-reuse-it)
+- [Using the features](#using-the-features): videos, advanced section, practice table, weekly drills, homework
+- [Put it on Railway](#put-it-on-railway)
+- [Settings](#settings)
+- [Tests](#tests)
+- [Fix common problems](#fix-common-problems)
+- [Rules for this repo](#rules-for-this-repo)
+
+## What's on the site
+
+| Page | What it does | Needs setup? |
+| --- | --- | --- |
+| `/` | The game rules in short, the team rules, and links to each skill | No |
+| `/dribbling` | The six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock | No |
+| `/shooting`, `/passing`, `/defense`, `/cardio` | Cues, rules and drills for each skill | No |
+| `/workout` | Walks one player with a ball and a hoop through 30 minutes of drills, one at a time | No |
+| `/videos` | Every example video in one place | No |
+| `/style` | Every color, size and piece of the design, ready to copy | No |
+| `/coach` | Private: upload example videos, and see and mark practice | Storage and a password |
+| Homework form, on `/dribbling` | Players send in what they did | The coach page, plus player codes |
+| Weekly drills and watched checks, on `/workout` and `/videos` | Follow one player by code | The coach page, plus player codes |
+
+## Quick start
+
+You need Node 22 or newer, and nothing else. 24 is the one this site is built for.
+
+**Run it.** From the folder this repo is in:
+
     node dev.mjs
 
 Then open `http://localhost:3000`. It's the whole site, recording included, with no settings.
 
-The coach page works there too, at `http://localhost:3000/coach`. The window prints a practice password and three made-up player codes. Clips you add go to a made-up bucket in your computer's memory. They show on your copy of the site, and they're gone when you press Ctrl+C. Nothing leaves your computer, and only your computer can open it.
+**Build and test it:**
 
-To run the checks: `node build.mjs`, then `node --test`.
+    npm test
+
+If PowerShell blocks `npm`, run `node build.mjs`, then `node --test`. It's the same thing.
+
+The coach page works locally too, at `http://localhost:3000/coach`. The window prints a practice password and three made-up player codes. Clips and records go to a made-up bucket in your computer's memory, and they're gone when you press Ctrl+C. Only your computer can open this copy. The one thing that reaches the internet is a pasted video link, when you play it.
+
+`node dev.mjs` builds once, when it starts. After an edit, stop it and run it again.
+
+| Command | What it does |
+| --- | --- |
+| `node dev.mjs` | Builds, then runs everything locally with a made-up bucket |
+| `npm test` | Builds, then runs every test |
+| `npm run build` | Turns `content/` and `src/` into `dist/` |
+| `npm start` | Serves `dist/` with the real settings. This is what runs live. |
+| `npm run codes -- 16` | Prints 16 random player codes |
+
+## Architecture
+
+There are two halves. A **build** turns content files into finished pages. A **small server** hands out those pages and answers a short list of API calls. Anything that has to be remembered goes in one private storage bucket.
+
+```mermaid
+flowchart LR
+  subgraph build["Build: build.mjs"]
+    content["content/*.json<br/>words, drills, rules"] --> b["Check, then fill<br/>in the pages"]
+    src["src/<br/>HTML, CSS, browser scripts"] --> b
+    media["media/<br/>recording, drill sheet"] --> b
+    b --> dist["dist/<br/>finished pages"]
+  end
+  subgraph node["One Node process: server.mjs"]
+    files["Pages and files"]
+    api["/api/ routes<br/>homework.mjs"]
+  end
+  dist --> files
+  files --> phone["Player's or coach's browser"]
+  phone <--> api
+  api <-->|"signed requests, s3.mjs"| bucket[("Private S3 bucket")]
+  phone <-->|"videos only, by short-lived links"| bucket
+```
+
+### Why it's built this way
+
+- **Nothing to install.** The server, the tests and the storage signing all use what Node already has, so there are no packages to update.
+- **Content is apart from code.** Most changes are a one-file edit in `content/`.
+- **Mistakes stop the build.** A missing video line, an impossible dribble sequence or a workout that isn't 30:00 fails with a clear message.
+- **No database.** The few records there are fit in file names in the bucket.
+- **Extras are off until they're set up.** With no settings at all, the public pages still work.
+- **Videos skip the server.** They go straight between the phone and the bucket.
+
+### The build
+
+`build.mjs` reads everything in `content/`, checks it, fills the `{{placeholders}}` in the `src/` templates and writes `dist/`. `dist/` is made fresh each time and isn't in git, so never edit it.
+
+Styles and scripts are placed inside each page, which means fewer trips on a weak signal. The coach page is the exception: its script is a separate file, `coach.js`, so its security policy can refuse inline scripts.
+
+| Page | Browser scripts from `src/` |
+| --- | --- |
+| Dribbling | `player`, `track`, `video`, `unlock`, `homework` |
+| Shooting, Passing, Defense, Cardio | `track`, `video` |
+| Workout | `track`, `video`, `code`, `workout` |
+| Videos | `track`, `video`, `code`, `library` |
+| Coach | `clip`, `coach` |
+
+### The server
+
+Each server file has one job:
+
+| File | Job |
+| --- | --- |
+| `server.mjs` | Serves `dist/`, with gzip, caching, and byte ranges so phones can skip around in the recording. Sends `/api/` calls on. Starts the clean-up. |
+| `homework.mjs` | The center of the API. Reads the settings, decides what's on, handles sign-in and homework, and joins the three files below. |
+| `examples.mjs` | The coach's example videos |
+| `practice.mjs` | What each player practiced and watched |
+| `assign.mjs` | Levels, and each player's six drills for the week |
+| `s3.mjs` | Talks to the bucket, and signs upload forms and viewing links |
+
+For local work and tests, `dev.mjs` starts the same server against `fake-bucket.mjs`, a stand-in bucket that lives in memory.
+
+### The API
+
+Everything is JSON. A route that's turned off answers 404, except the three status checks, which say that it's off.
+
+| Route | Who | What it does |
+| --- | --- | --- |
+| `GET /api/examples` | Anyone | Lists the uploaded clips |
+| `GET /api/examples/SKILL/CLIP` | Anyone | Sends the viewer to a one-hour link for that clip |
+| `GET /api/homework` | Anyone | Says if the form is on, and its limits |
+| `GET /api/practice` | Anyone | Says if practice tracking is on |
+| `POST /api/homework` | Player code | Saves an entry, and can return a video upload form |
+| `POST /api/practice` | Player code | Saves drills done and videos watched. With no items, it just checks the code. |
+| `POST /api/watched` | Player code | Lists the videos that player has watched |
+| `POST /api/assigned` | Player code | Gives that player's drills for the week |
+| `POST /api/coach/sign-in`, `/sign-out` | Coach password to sign in | Starts or ends a session |
+| `GET /api/coach` | Coach | Everything the coach page shows |
+| `POST /api/coach/example`, `/example/done`, `/example/remove` | Coach | Starts an upload, finishes it, or removes a clip |
+| `POST /api/coach/practice`, `/practice/clear` | Coach | Marks or unmarks a drill, or deletes one player's practice records and level |
+| `POST /api/coach/level` | Coach | Sets a player's level |
+| `POST /api/coach/video`, `/delete` | Coach | Gives a link to a homework video, or deletes a video or entry |
+
+### What's stored, and where
+
+The bucket is the only lasting store on the server side. For everything but videos, the file is empty and **its name is the record**.
+
+| Kept in the bucket | File name | Kept for |
+| --- | --- | --- |
+| Example clips | `examples/SKILL/TIME-RANDOM.mp4` | Until the coach replaces or removes it |
+| Homework entries | `homework/wWEEK/CODE/TIME-RANDOM-WHAT.THEY.DID` | 150 days |
+| Homework videos | `videos/wWEEK/CODE/TIME-RANDOM.mp4` (or `mov`, `webm`, `3gp`) | 30 days, or `VIDEO_DAYS` |
+| Practice | `practice/CODE/SKILL/KIND-DATE`. The kind is `d` for done, `v` for video watched, `c` for marked by the coach. | 150 days |
+| Levels | `level/CODE/LEVEL-DATE` | Until it changes or the player is cleared |
+
+The weekly drills aren't stored. They're worked out from the code, the level and the week, so they're the same on every phone.
+
+The clean-up runs when the server starts and every 6 hours after that. It runs only while `PLAYER_CODES` and the coach page are set up, so delete old records before you turn those off for good.
+
+These stay on the player's own device, in the browser's `localStorage`:
+
+| Key | What it holds |
+| --- | --- |
+| `player-code` | The code typed on the Workout or Videos page |
+| `to-send` | Practice waiting for a signal |
+| `workout` | How many workouts are finished, and the place in the current one |
+| `bag-progress-1` | Ticks in the advanced section |
+| `bag-code`, `bag-week` | The last code and week used on the homework form |
+
+### How a video gets uploaded
+
+```mermaid
+sequenceDiagram
+  participant C as Coach's phone
+  participant S as Server
+  participant B as Private bucket
+  C->>C: Check the format, blank the location
+  C->>S: Ask to upload (skill and size)
+  S-->>C: Signed form for one file, good for an hour
+  C->>B: Send the clip straight to the bucket
+  C->>S: Say it's done
+  S->>B: Check it arrived, then remove the old clip
+```
+
+A homework video works much the same way, with a form that lasts 20 minutes and no last step. The old example clip goes only after the new one arrives, so a failed upload never leaves a skill empty.
+
+### How practice gets recorded
+
+1. A drill's clock runs out, or a video has been open for 15 seconds.
+2. The phone adds it to `to-send`, then tries to send it.
+3. With no signal it waits, and goes when the phone is back online or the next time the site opens.
+4. The server saves one record for each drill, kind and day. Sending the same thing twice changes nothing.
+
+### Security and privacy
+
+- **Players are only codes.** There are no names and no free text, and codes stay out of the logs.
+- **The coach's session** is a signed cookie that lasts 12 hours and that page scripts can't read. A new password signs everyone out.
+- **Guessing is slowed.** After 10 wrong codes or passwords, a visitor waits 15 minutes.
+- **Input is checked on the server.** It takes only small JSON requests, and refuses ones a browser sends from another site.
+- **The bucket stays private.** Uploads are limited to one file, type and size. Viewing links expire.
+- **Other sites can't frame the pages,** and nothing loads from another site until someone plays a video.
+- **The advanced section's lock isn't security.** It's only there to motivate.
+
+### Limits to know about
+
+- The count of wrong tries and the one-minute list of clips live in the server's memory. Run one copy of the server. With more than one, each would keep its own.
+- A player's code isn't a password. Anyone who has one can see and add to that player's practice.
+
+## What's in each folder
+
+    content/        Words, drills, rules, workouts and video links (JSON)
+    src/            Page templates, styles and browser scripts
+      pages/        Extra pages. Each file becomes its own address.
+      fonts/        The two fonts and their licenses
+      tokens.css    Colors, type sizes, spacing and corners
+    media/          The recording and the printable drill sheet
+    tools/          Makes the recording (Python, only needed to change it)
+    dist/           The finished site. Made by the build, not in git.
+
+    build.mjs       Makes dist/
+    server.mjs      Serves the site
+    homework.mjs, examples.mjs, practice.mjs, assign.mjs, s3.mjs
+                    The API and storage, described above
+    dev.mjs, fake-bucket.mjs
+                    Running it locally
+    codes.mjs       Makes player codes
+    *.test.mjs      Tests
+    AGENTS.md       Rules for AI tools. CLAUDE.md points to it.
 
 ## Change what's on the page
 
@@ -35,6 +249,8 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 
 `timings` holds the second each set starts, so the page can follow the recording. Without it the recording still plays, but the page doesn't follow along.
 
+The menu at the top has the same five links on every page: Home, Workout, Skills, Videos and Rules. It's `MENU` in `build.mjs`. Keep it at five so it fits on one line on a phone.
+
 ## The look, and how to reuse it
 
 Open `/style` on the site to see every color, size and piece, with a section to copy.
@@ -46,7 +262,11 @@ Open `/style` on the site to see every color, size and piece, with a section to 
 
 Three things keep it ours. Orange is only for the ball and for buttons that start something. Each pair of moves keeps its color: 1 and 2 blue, 3 and 4 wood, 5 and 6 ink. Text always has a contrast of 4.5 or more, and no color carries meaning alone.
 
-## Example videos
+The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License, in `src/fonts/`.
+
+## Using the features
+
+### Example videos
 
 Every skill has its own spot, and the library at `/videos` lists them all by itself. There are two ways to fill it, and an uploaded clip wins over a pasted link.
 
@@ -63,13 +283,48 @@ Every skill has its own spot, and the library at `/videos` lists them all by its
 
 Don't put video files in this repo. A file stays in its history after you delete it.
 
-## The advanced section
+### The advanced section
 
 It starts locked. A player ticks the basics in `gate`, then each level opens when the `ready` checks of the level before it are ticked. Playing the recording to the end ticks the workout by itself. Ticks are saved only on the player's own device. "Coach: open every level" opens everything on that device, and "Start over" clears it. It's there to motivate, not to keep anyone out.
 
 Each drill credits where Stephen Curry has shown or described it, or says that it's our own step. Keep that up when you add one.
 
-The site is public once it's deployed, even if this repo is private. Keep players' names, photos, rosters, practice places and schedules off it.
+### Who practiced what
+
+The table at the top of `/coach` shows which drills each player has practiced and which videos they've watched. Pick a player to see every drill, or the whole team. Mark drills yourself after practice, for one player or everyone, and undo a mark if you slip.
+
+It fills in by itself when a player types their code on the Workout or Videos page. The Videos page also puts a check under each video that player has watched. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
+
+It needs the [coach page](#turn-on-the-coach-page) and [`PLAYER_CODES`](#the-homework-form). That turns on the homework form too. Players are only codes here as well. Practice records are deleted after 150 days. You can delete one player's practice records and level any time. Homework is deleted one entry at a time.
+
+### Drills for the week
+
+Each player gets six drills a week, one from each skill, on the Workout page once their code is in. They're picked at random from the player's level, they stay the same from Monday to Sunday, and a player goes through every drill at their level before one repeats.
+
+Set levels in the table on `/coach`. Everyone starts at level 1. After 3 full weeks at a level, with all six drills practiced, the table says they're ready and gives you a button to move them up. Nobody moves up until you press it. Changing a level changes that player's drills right away, and the count of full weeks starts over from that week.
+
+`levels` on each drill in `content/workout.json` says which levels can get it. `weeksToMoveUp` is the 3. Editing a level's drills can change the current week's picks, so do it on a Sunday night. Drills with `"extra": true` only come up in the weekly lists, not in the four 30-minute workouts.
+
+### The homework form
+
+It's hidden, and stays hidden until you add `PLAYER_CODES`. The coach page works without it. Players type a code, pick the week, tick what they did and tick that they did it. Players with a parent's permission can add a video of 30 seconds or less. You see it all at `/coach`, behind a password.
+
+What keeps it private:
+
+- A player is only a code. There's no name field and no free text. Keep the list of who has which code on paper or somewhere private, never in this repo.
+- Videos go straight from the phone to a private bucket, by a link that works for 20 minutes, for one file, of one video type, at the size the phone declared. The cap is 200 MB, which fits 30 seconds of 4K. You watch through a link that works for 10 minutes.
+- The page checks the 30 seconds. Someone determined could skip that check, but not the size cap.
+- Videos are deleted after 30 days and entries after 150.
+
+To turn it on, [set up the coach page](#turn-on-the-coach-page), then:
+
+1. Make the codes: `npm run codes -- 16` prints 16.
+2. In the site's service, open **Variables**, add these, and deploy:
+
+       PLAYER_CODES=the codes, with commas between them
+       VIDEO_CODES=the codes whose parents said yes to video
+
+Leave `VIDEO_CODES` out and nobody can send a video. `VIDEO_DAYS` changes how long videos are kept, up to 90. Taking a code out of `PLAYER_CODES` stops that player's entries.
 
 ## Put it on Railway
 
@@ -80,7 +335,9 @@ There are no build settings or variables to fill in. Railway reads `package.json
 
 That's the whole site. Every push to `main` deploys again. Uploading example videos comes later, below.
 
-## Turn on the coach page
+The site is public once it's deployed, even if this repo is private. Keep players' names, photos, rosters, practice places and schedules off it.
+
+### Turn on the coach page
 
 It needs a private bucket and a password. Until both are there, `/coach` doesn't exist.
 
@@ -105,43 +362,57 @@ With Amazon S3 instead, make a bucket with public access blocked, and use `S3_EN
 
 Changing `COACH_PASSWORD` signs everyone out. Spaces before or after it don't count.
 
-## Who practiced what
+## Settings
 
-The table at the top of `/coach` shows which drills each player has practiced and which videos they've watched. Pick a player to see every drill, or the whole team. Mark drills yourself after practice, for one player or everyone, and undo a mark if you slip.
+These are environment variables. On Railway, they go in the service's **Variables**. None are needed for the public pages, and `node dev.mjs` fills in its own.
 
-It fills in by itself when a player types their code on the Workout or Videos page. The Videos page also puts a check under each video that player has watched. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
+| Setting | Needed for | What it is |
+| --- | --- | --- |
+| `S3_ENDPOINT` | Coach page | The storage address |
+| `S3_BUCKET` | Coach page | The bucket's name |
+| `S3_ACCESS_KEY_ID` | Coach page | The storage key's ID |
+| `S3_SECRET_ACCESS_KEY` | Coach page | The storage key's secret |
+| `COACH_PASSWORD` | Coach page | 14 characters or more |
+| `S3_REGION` | Amazon S3 | The bucket's region. `auto` if left out. |
+| `S3_PATH_STYLE` | Some other storage | `yes` puts the bucket's name in the path instead of the host name |
+| `PLAYER_CODES` | Homework, practice and weekly drills | The codes, with commas between them. Each has 6 to 12 letters and numbers. |
+| `VIDEO_CODES` | Homework videos | The codes whose parents said yes to video |
+| `VIDEO_DAYS` | Optional | Days to keep homework videos, 1 to 90. 30 if left out. |
+| `PORT` | Optional | 3000 if left out |
 
-It needs the coach page and `PLAYER_CODES`, below. That turns on the homework form too. Players are only codes here as well. Records are deleted after 150 days, and you can delete one player's any time.
+The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KEY_ID`.
 
-## Drills for the week
+## Tests
 
-Each player gets six drills a week, one from each skill, on the Workout page once their code is in. They're picked at random from the player's level, they stay the same from Monday to Sunday, and a player goes through every drill at their level before one repeats.
+`npm test` builds the site, then runs every `*.test.mjs` file with Node's own test runner. Nothing touches the live site or real storage.
 
-Set levels in the table on `/coach`. Everyone starts at level 1. After 3 full weeks at a level, with all six drills practiced, the table says they're ready and gives you a button to move them up. Nobody moves up until you press it. Changing a level changes that player's drills right away, and the count of full weeks starts over from that week.
+| File | What it checks |
+| --- | --- |
+| `site.test.mjs` | The content, links, menu, keyboard use and labels, page size, file serving, and no em-dashes |
+| `homework.test.mjs` | The form, sign-in, refusals, clean-up, and storage signatures against Amazon's own examples |
+| `examples.test.mjs` | Adding, replacing and removing clips, and the check of each clip's format |
+| `practice.test.mjs` | Saving practice, who can see it, and deleting it |
+| `assign.test.mjs` | The weekly picks, full weeks and levels |
 
-`levels` on each drill in `content/workout.json` says which levels can get it. `weeksToMoveUp` is the 3. Editing a level's drills can change the current week's picks, so do it on a Sunday night. Drills with `"extra": true` only come up in the weekly lists, not in the four 30-minute workouts.
+## Fix common problems
 
-The menu at the top has the same five links on every page: Home, Workout, Skills, Videos and Rules. It's `MENU` in `build.mjs`. Keep it at five so it fits on one line on a phone.
+| What you see | What to do |
+| --- | --- |
+| `Something else is using port 3000` | Close the other program, or use another port. In PowerShell: `$env:PORT = 3001; node dev.mjs` |
+| The build stops with a message | It names the problem, and usually the file. Fix that and build again. |
+| `content/videos.json needs a line for "..."` | Add that drill's id there. Use `""` if there's no video yet. |
+| An edit doesn't show locally | Stop `node dev.mjs` and run it again |
+| `/coach` says not found on the live site | Read the service's log. It lists the settings still needed. |
+| The homework form doesn't show | The log says `Homework form: off`. Check the coach page is on, `PLAYER_CODES` is set, and every code has 6 to 12 characters. |
+| A clip won't upload, but the coach page works | Check that the bucket's CORS setting has the site's exact address |
+| A clip is refused as High Efficiency (HEVC) | Pick it again as Most Compatible. The page shows how. |
+| `Too many tries` | Wait 15 minutes |
 
-## The homework form
+## Rules for this repo
 
-It's hidden, and stays hidden until you add `PLAYER_CODES`. The coach page works without it. Players type a code, pick the week, tick what they did and tick that they did it. Players with a parent's permission can add a video of 30 seconds or less. You see it all at `/coach`, behind a password.
+- **No player information.** No names, photos, rosters, practice places or schedules. Keep the list of who has which code somewhere private.
+- **No secrets.** Passwords, keys and real codes go in Railway's variables.
+- **No video files.** Use the coach page, or a link in `content/videos.json`.
+- **Every push to `main` updates the live site.** Run `npm test` first.
 
-What keeps it private:
-
-- A player is only a code. There's no name field and no free text. Keep the list of who has which code on paper or somewhere private, never in this repo.
-- Videos go straight from the phone to a private bucket, by a link that works for 20 minutes, for one file, of one video type, at the size the phone declared. The cap is 200 MB, which fits 30 seconds of 4K. You watch through a link that works for 10 minutes.
-- The page checks the 30 seconds. Someone determined could skip that check, but not the size cap.
-- Videos are deleted after 30 days and entries after 150.
-
-To turn it on, set up the coach page above, then:
-
-1. Make the codes: `npm run codes -- 16` prints 16.
-2. In the site's service, open **Variables**, add these, and deploy:
-
-       PLAYER_CODES=the codes, with commas between them
-       VIDEO_CODES=the codes whose parents said yes to video
-
-Leave `VIDEO_CODES` out and nobody can send a video. `VIDEO_DAYS` changes how long videos are kept, up to 90. Taking a code out of `PLAYER_CODES` stops that player's entries.
-
-The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License, in `src/fonts/`.
+[AGENTS.md](AGENTS.md) has the full list, including the rules for AI tools.
