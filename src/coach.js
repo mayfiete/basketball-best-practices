@@ -226,7 +226,7 @@
   $('out').addEventListener('click', async () => {
     // Still signed in? Then say so, or the next person on this phone gets in
     try { await ask('/api/coach/sign-out', {}); } catch (x) { tell(`You're still signed in. ${x.message}`); scrollTo(0, 0); return; }
-    tell(''); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('lrows').replaceChildren(); $('arows').replaceChildren(); $('pweek').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true);
+    location.reload(); // a fresh page, so no player's code is left in this one
   });
   $('close').addEventListener('click', () => $('screen').close());
   $('screen').addEventListener('close', () => { $('player').removeAttribute('src'); $('player').load(); });
