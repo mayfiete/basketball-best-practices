@@ -21,9 +21,9 @@
   // Clips the coach uploaded take their skill's spot, ahead of a pasted link
   fetch('/api/examples').then(r => r.json()).then(({ clips = {} }) => {
     for (const spot of document.querySelectorAll('[data-skill]')) {
-      const { skill, name } = spot.dataset;
+      const { skill, name, says } = spot.dataset;
       if (!clips[skill]) continue;
-      const b = Object.assign(document.createElement('button'), { className: 'watch', textContent: 'Watch the example' });
+      const b = Object.assign(document.createElement('button'), { className: 'watch', textContent: says || 'Watch the example' });
       Object.assign(b.dataset, { skill, name, file: `/api/examples/${skill}/${clips[skill]}` });
       spot.replaceWith(b);
     }

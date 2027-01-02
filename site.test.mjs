@@ -10,7 +10,7 @@ const server = makeServer(createHomework({}));
 
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const drills = JSON.parse(read('content/drills.json')), rec = JSON.parse(read('content/recording.json')), html = read('dist/dribbling.html');
-const NAMES = ['dribbling', 'shooting', 'passing', 'defense', 'cardio'], pages = Object.fromEntries(['index', ...NAMES].map(n => [n, read(`dist/${n}.html`)]));
+const NAMES = ['dribbling', 'shooting', 'passing', 'defense', 'cardio'], pages = Object.fromEntries(['index', 'videos', ...NAMES].map(n => [n, read(`dist/${n}.html`)]));
 
 test('every sequence on the page matches drills.json', () => {
   for (const b of drills.blocks) for (const [i, s] of (b.sets || []).entries()) {
@@ -74,8 +74,10 @@ test('advanced drills are complete, and credit a source or say they are ours', (
 
 test('every skill has a video spot, and links are read correctly', () => {
   const videos = JSON.parse(read('content/videos.json'));
-  const spots = Object.values(pages).flatMap(p => [...p.matchAll(/class="(?:soon|watch)" data-skill="([^"]+)"/g)].map(m => m[1]));
-  assert.deepEqual(spots.sort(), Object.keys(videos).sort());
+  const { videos: library, ...rest } = pages, on = (...ps) => ps.flatMap(p => [...p.matchAll(/class="(?:soon|watch)" data-skill="([^"]+)"/g)].map(m => m[1])).sort();
+  assert.deepEqual(on(...Object.values(rest)), Object.keys(videos).sort());
+  assert.deepEqual(on(library), Object.keys(videos).sort(), 'the library has every video once');
+  for (const [id, link] of Object.entries(videos)) if (readVideo(link || 'https://a.example/a.mp4').youtube) assert.match(library, new RegExp(`data-skill="${id}"[^>]* data-youtube="${readVideo(link).youtube}"`), id);
   for (const l of ['https://youtu.be/abcdefghijk?si=x', 'https://www.youtube.com/watch?v=abcdefghijk&t=3', 'https://youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/watch?v=abcdefghijk']) assert.deepEqual(readVideo(l), { youtube: 'abcdefghijk' });
   assert.deepEqual(readVideo('https://clips.example.com/a%20b.mp4'), { file: 'https://clips.example.com/a%20b.mp4' });
   for (const l of ['crossover.mp4', 'https://youtube.com/@someone', 'http://example.com/a.mp4', 'javascript:alert(1)//.mp4', 'https://evil.example/youtu.be/abcdefghijk']) assert.throws(() => readVideo(l));
@@ -90,7 +92,9 @@ test('home links to every skill page, and every link between pages goes somewher
     assert.equal(new Set(ids).size, ids.length, `ids on ${name} are unique`);
     for (const [, to] of p.matchAll(/<a [^>]*?href="([^"]+)"/g)) {
       if (/^(https:|media\/)/.test(to)) continue;
-      assert.ok(to === '/' || NAMES.includes(to.slice(1)) || (to[0] === '#' && ids.includes(to.slice(1))), `${name} links to ${to}`);
+      const [, page, hash] = to.match(/^\/(\w+)#(.+)$/) || [];
+      if (page) { assert.ok(pages[page]?.includes(` id="${hash}"`), `${name} links to ${to}`); continue; }
+      assert.ok(['/', '/videos'].includes(to) || NAMES.includes(to.slice(1)) || (to[0] === '#' && ids.includes(to.slice(1))), `${name} links to ${to}`);
     }
   }
 });
@@ -130,7 +134,7 @@ test('pages are small, and only what was built is served', async t => {
   assert.ok(Number(page.headers.get('content-length')) < 30000);
   assert.equal(await page.text(), html);
   assert.equal(await (await fetch(base)).text(), pages.index);
-  for (const n of NAMES) assert.equal(await (await fetch(`${base}/${n}`)).text(), pages[n], n);
+  for (const n of ['videos', ...NAMES]) assert.equal(await (await fetch(`${base}/${n}`)).text(), pages[n], n);
   assert.match(await (await fetch(`${base}/style`)).text(), /How this site looks/);
   for (const p of ['/coach', '/README', '/program/', '/content/rules.json', '/build.mjs']) assert.equal((await fetch(base + p)).status, 404, p);
 });

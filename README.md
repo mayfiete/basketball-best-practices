@@ -1,6 +1,6 @@
 # Basketball best practices
 
-A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. Dribbling has the six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
+A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. A Videos page has every example video in one place. Dribbling has the six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
 
 ## Try it on your own computer
 
@@ -29,7 +29,7 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 | Example videos | `content/videos.json`, as below |
 | The homework form's words, weeks and choices | `content/homework.json` |
 | The advanced section: what unlocks it, its levels, drills and sources | `content/advanced.json` |
-| The other words on the pages | `src/home.html`, `src/dribbling.html`, `src/skill.html` |
+| The other words on the pages | `src/home.html`, `src/dribbling.html`, `src/skill.html`, `src/videos.html` |
 | The look: colors, type and spacing | `src/tokens.css`, as below |
 
 `timings` holds the second each set starts, so the page can follow the recording. Without it the recording still plays, but the page doesn't follow along.
@@ -47,7 +47,7 @@ Three things keep it ours. Orange is only for the ball and for buttons that star
 
 ## Example videos
 
-Every skill has its own spot. There are two ways to fill it, and an uploaded clip wins over a pasted link.
+Every skill has its own spot, and the library at `/videos` lists them all by itself. There are two ways to fill it, and an uploaded clip wins over a pasted link.
 
 **Upload a clip.** Open `/coach`, sign in, pick the skill and choose a clip from your phone. It goes straight to your private bucket and shows on the site, with no code change. Replace or remove it there too. It stays until you do.
 

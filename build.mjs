@@ -27,10 +27,14 @@ export function readVideo(link) {
 function video(id, name, group = 'Dribbling drills') {
   skills.push({ id, name, group });
   if (!(id in videos)) throw Error(`content/videos.json needs a line for "${id}"`);
-  const spot = `data-skill="${id}" data-name="${esc(name)}"`; // a clip uploaded on the coach page takes this spot
-  if (!videos[id]) return `<p class="soon" ${spot}>Video coming soon</p>`;
+  return spotFor(id, name);
+}
+// The library shows each skill's name on its button. Everywhere else the name is already beside it.
+function spotFor(id, name, says) {
+  const spot = `data-skill="${id}" data-name="${esc(name)}"${says ? ` data-says="${esc(says)}"` : ''}`; // a clip uploaded on the coach page takes this spot
+  if (!videos[id]) return `<p class="soon" ${spot}>${says ? `${esc(says)}: video` : 'Video'} coming soon</p>`;
   const v = readVideo(videos[id]);
-  return `<button class="watch" ${spot} ${v.youtube ? `data-youtube="${v.youtube}"` : `data-file="${esc(v.file)}"`}>Watch the example</button>`;
+  return `<button class="watch" ${spot} ${v.youtube ? `data-youtube="${v.youtube}"` : `data-file="${esc(v.file)}"`}>${esc(says || 'Watch the example')}</button>`;
 }
 
 /* ---------- drills ---------- */
@@ -210,7 +214,7 @@ const css = ['tokens', 'style'].map(f => readFileSync(at(`src/${f}.css`), 'utf8'
 const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n');
 const SITE = 'Basketball Best Practices';
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E";
-const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div></nav>`;
+const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div><a class="vids" href="/videos"${here === 'videos' ? ' aria-current="page"' : ''}>Videos</a></nav>`;
 const fill = {
   css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'video', 'unlock', 'homework'),
   levels, strip, moves, howTo, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
@@ -235,12 +239,27 @@ const framed = values => into(src('frame'), { css, icon, nav: nav(), about: 'Dri
 const SCREEN = '<dialog id="screen" aria-labelledby="screenname"><header><b id="screenname"></b><button id="screenclose">Close</button></header><div id="screenbox"></div><a id="screenlink" rel="noopener">Open it on YouTube</a></dialog>';
 // Links from when everything was on one page still land in the right place
 const MOVED = "<script>if (['#board', '#numbers', '#workout', '#drills', '#homework', '#advanced'].includes(location.hash)) location.replace('/dribbling' + location.hash);</script>";
+// The video library: every video spot on the site, by skill, with a way back to the steps
+const LIBRARY = [
+  { group: 'The six moves', id: 'moves', to: '/dribbling#numbers' },
+  { group: 'Dribbling drills', id: 'dribbling', to: '/dribbling#drills' },
+  { group: 'Advanced', title: 'Advanced dribbling', id: 'advanced', to: '/dribbling#advanced' },
+  ...PAGES.slice(1).map(p => ({ group: p.title, id: p.id, to: `/${p.id}#drills` })),
+];
+const lost = skills.filter(s => !LIBRARY.some(l => l.group === s.group));
+if (lost.length) throw Error(`The video library has no section for: ${lost.map(s => s.id)}`);
+const library = {
+  count: skills.length,
+  tabs: LIBRARY.map(l => `<a class="btn" href="#${l.id}">${esc(l.title || l.group)}</a>`).join(''),
+  groups: LIBRARY.map((l, i) => `<section id="${l.id}" class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(l.title || l.group)}</h2><ul class="library">${skills.filter(s => s.group === l.group).map(s => `<li>${spotFor(s.id, s.name, s.name)}</li>`).join('')}</ul><p class="foot"><a href="${l.to}">Read the steps</a></p></section>`).join('\n'),
+};
 const site = {
   index: framed({ title: SITE, extra: MOVED, body: into(src('home'), {
     tiles: PAGES.map(p => `<li><a href="/${p.id}">${picture(p.id)}<h2>${esc(p.title)}</h2><p>${esc(p.tile)}</p></a></li>`).join(''),
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
     promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
   }) }),
+  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('video')}</script>`, body: into(src('videos'), library) }),
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({
     title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('video')}</script>`,
