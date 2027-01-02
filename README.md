@@ -212,7 +212,7 @@ A homework video works much the same way, with a form that lasts 20 minutes and 
 
 - **Players are only codes.** There are no names and no free text, and codes stay out of the logs.
 - **The coach's session** is a signed cookie that lasts 12 hours and that page scripts can't read. A new password signs everyone out.
-- **Guessing is slowed.** After 10 wrong codes or passwords, a visitor waits 15 minutes.
+- **Guessing is slowed.** After 10 wrong codes or passwords, a visitor waits 15 minutes. After 100 from everyone together, everyone waits out the rest of the 15 minutes, in case someone is faking a new address each time. Codes and the password are counted separately for that, and a coach who's already signed in isn't affected.
 - **Input is checked on the server.** It takes only small JSON requests, and refuses ones a browser sends from another site.
 - **The bucket stays private.** Uploads are limited to one file, type and size. Viewing links expire.
 - **Other sites can't frame the pages,** and nothing loads from another site until someone plays a video.
@@ -459,7 +459,7 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 | A clip has no Replace or Remove | A player has started watching it, so it's locked. Use **Take down for privacy** if it has to go. |
 | A clip won't upload, but the coach page works | Check that the bucket's CORS setting has the site's exact address |
 | A clip is refused as High Efficiency (HEVC) | Pick it again as Most Compatible. The page shows how. |
-| `Too many tries` | Wait 15 minutes |
+| `Too many tries` | Wait 15 minutes. If it happens to everyone at once, someone may be guessing codes. |
 
 ## Rules for this repo
 

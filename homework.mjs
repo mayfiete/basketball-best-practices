@@ -13,7 +13,7 @@ const DID = plan.did.map(d => d.id);
 const TYPES = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp' };
 const MB = 1024 * 1024, DAY = 864e5;
 // 200 MB holds 30 seconds of 4K from a current phone. The page checks the length, and the bucket enforces the size.
-const LIMITS = { entries: 10, videos: 4, bytes: 200 * MB, entryDays: 150, tries: 10, tryWindow: 15 * 60e3, session: 12 * 36e5 };
+const LIMITS = { entries: 10, videos: 4, bytes: 200 * MB, entryDays: 150, tries: 10, allTries: 100, tryWindow: 15 * 60e3, session: 12 * 36e5 };
 
 const clean = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const codes = s => new Set(String(s || '').split(/[\s,;]+/).map(clean).filter(Boolean));
@@ -47,14 +47,18 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     try { const b = JSON.parse(text); if (b && typeof b === 'object') return b; } catch { /* below */ }
     throw stop(400, 'That didn\'t come through. Try again.');
   }
-  // Wrong codes and passwords, counted per visitor in memory and never written down
-  const wrong = new Map();
+  // Wrong codes and passwords, counted per visitor in memory and never written down. A visitor might fake the address
+  // they're counted by, so all visitors together have a limit too. Codes and the password have one each, so someone
+  // guessing codes can't lock Coach out.
+  const wrong = new Map(), total = { code: { n: 0, until: 0 }, password: { n: 0, until: 0 } };
   const visitor = req => createHash('sha256').update(String(req.headers['x-real-ip'] || req.socket.remoteAddress)).digest('base64');
-  function guard(req) {
-    const w = wrong.get(visitor(req));
-    if (w && w.until > now() && w.n >= LIMITS.tries) throw stop(429, 'Too many tries. Wait 15 minutes, then try again.');
+  function guard(req, kind = 'code') {
+    const w = wrong.get(visitor(req)), all = total[kind];
+    if ((w && w.until > now() && w.n >= LIMITS.tries) || (all.until > now() && all.n >= LIMITS.allTries)) throw stop(429, 'Too many tries. Wait 15 minutes, then try again.');
   }
-  function miss(req) {
+  function miss(req, kind = 'code') {
+    if (total[kind].until <= now()) total[kind] = { n: 0, until: now() + LIMITS.tryWindow };
+    total[kind].n++;
     for (const [k, w] of wrong) if (w.until <= now()) wrong.delete(k);
     const k = visitor(req), w = wrong.get(k) || { n: 0, until: now() + LIMITS.tryWindow };
     w.n++; wrong.set(k, w);
@@ -131,8 +135,8 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
 
     async 'POST /api/coach/sign-in'(req, res) {
       const b = await body(req);
-      guard(req);
-      if (typeof b.password !== 'string' || !same(b.password.trim(), password)) { miss(req); throw stop(401, 'That password isn\'t right.'); }
+      guard(req, 'password');
+      if (typeof b.password !== 'string' || !same(b.password.trim(), password)) { miss(req, 'password'); throw stop(401, 'That password isn\'t right.'); }
       const until = now() + LIMITS.session;
       say(res, 200, { ok: true }, cookie(`${until}.${seal(until)}`, LIMITS.session / 1000));
     },

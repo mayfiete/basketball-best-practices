@@ -139,3 +139,19 @@ test('a level goes only when its code is off the list, it\'s old, and nothing re
   await createHomework({ ...ENV, ...box.env }, { now: () => now }).sweep();
   assert.deepEqual([...box.files.keys()].sort(), stay.sort());
 });
+
+test('a made-up address doesn\'t get around the limit on wrong tries', async t => {
+  const box = await fakeBucket(t);
+  let now = Date.now();
+  const { call } = await site(t, { ...ENV, ...box.env }, { now: () => now });
+  const guess = i => call('/api/practice', { code: 'NOPE99' }, { 'x-real-ip': `10.0.0.${i}` }), coach = (password, ip) => call('/api/coach/sign-in', { password }, { 'x-real-ip': ip });
+  for (let i = 0; i < 100; i++) assert.equal((await guess(i)).status, 400);
+  assert.equal((await guess(200)).status, 429);
+  assert.equal((await call('/api/practice', { code: 'TEST22' }, { 'x-real-ip': '10.0.1.1' })).status, 429, 'a right code waits too, or guessing would still work');
+  assert.equal((await coach(ENV.COACH_PASSWORD, '10.0.1.2')).status, 200, 'guessing codes doesn\'t lock Coach out');
+  for (let i = 0; i < 100; i++) assert.equal((await coach('wrong', `10.0.2.${i}`)).status, 401);
+  assert.equal((await coach(ENV.COACH_PASSWORD, '10.0.3.1')).status, 429);
+  now += 15 * 60e3 + 1;
+  assert.equal((await call('/api/practice', { code: 'TEST22' })).status, 200, 'it opens again after 15 minutes');
+  assert.equal((await coach(ENV.COACH_PASSWORD, '10.0.3.1')).status, 200);
+});
