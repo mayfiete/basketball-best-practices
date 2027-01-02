@@ -12,6 +12,7 @@ It runs on [Node](https://nodejs.org) alone: no packages to install, no framewor
 - [What's in each folder](#whats-in-each-folder)
 - [Change what's on the page](#change-whats-on-the-page)
 - [The look, and how to reuse it](#the-look-and-how-to-reuse-it)
+- [On a phone](#on-a-phone)
 - [Using the features](#using-the-features): videos, advanced section, practice table, weekly drills, homework
 - [Put it on Railway](#put-it-on-railway)
 - [Settings](#settings)
@@ -32,6 +33,8 @@ It runs on [Node](https://nodejs.org) alone: no packages to install, no framewor
 | `/coach` | Private: upload example videos, and see and mark practice | Storage and a password |
 | Homework form, on `/dribbling` | Players send in what they did | The coach page, plus player codes |
 | Weekly drills and watched checks, on `/workout` and `/videos` | Follow one player by code | The coach page, plus player codes |
+
+The public pages also open with no signal after one visit, and the site can go on a phone's home screen. See [On a phone](#on-a-phone).
 
 ## Quick start
 
@@ -107,6 +110,8 @@ Styles and scripts are placed inside each page, which means fewer trips on a wea
 | Videos | `track`, `video`, `code`, `library` |
 | Coach | `clip`, `coach` |
 
+The build also writes `site.webmanifest`, which lets a phone install the site, and `sw.js`, the service worker that keeps a copy of the pages on the phone. The copy's name comes from what's in the pages, so a changed page means a new copy.
+
 ### The server
 
 Each server file has one job:
@@ -169,6 +174,8 @@ These stay on the player's own device, in the browser's `localStorage`:
 | `bag-progress-1` | Ticks in the advanced section |
 | `bag-code`, `bag-week` | The last code and week used on the homework form |
 
+The browser also keeps a copy of the public pages, fonts and icons, for when there's no signal. It never keeps the coach page, anything from `/api/`, the recording or videos.
+
 ### How a video gets uploaded
 
 ```mermaid
@@ -214,6 +221,8 @@ A homework video works much the same way, with a form that lasts 20 minutes and 
     src/            Page templates, styles and browser scripts
       pages/        Extra pages. Each file becomes its own address.
       fonts/        The two fonts and their licenses
+      icons/        The home screen icon, in three sizes
+      sw.js         Opens the site with no signal
       tokens.css    Colors, type sizes, spacing and corners
     media/          The recording and the printable drill sheet
     tools/          Makes the recording (Python, only needed to change it)
@@ -263,6 +272,14 @@ Open `/style` on the site to see every color, size and piece, with a section to 
 Three things keep it ours. Orange is only for the ball and for buttons that start something. Each pair of moves keeps its color: 1 and 2 blue, 3 and 4 wood, 5 and 6 ink. Text always has a contrast of 4.5 or more, and no color carries meaning alone.
 
 The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License, in `src/fonts/`.
+
+## On a phone
+
+**With no signal.** After one visit with a signal, every public page opens without one, and the workout runs. Finished drills wait on the phone and go to Coach later. The recording, example videos and the week's drill list still need a signal. When there is a signal, the newest page always wins. If the site takes more than 3 seconds to answer, the phone shows its own copy.
+
+**On the home screen.** On an iPhone, open the site in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome, then use the menu to add it to the home screen. An iPhone keeps the home screen app's saved data apart from Safari's, so a player types their code once more there.
+
+To change the icon, replace the three files in `src/icons/` and keep their names and sizes. Keep the picture inside the middle 80%, because Android trims the edges.
 
 ## Using the features
 
@@ -388,7 +405,7 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 
 | File | What it checks |
 | --- | --- |
-| `site.test.mjs` | The content, links, menu, keyboard use and labels, page size, file serving, and no em-dashes |
+| `site.test.mjs` | The content, links, menu, keyboard use and labels, page size, file serving, use with no signal, the home screen files, and no em-dashes |
 | `homework.test.mjs` | The form, sign-in, refusals, clean-up, and storage signatures against Amazon's own examples |
 | `examples.test.mjs` | Adding, replacing and removing clips, and the check of each clip's format |
 | `practice.test.mjs` | Saving practice, who can see it, and deleting it |
@@ -404,6 +421,7 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 | An edit doesn't show locally | Stop `node dev.mjs` and run it again |
 | `/coach` says not found on the live site | Read the service's log. It lists the settings still needed. |
 | The homework form doesn't show | The log says `Homework form: off`. Check the coach page is on, `PLAYER_CODES` is set, and every code has 6 to 12 characters. |
+| `localhost:3000` shows this site after you've stopped it | That's the copy your browser kept. Clear the site data for `localhost`, or ignore it. |
 | A clip won't upload, but the coach page works | Check that the bucket's CORS setting has the site's exact address |
 | A clip is refused as High Efficiency (HEVC) | Pick it again as Most Compatible. The page shows how. |
 | `Too many tries` | Wait 15 minutes |

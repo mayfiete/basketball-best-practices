@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 import { createHomework } from './homework.mjs';
 
 const ROOT = fileURLToPath(new URL('dist/', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const coachHead = storage => ({ 'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; connect-src 'self' ${storage}; media-src 'self' blob: https: ${storage}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`, 'x-robots-tag': 'noindex', 'referrer-policy': 'no-referrer' });
 
 // The file behind an address: / is index.html and /style is style.html. Nothing outside dist/, on any system.
@@ -35,7 +35,7 @@ export const makeServer = homework => createServer((req, res) => {
   const tag = `"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`;
   const head = {
     'content-type': TYPES[extname(path)] || 'application/octet-stream', 'accept-ranges': 'bytes', etag: tag,
-    'cache-control': extname(path) === '.html' ? 'no-cache' : 'public, max-age=3600',
+    'cache-control': /\.(html|webmanifest)$|[\\/]sw\.js$/.test(path) ? 'no-cache' : 'public, max-age=3600',
     'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
     // No other site can put these pages in a frame, or point their links somewhere else
     'content-security-policy': "base-uri 'none'; object-src 'none'; frame-ancestors 'none'",

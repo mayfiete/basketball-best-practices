@@ -192,6 +192,76 @@ test('nothing comes from another site until someone asks for it', () => {
   for (const [name, p] of Object.entries(pages)) assert.ok(!/<(script|img|iframe|link|audio|video)\b[^>]*(src|href)="(https?:)?\/\//.test(p), name);
 });
 
+// Runs the real service worker with a made-up network and cache
+function worker() {
+  const on = {}, kept = new Map(), old = new Set(['site-old', 'other']);
+  const w = { net: async () => { throw TypeError('Failed to fetch'); }, kept, old };
+  const g = {
+    URL, Promise, Request: class { constructor(url, o) { this.url = url; Object.assign(this, o); } }, setTimeout: f => { setTimeout(f, 5); }, location: { origin: 'https://x' }, fetch: r => w.net(r),
+    skipWaiting() {}, clients: { claim() {} }, addEventListener: (n, f) => { on[n] = f; },
+    caches: { keys: async () => [...old], delete: async k => old.delete(k), open: async name => { old.add(name); return { addAll: async all => all.forEach(r => kept.set(r.url, `kept ${r.url}`)), match: async p => kept.get(p) }; } },
+  };
+  g.self = g;
+  runInNewContext(read('dist/sw.js'), g);
+  w.fire = async n => { let p; on[n]({ waitUntil: x => { p = x; } }); await p; };
+  w.ask = (path, more) => { let p; on.fetch({ request: { url: new URL(path, 'https://x').href, method: 'GET', mode: 'navigate', ...more }, respondWith: x => { p = x; } }); return p; };
+  return w;
+}
+
+test('pages open with no signal, and the newest page wins when there is one', async () => {
+  const w = worker();
+  await w.fire('install');
+  for (const n of ['', 'videos', 'workout', ...NAMES]) assert.equal(await w.ask(`/${n}?x=1`), `kept /${n}`);
+  assert.match(await w.ask('/fonts/barlow-latin-400-normal.woff2', { mode: 'cors' }), /^kept/);
+  w.net = async () => ({ status: 200, fresh: true });
+  assert.ok((await w.ask('/workout')).fresh);
+  w.net = async () => ({ status: 502 });
+  assert.equal(await w.ask('/workout'), 'kept /workout', 'a server that is restarting');
+  w.net = () => new Promise(() => {});
+  assert.equal(await w.ask('/workout'), 'kept /workout', 'a signal too weak to answer');
+  await w.fire('activate');
+  assert.ok(!w.old.has('site-old') && w.old.has('other'), 'only this site\'s old copies go');
+});
+
+test('the coach page, player records and recordings are never kept on the phone', async () => {
+  const w = worker();
+  await w.fire('install');
+  for (const p of ['/coach', '/coach.js', '/api/coach', '/api/practice', `/media/${rec.audio}`, 'https://elsewhere.example/workout']) assert.equal(w.ask(p), undefined, p);
+  assert.equal(w.ask('/workout', { method: 'POST' }), undefined);
+  assert.ok(![...w.kept.keys()].some(k => /coach|api|media/.test(k)));
+});
+
+test('the site can go on a home screen', async t => {
+  await new Promise(r => server.listen(0, r));
+  t.after(() => server.close());
+  const base = `http://localhost:${server.address().port}`, get = p => fetch(base + p), r = await get('/site.webmanifest'), m = await r.json();
+  assert.equal(r.headers.get('content-type'), 'application/manifest+json');
+  for (const i of [...m.icons, { src: '/icons/icon-180.png', sizes: '180x180' }]) {
+    const png = Buffer.from(await (await get(i.src)).arrayBuffer());
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, i.sizes, i.src);
+  }
+  assert.equal((await get('/sw.js')).headers.get('cache-control'), 'no-cache');
+  for (const [n, p] of Object.entries(pages)) assert.ok(p.includes('rel="manifest"') && p.includes('rel="apple-touch-icon"') && p.includes("register('/sw.js')"), n);
+  assert.ok(!/manifest|sw\.js/.test(read('dist/coach.html')));
+});
+
+test('the menu and the player bar stay clear of a notch', () => {
+  const css = read('src/style.css');
+  for (const rule of [/\nnav\{[^}]*/, /\n#bar\{[^}]*/]) for (const side of ['left', 'right']) assert.ok(css.match(rule)[0].includes(`safe-area-inset-${side}`), `${rule} ${side}`);
+});
+
+test('a drill finished after opening the site with no signal still waits for Coach', async () => {
+  for (const [code, want] of [['"TEST22"', 1], ['""', 0]]) {
+    const kept = new Map([['player-code', code]]);
+    const g = { localStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }, fetch: async () => { throw TypeError('Failed to fetch'); }, addEventListener() {}, Date, Error, Object, JSON, String };
+    g.globalThis = g;
+    runInNewContext(read('src/track.js'), g);
+    await g.tracker.ready;
+    g.tracker.add('mikan', 'd');
+    assert.equal(JSON.parse(kept.get('to-send') || '[]').length, want);
+  }
+});
+
 test('no other site can frame these pages', async t => {
   await new Promise(r => server.listen(0, r));
   t.after(() => server.close());

@@ -7,10 +7,15 @@
     if (!b) return;
     const { youtube, file, name, skill } = b.dataset;
     clearTimeout(watched);
-    watched = setTimeout(() => tracker.add(skill, 'v'), 15000); // open this long counts as watched
     $('audio')?.pause();
     $('screenname').textContent = name;
     $('screenlink').hidden = !youtube;
+    if (navigator.onLine === false) {
+      $('screenlink').hidden = true;
+      box.replaceChildren(Object.assign(document.createElement('p'), { className: 'nosignal', textContent: 'Videos need a signal. Try again when you have one.' }));
+      return screen.showModal();
+    }
+    watched = setTimeout(() => tracker.add(skill, 'v'), 15000); // open this long counts as watched
     if (youtube) {
       $('screenlink').href = `https://www.youtube.com/watch?v=${youtube}`;
       box.replaceChildren(Object.assign(document.createElement('iframe'), { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1&rel=0`, title: name, allowFullscreen: true }));

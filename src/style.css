@@ -52,7 +52,7 @@ button:hover,.btn:hover{background:var(--water)}
 #begin,#wpick{margin-top:var(--s5)}#wpick [aria-pressed=true]{background:var(--paint);color:var(--white)}
 .mix{margin-top:var(--s5)}.laps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s6);margin-top:var(--s4)}
 .laps li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s3);padding:10px 0;border-top:1px solid var(--line)}.laps ol{margin-top:var(--s2)}
-#stage{min-height:calc(100vh - 58px);padding-block:var(--s5)}
+#stage{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);padding-block:var(--s5)}
 .dots{display:flex;gap:4px}.dots i{flex:1;height:12px;border-radius:6px;background:var(--ink-2)}.dots .past{background:var(--quiet-dark)}.dots .here{background:var(--white);outline:2px solid var(--white);outline-offset:2px}
 .clockrow{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--s3) var(--s5);margin-top:var(--s5)}
 #wphase{font-weight:600;font-size:20px}#wleft{font:900 clamp(96px,15vw,180px)/.9 var(--head);font-variant-numeric:tabular-nums}
@@ -62,7 +62,7 @@ button:hover,.btn:hover{background:var(--water)}
 #wnext{margin-top:var(--s5);font-weight:600;color:var(--quiet-dark)}#finish{min-height:60vh}#wcount{margin-top:var(--s4);font-size:20px}#wdone:focus{outline:0;box-shadow:none}
 dialog{width:min(92vw,900px);max-height:92vh;padding:0;border:0;border-radius:var(--r);background:var(--ink);color:var(--white)}dialog::backdrop{background:#131a3acc}
 dialog header{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:10px 10px 10px 16px;font-size:18px}
-#screenbox>*{display:block;width:100%;aspect-ratio:16/9;max-height:74vh;border:0;background:#000}#screenlink{display:inline-block;padding:14px 16px}
+#screenbox>*{display:block;width:100%;aspect-ratio:16/9;max-height:74vh;border:0;background:#000}#screenbox>.nosignal{display:grid;place-items:center;max-width:none;padding:var(--s4);text-align:center;font-size:20px}#screenlink{display:inline-block;padding:14px 16px}
 
 /* ---------- cards: for things that need an edge, like the board and the levels ---------- */
 .card{background:var(--white);color:var(--ink);border-radius:var(--r);padding:20px}
@@ -73,7 +73,7 @@ dialog header{display:flex;justify-content:space-between;align-items:center;gap:
 .rows>li,.rows>section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--s3) var(--s6);padding:26px 0;border-bottom:2px solid currentColor}
 
 /* ---------- top bar and footer ---------- */
-nav{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:0 var(--gutter);background:var(--ink);color:var(--white);font-weight:600}
+nav{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:0 max(var(--gutter),env(safe-area-inset-right)) 0 max(var(--gutter),env(safe-area-inset-left));background:var(--ink);color:var(--white);font-weight:600}
 nav a{display:inline-block;padding:16px 0;text-decoration:none;white-space:nowrap}nav a:hover{text-decoration:underline}nav>a:first-child{font:900 25px/1 var(--head)}nav div{margin-left:auto}nav div a{margin-left:22px}
 footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s5);align-items:end}footer strong{display:block;font:900 var(--t-1)/.95 var(--head);margin-bottom:var(--s3)}footer a{display:inline-block;padding:var(--s3) 0}
 
@@ -115,7 +115,7 @@ footer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s5);align
 .ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s2)}.ctl>div{display:flex;align-items:center;gap:var(--s2)}.ctl p{font-variant-numeric:tabular-nums;font-weight:600}
 .ctl button{flex:none}.round{flex:none;border-radius:50%;padding:0;width:72px;height:72px;background:var(--ball)}.round:hover{background:var(--floor)}.round svg{width:34px;fill:currentColor}
 .js audio{display:none}audio{width:100%}html:not(.js) #board .now,html:not(.js) .scrub,html:not(.js) .ctl,html:not(.js) .jump,html:not(.js) #start{display:none}
-#bar{position:fixed;z-index:4;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);background:var(--ink);color:var(--white);border-top:var(--tape) solid var(--ball);padding:10px var(--gutter) max(10px,env(safe-area-inset-bottom))}
+#bar{position:fixed;z-index:4;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);background:var(--ink);color:var(--white);border-top:var(--tape) solid var(--ball);padding:10px max(var(--gutter),env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left))}
 #bar a{text-decoration:none;flex:1}#mtag{display:block;font-weight:600;line-height:1.2}#mnums{margin-top:6px}#mnums.long i{font-size:18px;line-height:26px;width:21px;border-radius:4px}#bar .round{width:60px;height:60px;flex:none}
 
 /* ---------- the six moves: one poster, three colors ---------- */
@@ -216,6 +216,19 @@ progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height
   #gate ul,.pair{grid-template-columns:minmax(0,1fr)}.open{padding-inline:16px}.adv>header{padding-inline:16px}.advtop{align-items:flex-start}.advtop p{font-size:18px}
   .drill .soon{min-height:30px}.drill .soon::before{width:18px;height:18px}
   footer{grid-template-columns:minmax(0,1fr)}
+}
+/* ---------- a running workout on a phone: the clock stays in view, and the menu scrolls away ---------- */
+@media(max-width:960px){
+  body:has(#stage:not([hidden])) .menu{position:static}html:has(#stage:not([hidden])){scroll-padding-top:190px}
+  .clockrow{position:sticky;top:0;z-index:2;background:var(--ink);padding-block:var(--s2)}
+}
+/* sideways: the clock and buttons on the left, the steps on the right */
+@media(max-width:960px) and (max-height:500px) and (orientation:landscape){
+  html:has(#stage:not([hidden])){scroll-padding-top:var(--s4)}
+  #stage{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 var(--s5);padding-block:var(--s3)}
+  .dots{grid-column:1/-1}.clockrow{grid-row:2/5;align-self:start;display:block;margin-top:var(--s2)}#wphase{font-size:18px;line-height:1.25}#wleft{font-size:112px}
+  .wctl{margin-top:var(--s3)}.wctl button:not(.go){flex:1;padding-inline:8px}.wctl .go{flex:1.6;min-width:0;padding-inline:8px}
+  #wdrill,#wnext,#stage .tools{grid-column:2}#wdrill{border:0;padding:0;margin-top:var(--s3)}#wdrill ol,#wdrill .dose{font-size:18px}#wdrill .watch{margin-top:var(--s3)}#wnext,#stage .tools{margin-top:var(--s3)}
 }
 @media(max-width:350px){#nums.mid i{font-size:48px;line-height:56px;width:38px}#nums.long i{font-size:30px;line-height:38px;width:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#cheer i{display:none}.shackle{transition:none}}

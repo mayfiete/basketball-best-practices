@@ -1,4 +1,5 @@
 // Turns the files in content/ into the pages in dist/: home, and one for each skill. Run: npm run build
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync, readdirSync } from 'node:fs';
 
 const at = p => new URL(p, import.meta.url);
@@ -237,6 +238,12 @@ const css = ['tokens', 'style'].map(f => readFileSync(at(`src/${f}.css`), 'utf8'
 const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n');
 const SITE = 'Basketball Best Practices';
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E";
+// What lets a phone put the site on its home screen, and open it with no signal
+const app = '<link rel="manifest" href="/site.webmanifest">\n<link rel="apple-touch-icon" href="/icons/icon-180.png">\n<script>if (\'serviceWorker\' in navigator) addEventListener(\'load\', () => navigator.serviceWorker.register(\'/sw.js\').catch(() => {}));</script>';
+const manifest = {
+  name: SITE, short_name: 'Basketball', id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#131a3a', theme_color: '#131a3a',
+  icons: [192, 512].flatMap(n => ['any', 'maskable'].map(purpose => ({ src: `/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))),
+};
 // The same five links on every page. On a skill page, a second row goes to the other skills.
 const MENU = [['Home', '/', 'index'], ['Workout', '/workout', 'workout'], ['Skills', '/#skills', 'skills'], ['Videos', '/videos', 'videos'], ['Rules', '/#team', 'rules']];
 const nav = here => {
@@ -244,7 +251,7 @@ const nav = here => {
   return `<nav class="menu" aria-label="Site">${MENU.map(([name, to, id]) => `<a href="${to}"${id === on ? ` aria-current="${skill ? 'true' : 'page'}"` : ''}>${name}</a>`).join('')}</nav>${skill ? `<nav class="menu skillrow" aria-label="Skills">${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</nav>` : ''}`;
 };
 const fill = {
-  css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'video', 'unlock', 'homework'),
+  css, icon, app, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'video', 'unlock', 'homework'),
   levels, strip, moves, howTo, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
@@ -263,7 +270,7 @@ const src = f => readFileSync(at(`src/${f}.html`), 'utf8');
 const html = into(src('dribbling'), fill);
 
 /* ---------- home, and the other skills ---------- */
-const framed = values => into(src('frame'), { css, icon, nav: nav(), about: 'Dribbling, shooting, passing, defense and cardio for our team, and the game rules in short.', motto: 'Work hard. Share the ball.', extra: '', ...values });
+const framed = values => into(src('frame'), { css, icon, app, nav: nav(), about: 'Dribbling, shooting, passing, defense and cardio for our team, and the game rules in short.', motto: 'Work hard. Share the ball.', extra: '', ...values });
 const SCREEN = '<dialog id="screen" aria-labelledby="screenname"><header><b id="screenname"></b><button id="screenclose">Close</button></header><div id="screenbox"></div><a id="screenlink" rel="noopener">Open it on YouTube</a></dialog>';
 // Links from when everything was on one page still land in the right place
 const MOVED = "<script>if (['#board', '#numbers', '#workout', '#drills', '#homework', '#advanced'].includes(location.hash)) location.replace('/dribbling' + location.hash);</script>";
@@ -313,11 +320,18 @@ export function build() {
   rmSync(at('dist'), { recursive: true, force: true });
   mkdirSync(at('dist'), { recursive: true });
   cpSync(at('media'), at('dist/media'), { recursive: true });
-  cpSync(at('src/fonts'), at('dist/fonts'), { recursive: true });
+  for (const f of ['fonts', 'icons']) cpSync(at(`src/${f}`), at(`dist/${f}`), { recursive: true });
+  writeFileSync(at('dist/site.webmanifest'), JSON.stringify(manifest));
   for (const [name, page] of Object.entries(site)) writeFileSync(at(`dist/${name}.html`), page);
   for (const p of pages) writeFileSync(at(`dist/${p.f}`), p.page);
   writeFileSync(at('dist/coach.html'), readFileSync(at('src/coach.html'), 'utf8').replace('{{spots}}', () => spots).replace('{{css}}', () => fill.css + readFileSync(at('src/coach.css'), 'utf8')));
   writeFileSync(at('dist/coach.js'), ['clip', 'coach'].map(f => readFileSync(at(`src/${f}.js`), 'utf8').replace(/^export /gm, '')).join('\n'));
+  // The pages and what they need, for the phone to keep. Any change to them gives the copy a new name.
+  const names = [...Object.keys(site), ...pages.map(p => p.f.slice(0, -5))], parts = ['fonts', 'icons'].flatMap(d => readdirSync(at(`src/${d}`)).filter(f => /\.(woff2|png)$/.test(f)).map(f => `${d}/${f}`));
+  const files = [...names.map(n => `${n}.html`), ...parts, 'site.webmanifest'], hash = createHash('sha256');
+  for (const f of files) hash.update(readFileSync(at(`dist/${f}`)));
+  const keep = [...names.map(n => n === 'index' ? '/' : `/${n}`), ...parts.map(f => `/${f}`), '/site.webmanifest'];
+  writeFileSync(at('dist/sw.js'), readFileSync(at('src/sw.js'), 'utf8').replace("'{{keep}}'", () => JSON.stringify(keep)).replace('{{name}}', `site-${hash.digest('hex').slice(0, 12)}`));
   console.log(`Built ${Object.keys(site).length + pages.length} pages: ${drills.blocks.length} blocks, ${track.length} moments in the recording, ${skills.filter(x => videos[x.id]).length} of ${skills.length} videos in`);
 }
 

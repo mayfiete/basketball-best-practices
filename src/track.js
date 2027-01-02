@@ -39,6 +39,7 @@
       busy = false;
     },
   };
-  tracker.ready = fetch('/api/practice').then(r => r.json()).then(r => { tracker.on = r.on === true; tracker.flush(); }).catch(() => {});
+  tracker.ready = fetch('/api/practice').then(r => r.json()).then(r => { tracker.on = r.on === true; tracker.flush(); })
+    .catch(() => { tracker.on = !!tracker.code; }); // no signal: a saved code means Coach is keeping track, so drills wait here
   addEventListener('online', () => tracker.flush());
 }
