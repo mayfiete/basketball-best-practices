@@ -383,6 +383,8 @@ There are no build settings or variables to fill in. Railway reads `package.json
 
 That's the whole site. Every push to `main` deploys again. Uploading example videos comes later, below.
 
+**Keep a broken update from going live.** GitHub runs every test on each push to `main` (`.github/workflows/test.yml`). Railway doesn't wait for that until you tell it to: open the service's **Settings**, find the GitHub source, and turn on **Wait for CI**. If the switch isn't there, accept Railway's updated permissions on GitHub first. After that, a push whose tests fail stays off the live site.
+
 The site is public once it's deployed, even if this repo is private. Keep players' names, photos, rosters, practice places and schedules off it.
 
 ### Turn on the coach page
@@ -432,7 +434,7 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 
 ## Tests
 
-`npm test` builds the site, then runs every `*.test.mjs` file with Node's own test runner. Nothing touches the live site or real storage.
+`npm test` builds the site, then runs every `*.test.mjs` file with Node's own test runner. Nothing touches the live site or real storage. GitHub runs the same tests on every push to `main` and every pull request.
 
 | File | What it checks |
 | --- | --- |
