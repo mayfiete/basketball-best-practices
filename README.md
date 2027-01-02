@@ -29,6 +29,7 @@ It runs on [Node](https://nodejs.org) alone: no packages to install, no framewor
 | `/shooting`, `/passing`, `/defense`, `/cardio` | Cues, rules and drills for each skill | No |
 | `/workout` | Walks one player with a ball and a hoop through 30 minutes of drills, one at a time | No |
 | `/videos` | Every example video in one place, with a star to save favorites | No |
+| `/inspiration` | Short videos of great players working hard, led by Kobe Bryant and Steph Curry | No |
 | `/style` | Every color, size and piece of the design, ready to copy | No |
 | `/coach` | Private: a leaderboard of who's practicing, example videos, and practice to see and mark | Storage and a password |
 | Homework form, on `/dribbling` | Players send in what they did | The coach page, plus player codes |
@@ -111,6 +112,7 @@ Styles and scripts are placed inside each page, which means fewer trips on a wea
 | Shooting, Passing, Defense, Cardio | `track`, `favorites`, `video` |
 | Workout | `track`, `favorites`, `video`, `code`, `workout` |
 | Videos | `track`, `favorites`, `video`, `code`, `library` |
+| Inspiration | `video` |
 | Coach | `clip`, `board`, `coach` |
 
 The build also writes `site.webmanifest`, which lets a phone install the site, and `sw.js`, the service worker that keeps a copy of the pages on the phone. The copy's name comes from what's in the pages, so a changed page means a new copy.
@@ -258,9 +260,10 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 | The recording: its pace, words and reminders | Edit `content/drills.json`, then run `tools/make-recording.py`. It makes the mp3, the drill sheet and the `timings` in `content/recording.json`. Setup is at the top of that file. `every` is the seconds between calls, and `slot` is the seconds for a trip through the cones. Delete the old mp3 if the name changes. |
 | The 30-minute workout: its drills, its four mixes and its clock | `content/workout.json`. Each mix has 12 drill names, in the same skill order twice. The build stops if one is out of place or the clock doesn't come to 30:00. |
 | Example videos | `content/videos.json`, as below |
+| The inspiration videos | `content/inspiration.json`. Each has a `name`, a `why`, a `length` and a YouTube `link`. `start` is optional, in seconds. They don't count toward a player's drills, and they have no star. |
 | The homework form's words, weeks and choices | `content/homework.json` |
 | The advanced section: what unlocks it, its levels, drills and sources | `content/advanced.json` |
-| The other words on the pages | `src/home.html`, `src/dribbling.html`, `src/skill.html`, `src/videos.html` |
+| The other words on the pages | `src/home.html`, `src/dribbling.html`, `src/skill.html`, `src/videos.html`, `src/inspiration.html` |
 | The look: colors, type and spacing | `src/tokens.css`, as below |
 
 `timings` holds the second each set starts, so the page can follow the recording. Without it the recording still plays, but the page doesn't follow along.
@@ -282,7 +285,7 @@ The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License,
 
 ## On a phone
 
-**With no signal.** After one visit with a signal, every public page opens without one, and the workout runs. Finished drills wait on the phone and go to Coach later. The recording, example videos and the week's drill list still need a signal. When there is a signal, the newest page always wins. If the site takes more than 3 seconds to answer, the phone shows its own copy.
+**With no signal.** After one visit with a signal, every public page opens without one, and the workout runs. Finished drills wait on the phone and go to Coach later. The recording, the videos and the week's drill list still need a signal. When there is a signal, the newest page always wins. If the site takes more than 3 seconds to answer, the phone shows its own copy.
 
 **Sound.** The voice and beeps ask an iPhone to play with the silent switch on, from iOS 17. Music playing on the same phone may stop while they're on. "Voice and beeps: off" lets it play again. The code is in `src/sound.js`.
 

@@ -51,6 +51,8 @@ button:hover,.btn:hover{background:var(--water)}
 #wtrack{margin-top:var(--s5)}#wtrack form>p:first-child{width:100%}#wtrack form{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end}#wcode{max-width:230px;font-weight:600;text-transform:uppercase}#wcodesay{width:100%;font-weight:600}#wcodesay:empty,#wlistsay:empty{display:none}#wlistsay{margin-top:var(--s2);font-weight:600}#wknown button{margin-left:var(--s2)}
 /* On the blue, a red message can't be read, so a wrong field gets a thick edge and the words say what to fix */
 .field input[aria-invalid=true]{border:4px solid var(--alert)}
+/* inspiration: why to watch it, under each button */
+.why{margin:6px 14px 0;font-size:var(--t-small)}.why span{white-space:nowrap;font-weight:600}
 #mine .acts{margin-top:var(--s5)}#mlist li{display:block;background:var(--white);border-radius:var(--r-small);padding:12px 14px}#mlist li>span{display:block;font-size:var(--t-small);color:var(--quiet)}#mlist li>b{display:block;font-size:19px}#mlist .mstate{font-weight:600;margin-top:var(--s1)}#mlist .watch{width:auto;height:auto;min-height:var(--tap);margin-top:var(--s2);background:var(--tint);font-size:16px}
 #begin,#wpick{margin-top:var(--s5)}#wpick [aria-pressed=true]{background:var(--paint);color:var(--white)}
 .mix{margin-top:var(--s5)}.laps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s6);margin-top:var(--s4)}

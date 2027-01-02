@@ -5,22 +5,22 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button.watch');
     if (!b) return;
-    const { youtube, file, name, skill } = b.dataset;
+    const { youtube, file, name, skill, start } = b.dataset; // the inspiration videos have no skill: nothing to star or count
     clearTimeout(watched);
     $('audio')?.pause();
     $('screenname').textContent = name;
     screen.querySelector('.fav')?.remove();
-    $('screenclose').before(favorites.star(skill, name));
+    if (skill) $('screenclose').before(favorites.star(skill, name));
     $('screenlink').hidden = !youtube;
     if (navigator.onLine === false) {
       $('screenlink').hidden = true;
       box.replaceChildren(Object.assign(document.createElement('p'), { className: 'nosignal', textContent: 'Videos need a signal. Try again when you have one.' }));
       return screen.showModal();
     }
-    watched = setTimeout(() => tracker.add(skill, 'v'), 15000); // open this long counts as watched
+    if (skill) watched = setTimeout(() => tracker.add(skill, 'v'), 15000); // open this long counts as watched
     if (youtube) {
       $('screenlink').href = `https://www.youtube.com/watch?v=${youtube}`;
-      box.replaceChildren(Object.assign(document.createElement('iframe'), { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1&rel=0`, title: name, allowFullscreen: true }));
+      box.replaceChildren(Object.assign(document.createElement('iframe'), { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1&rel=0${start ? `&start=${start}` : ''}`, title: name, allowFullscreen: true }));
     } else {
       const v = Object.assign(document.createElement('video'), { src: file, controls: true, playsInline: true });
       const [, clip] = /^\/api\/examples\/[^/]+\/([^/]+)$/.exec(file) || [];
@@ -34,7 +34,7 @@
   screen.addEventListener('close', () => { clearTimeout(watched); box.replaceChildren(); });
 
   // Clips the coach uploaded take their skill's spot, ahead of a pasted link
-  fetch('/api/examples').then(r => r.json()).then(({ clips = {} }) => {
+  if (document.querySelector('[data-skill]')) fetch('/api/examples').then(r => r.json()).then(({ clips = {} }) => {
     for (const spot of document.querySelectorAll('[data-skill]')) {
       const { skill, name, says } = spot.dataset;
       if (!clips[skill]) continue;

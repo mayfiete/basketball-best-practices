@@ -9,7 +9,7 @@ const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const HAND = { R: 'Right', L: 'Left' };
 
-const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), homework = json('homework'), videos = json('videos'), workout = json('workout');
+const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), homework = json('homework'), videos = json('videos'), workout = json('workout'), inspiration = json('inspiration');
 const PAGES = ['dribbling', 'shooting', 'passing', 'defense', 'cardio'].map(id => ({ id, ...json(id) }));
 const skills = []; // every skill that gets its own example video
 
@@ -246,9 +246,9 @@ const manifest = {
 };
 // The same five links on every page. On a skill page, a second row goes to the other skills.
 const MENU = [['Home', '/', 'index'], ['Workout', '/workout', 'workout'], ['Skills', '/#skills', 'skills'], ['Videos', '/videos', 'videos'], ['Rules', '/#team', 'rules']];
-const nav = here => {
+const nav = (here, within) => { // within: a page inside that part of the menu, not the page itself
   const skill = PAGES.some(p => p.id === here), on = skill ? 'skills' : here;
-  return `<nav class="menu" aria-label="Site">${MENU.map(([name, to, id]) => `<a href="${to}"${id === on ? ` aria-current="${skill ? 'true' : 'page'}"` : ''}>${name}</a>`).join('')}</nav>${skill ? `<nav class="menu skillrow" aria-label="Skills">${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</nav>` : ''}`;
+  return `<nav class="menu" aria-label="Site">${MENU.map(([name, to, id]) => `<a href="${to}"${id === on ? ` aria-current="${skill || within ? 'true' : 'page'}"` : ''}>${name}</a>`).join('')}</nav>${skill ? `<nav class="menu skillrow" aria-label="Skills">${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</nav>` : ''}`;
 };
 const fill = {
   css, icon, app, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'favorites', 'video', 'unlock', 'homework'),
@@ -290,13 +290,24 @@ const library = {
   tabs: LIBRARY.map(l => `<a class="btn" href="#${l.id}">${esc(l.title || l.group)}</a>`).join(''),
   groups: LIBRARY.map((l, i) => `<section id="${l.id}" class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(l.title || l.group)}</h2><ul class="library">${skills.filter(s => s.group === l.group).map(s => `<li>${spotFor(s.id, s.name, s.name)}</li>`).join('')}</ul><p class="foot"><a href="${l.to}">Read the steps</a>${l.id !== 'rebounding' && workout.videos.some(v => v.group === l.group) ? ` <a href="/workout#${l.id}">Steps for the solo drills</a>` : ''}</p></section>`).join('\n'),
 };
+// Videos to get fired up, not to learn a skill from: no star, and nothing to count
+function inspire(v) {
+  const { youtube } = readVideo(v.link);
+  if (!youtube) throw Error(`The inspiration video "${v.name}" needs a YouTube link`);
+  if (v.start && !Number.isInteger(v.start)) throw Error(`The start of "${v.name}" should be in seconds`);
+  return `<li><button class="watch" data-youtube="${youtube}" data-name="${esc(v.name)}"${v.start ? ` data-start="${v.start}"` : ''}>${esc(v.name)}</button><p class="why">${esc(v.why)} <span>${esc(v.length)}</span></p></li>`;
+}
 const site = {
   index: framed({ title: SITE, nav: nav('index'), extra: `${MOVED}<script>${script('install')}</script>`, body: into(src('home'), {
     tiles: PAGES.map(p => `<li><a href="/${p.id}">${picture(p.id)}<h2>${esc(p.title)}</h2><p>${esc(p.tile)}</p></a></li>`).join(''),
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
-    promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
+    inspireTitle: esc(inspiration.title), inspireLine: esc(inspiration.line), promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
   }) }),
   videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('track', 'favorites', 'video', 'code', 'library')}</script>`, body: into(src('videos'), library) }),
+  inspiration: framed({ title: `${esc(inspiration.title)} | ${SITE}`, about: 'Short videos of great players working hard.', nav: nav('videos', true), motto: esc(inspiration.motto), extra: `${SCREEN}<script>${script('video')}</script>`, body: into(src('inspiration'), {
+    title: esc(inspiration.title), line: esc(inspiration.line), fine: esc(inspiration.fine),
+    groups: inspiration.groups.map((g, i) => `<section class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(g.title)}</h2><ul class="library">${g.videos.map(inspire).join('')}</ul></section>`).join('\n'),
+  }) }),
   workout: framed({ title: `${esc(workout.title)} | ${SITE}`, about: esc(workout.line), nav: nav('workout'), motto: esc(workout.motto), body: into(src('workout'), training),
     extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'favorites', 'video', 'code', 'sound', 'workout')}</script>` }),
   dribbling: html,

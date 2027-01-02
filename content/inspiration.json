@@ -1,0 +1,23 @@
+{
+  "title": "Hustle and drive",
+  "line": "The best players work the hardest. Watch one, then go get yours.",
+  "motto": "Now it's your turn.",
+  "fine": "Every video is from the NBA's own YouTube channel. The players aren't part of our team or this site.",
+  "groups": [
+    { "title": "Kobe Bryant", "videos": [
+      { "name": "What Mamba Mentality means", "why": "Kobe explains how he thinks about getting better.", "length": "1 minute", "link": "https://www.youtube.com/watch?v=2EtHt6h_63o" },
+      { "name": "Getting ready for the season", "why": "18 seasons in, and he's still putting in the work.", "length": "2 minutes", "link": "https://www.youtube.com/watch?v=V8DlS59Vqsc" },
+      { "name": "Becoming a leader", "why": "How he grew into the leader of his team.", "length": "3 minutes", "link": "https://www.youtube.com/watch?v=B4YWdUQIZSI" }
+    ] },
+    { "title": "Steph Curry", "videos": [
+      { "name": "Training to stay on top", "why": "Steph trains hard to lift his game.", "length": "1 minute", "link": "https://www.youtube.com/watch?v=v-GfUAgBJr8" },
+      { "name": "He never stops moving", "why": "Count how far he runs on one play.", "length": "30 seconds", "link": "https://www.youtube.com/watch?v=fv5gALKh9Dc" },
+      { "name": "His full pregame routine", "why": "All the work he does before the game starts.", "length": "20 minutes", "link": "https://www.youtube.com/watch?v=5mQGA1_7yTk" }
+    ] },
+    { "title": "More hustle", "videos": [
+      { "name": "LeBron James: the chase-down block", "why": "Game 7, tied, under two minutes left. He never gives up on the play.", "length": "1 minute", "link": "https://www.youtube.com/watch?v=-zd62MxKXp8" },
+      { "name": "Michael Jordan: the Flu Game", "why": "He felt awful and still scored 38 in the Finals. If you're sick, rest up and come back strong.", "length": "1 minute", "link": "https://www.youtube.com/watch?v=rzB5PT037Vw" },
+      { "name": "Luka Doncic: the comeback", "why": "Down 9 with 33 seconds left, he chases his own miss and ties the game.", "length": "3 minutes", "link": "https://www.youtube.com/watch?v=EmHJI0NRqmk", "start": 136 }
+    ] }
+  ]
+}
