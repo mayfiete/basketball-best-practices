@@ -1,19 +1,120 @@
 {
   "title": "Defense",
-  "tile": "Stance, slides, closeouts and when you can press",
-  "line": "Anyone can play great defense. It starts with your feet.",
+  "tile": "Stay in front without fouling, and know when you can press",
+  "line": "Anyone can play great defense. It starts with your feet, not your hands.",
   "motto": "Stay low. Move your feet. Finish with the rebound.",
+  "cuesTab": "Every play",
+  "cuesTitle": "Every time we're on defense",
   "cues": [
-    "**Stay low.** Feet wide, hands out.",
-    "**Move your feet.** Slide, don't reach.",
+    "**Stay in front.** Keep your body between your player and the hoop.",
+    "**Move your feet.** Slide, don't reach. Reaching is how you foul and get beat.",
+    "**See both.** Know where your player is and where the ball is.",
     "**Talk.** Call \"ball\", \"help\" and \"shot\"."
+  ],
+  "stepsTab": "Step by step",
+  "stepsInOrder": true,
+  "stepsTitle": "One stop, start to finish",
+  "steps": [
+    {
+      "name": "Get back",
+      "how": [
+        "Lost the ball? Turn and run right away.",
+        "Get to our half before your player does.",
+        "Find your player and point to them."
+      ],
+      "fix": "Can't find your player? Stop the ball first, then sort it out."
+    },
+    {
+      "name": "Get low",
+      "how": [
+        "Set your feet a little wider than your shoulders and bend your knees.",
+        "Keep your hips low, your chest up and your weight off your heels.",
+        "Hold your hands out, where the officials can see them."
+      ],
+      "fix": "Legs burning? Good. Standing up is when you get beat."
+    },
+    {
+      "name": "Slide",
+      "how": [
+        "Step first with the foot on the side they're going.",
+        "Push off your other foot. Don't cross your feet.",
+        "Beat them to the spot they want."
+      ],
+      "fix": "Got beat? Turn and run to get back in front, then get low again."
+    },
+    {
+      "name": "Help",
+      "how": [
+        "Is the ball on the other side? Take a few steps toward the lane.",
+        "If someone drives past a teammate, step in front of them.",
+        "When the ball comes back to your side, get back to your player."
+      ],
+      "fix": "Turn so you can see your player and the ball at the same time."
+    },
+    {
+      "name": "Hand up",
+      "how": [
+        "Get close with short, quick steps and one hand high.",
+        "Stay on your feet when they fake.",
+        "Go straight up if you jump. Don't swing down at the ball."
+      ],
+      "fix": "A hand in their way is enough. You don't have to block it."
+    },
+    {
+      "name": "Box out",
+      "how": [
+        "Yell \"shot\" and find your player.",
+        "Turn to face the hoop and put your back on them. Stay low and wide.",
+        "Go get the ball with two hands. The stop isn't over until we have it."
+      ],
+      "fix": "Don't just watch the ball. Find your player first."
+    }
+  ],
+  "missesTab": "Fix a problem",
+  "missesTitle": "What to do when it goes wrong",
+  "misses": [
+    {
+      "name": "They keep driving past you",
+      "how": "Give them one more step of room and get lower. Watch their belly, not the ball."
+    },
+    {
+      "name": "You keep fouling",
+      "how": "You're using your hands. Show your palms and move your feet. Wait until the ball is out in the open before you go for it."
+    },
+    {
+      "name": "Your player gets open",
+      "how": "You were only watching the ball. Keep looking back and forth."
+    },
+    {
+      "name": "You fell for the fake",
+      "how": "Keep your feet on the floor until the ball leaves their hands."
+    }
+  ],
+  "sources": [
+    { "label": "Coach's Clipboard on defense", "url": "https://www.coachesclipboard.net/youth/DefensiveTips.html" },
+    { "label": "on defending without fouling", "url": "https://www.coachesclipboard.net/DefendWithoutFouling.html" },
+    { "label": "on rebounding", "url": "https://www.coachesclipboard.net/Rebounding.html" },
+    { "label": "MOJO Sports", "url": "https://mojo.sport/coachs-corner/common-defensive-fouls" }
   ],
   "rules": [
     "**Run back first.** Start guarding them at half court.",
     "**Steal it** once the ball is over half court.",
-    "**Press full court** only in the last 2 minutes of the 2nd and 4th quarters, and never when we lead by 30 or more."
+    "**Press full court** only in the last 2 minutes of the 2nd and 4th quarters.",
+    "**Up by 30 or more?** No pressing and no double teams.",
+    "**5 fouls** and you're out of the game. After 5 team fouls in a quarter, each new one gives them 2 free throws."
   ],
   "drills": [
+    {
+      "id": "stance-holds",
+      "where": "home",
+      "name": "Stance holds",
+      "dose": "5 holds of 20 seconds, rest 20",
+      "how": [
+        "Get low with your hands out. Keep your back off the wall.",
+        "Tap your feet fast the whole time.",
+        "On the last 5 seconds, get even lower."
+      ]
+    },
     {
       "id": "lane-slides",
       "where": "home",
@@ -43,8 +144,19 @@
       "dose": "2 trips each, then switch",
       "how": [
         "In pairs, go baseline to half court inside one third of the floor.",
-        "The ball handler zigzags at half speed. Stay in front with your hands behind your back.",
-        "Second trip, hands out and full speed."
+        "The ball handler zigzags at half speed. Hold a tennis ball or a rolled-up sock in each hand, so you can't grab.",
+        "Second trip, empty hands and full speed."
+      ]
+    },
+    {
+      "id": "help-and-back",
+      "where": "practice",
+      "name": "Help and back",
+      "dose": "4 on 4, 2 minutes, then switch",
+      "how": [
+        "Offense stands around the three-point line and passes. No shooting yet.",
+        "Every time the ball moves, all four defenders move. Call \"ball\" or \"help\".",
+        "On \"go\", the offense can drive. Help, then get back to your player."
       ]
     },
     {
@@ -56,6 +168,17 @@
         "Pair up near the rim. Coach shoots.",
         "Call \"shot\", find your player, then turn and put your back on them.",
         "Stay low and wide, then go get the ball with two hands. No pushing."
+      ]
+    },
+    {
+      "id": "three-stops",
+      "where": "practice",
+      "name": "Three stops",
+      "dose": "3 on 3, until someone gets 3 in a row",
+      "how": [
+        "Play 3 on 3 in the half court. Defense stays on until it gets 3 stops in a row.",
+        "A stop only counts when you get the rebound or a steal.",
+        "A foul takes you back to zero."
       ]
     }
   ]

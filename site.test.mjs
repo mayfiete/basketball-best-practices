@@ -33,15 +33,15 @@ test('every move has steps, and every dribbling drill has reps and steps', () =>
 });
 
 test('the built-out skill pages have their steps, misses, pictures and sources', () => {
-  for (const n of ['shooting', 'passing']) {
+  for (const n of ['shooting', 'passing', 'defense']) {
     const s = JSON.parse(read(`content/${n}.json`)), p = pages[n];
-    assert.ok(p.includes(`${s.cuesTitle}</h2>`) && p.includes('class="hands"'), n);
+    assert.ok(p.includes(`${s.cuesTitle.replaceAll("'", '&#39;')}</h2>`) && p.includes('class="hands"'), n);
     for (const x of s.steps) assert.ok(x.how.length && x.fix && p.includes(`${x.name}</h3>`), x.name);
     for (const x of s.misses) assert.ok(x.how && p.includes(`<h3>${x.name}</h3>`), x.name);
     for (const x of s.sources) assert.ok(p.includes(`href="${x.url}"`), x.label);
   }
   assert.ok(pages.shooting.indexOf('Keep your guide hand in</h2>') < pages.shooting.indexOf('id="steps"'));
-  assert.ok(!pages.defense.includes('class="hands"'));
+  assert.ok(!pages.cardio.includes('class="hands"'));
 });
 
 test('impossible sequences are refused', () => {

@@ -178,7 +178,15 @@ const LANES = (() => {
     base + flight('M140 176Q156 126 149 86', 147, 78, -100))}${figure('Seen from above: the pass goes on the left side, right to the defender', '<b>No.</b> Right to the defender.',
     base + flight('M126 178 105 124', 102, 116, -110))}</div><p class="foot">Defender on the other side? Flip it.</p>`;
 })();
-const CUE_ART = { shooting: HANDS, passing: LANES };
+// Guarding from above: in front of the hoop on the left, beaten on the right
+const GUARD = (() => {
+  const base = '<path d="M84 12H156" stroke="#fff" stroke-width="5"/><circle cx="120" cy="32" r="15" fill="none" stroke="#ff7a2b" stroke-width="5"/><circle cx="120" cy="206" r="15" fill="#fff"/><circle cx="134" cy="192" r="10" fill="#ff7a2b"/>' + label(120, 244, 'Their player');
+  const you = (x, y) => `<path d="M${x - 11} ${y - 11}L${x + 11} ${y + 11}M${x + 11} ${y - 11}L${x - 11} ${y + 11}" stroke="#f0bf7e" stroke-width="8" stroke-linecap="round"/>`;
+  return `<div class="hands">${figure('Seen from above: you stand between their player and the hoop, so there is no way through', '<b>Yes.</b> In front of them. No way through.',
+    base + you(120, 128) + label(96, 133, 'You', 'end') + flight('M122 176V162', 122, 156, -90))}${figure('Seen from above: you reach from the side, and their player has a clear path to the hoop', '<b>No.</b> Reaching from the side. Open lane.',
+    base + you(66, 184) + label(66, 164, 'You') + '<path d="M82 190H98" stroke="#f0bf7e" stroke-width="6" stroke-linecap="round"/>' + flight('M132 176Q134 116 123 66', 122, 60, -98))}</div>`;
+})();
+const CUE_ART = { shooting: HANDS, passing: LANES, defense: GUARD };
 const more = p => [
   p.steps && `<section id="steps" class="band"><h2>${esc(p.stepsTitle)}</h2><ol class="rows" id="how">${p.steps.map((s, i) => `<li><div><h3>${p.stepsInOrder ? `${i + 1}. ` : ''}${esc(s.name)}</h3>${s.when ? `<p>${esc(s.when)}</p>` : ''}</div><div class="drill">${steps(s)}<p class="fix">${esc(s.fix)}</p></div></li>`).join('')}</ol>${p.sources ? `<p class="foot">Checked against ${p.sources.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}. The drill counts are ours.</p>` : ''}</section>\n`,
   p.misses && `<section id="misses" class="band floor"><h2>${esc(p.missesTitle)}</h2><ul class="rows">${p.misses.map(m => `<li><h3>${esc(m.name)}</h3><p>${esc(m.how)}</p></li>`).join('')}</ul></section>\n`,
