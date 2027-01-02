@@ -116,8 +116,8 @@ nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-
 
 /* ---------- rules ---------- */
 .hands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);max-width:760px;margin:var(--s6) auto 0}.hands figure{margin:0;background:var(--ink-2);border-radius:var(--r);padding:var(--s4)}.hands svg{display:block;width:100%;height:auto}.hands text{font:600 13px var(--body);fill:#fff}.hands figcaption{line-height:1.35;margin-top:var(--s2)}.hands b{display:block;font:900 34px/1 var(--head)}
-.shout{margin-top:var(--s5)}.shout li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s2) var(--s6);align-items:center;padding:16px 0;border-top:2px solid #ffffff59;font-size:19px;line-height:1.35}
-.shout b{font:900 clamp(40px,6.4vw,84px)/.9 var(--head)}
+.shout{margin-top:var(--s5)}.shout li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s2) var(--s6);align-items:center;padding:12px 0;border-top:2px solid #ffffff59;font-size:17px;line-height:1.35}
+.shout b{font:900 clamp(24px,2.4vw,32px)/1.1 var(--head)}
 .promise{margin-top:var(--s5)}.promise li{font:900 clamp(20px,2vw,26px)/1.15 var(--head);padding:12px 0;border-top:2px solid #ffffff59;text-wrap:balance}
 .rules h3+*{margin:0}.rules small{display:block;font-size:var(--t-small);color:var(--quiet);margin-top:var(--s2)}.rules .pending{color:var(--quiet)}.rules .pending h3{color:var(--ink)}
 .rules .lines b{font-size:19px}
