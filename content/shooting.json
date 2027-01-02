@@ -1,12 +1,87 @@
 {
   "title": "Shooting",
-  "tile": "Form first, then layups, free throws and game shots",
-  "line": "Start close. Get the same shot every time, then step back.",
-  "motto": "Feet set. Elbow in. Hold your follow-through.",
+  "tile": "Keep your guide hand in, then build the rest of your shot",
+  "line": "One hand shoots. The other hand only steadies the ball. Start close, and get the same shot every time.",
+  "motto": "Guide hand in. Elbow under. Hold your finish.",
+  "cuesTitle": "Keep your guide hand in",
+  "cuesNote": "Your guide hand is the one you don't shoot with. It's the biggest thing we work on.",
   "cues": [
-    "**Feet set.** Shoulder width, knees bent.",
-    "**Elbow in.** Keep it under the ball.",
-    "**Hold your finish.** Wrist down, fingers to the rim, until the ball lands."
+    "**On the side.** Flat on the side of the ball. Not in front, not behind.",
+    "**Quiet thumb.** It never pushes or flicks. Only your shooting hand shoots.",
+    "**Let go clean.** It comes off just as you shoot. It doesn't twist or swing away.",
+    "**Freeze and check.** Hold both hands up. Guide hand still flat? Good. Thumb pointing at the rim? It pushed."
+  ],
+  "stepsTitle": "Your shot, step by step",
+  "steps": [
+    {
+      "name": "Feet",
+      "how": [
+        "Set your feet as wide as your shoulders, facing the rim.",
+        "Bend your knees. Your power comes from your legs, so your guide hand doesn't have to help."
+      ],
+      "fix": "Can't reach the rim? Move closer. Don't add your other hand."
+    },
+    {
+      "name": "Hands",
+      "how": [
+        "Put your shooting hand behind the ball, on your finger pads, with your palm off it.",
+        "Put your guide hand flat on the side.",
+        "Get your elbow under the ball, like a waiter holding a tray."
+      ],
+      "fix": "Elbow sticking out? Turn your shooting hand until it faces the rim."
+    },
+    {
+      "name": "Eyes",
+      "how": [
+        "Pick one spot on the rim before you shoot.",
+        "Keep your eyes there. Don't watch the ball fly."
+      ],
+      "fix": "Use the same spot every time."
+    },
+    {
+      "name": "Shoot",
+      "how": [
+        "Push up with your legs and arm in one smooth move.",
+        "Let your guide hand come off as the ball goes.",
+        "Snap your wrist so the ball rolls off your fingertips."
+      ],
+      "fix": "Shoot it up, not at the rim. A high shot has more room to drop in."
+    },
+    {
+      "name": "Finish",
+      "how": [
+        "Keep your shooting arm straight and your wrist down.",
+        "Keep your guide hand up beside it, still flat.",
+        "Hold both until the ball hits the rim."
+      ],
+      "fix": "Dropping your hands early? Count \"one, two\" out loud."
+    }
+  ],
+  "missesTitle": "What your miss is telling you",
+  "misses": [
+    {
+      "name": "Left or right, spinning sideways",
+      "how": "Check your guide hand first. Its thumb probably pushed. Do pinch shots."
+    },
+    {
+      "name": "Short",
+      "how": "Bend your knees more and hold your finish. Still short? Move closer."
+    },
+    {
+      "name": "Long or flat",
+      "how": "Shoot it higher. Finish with your elbow up by your eyes."
+    },
+    {
+      "name": "No spin",
+      "how": "The ball is sitting in your palm. Get it up on your finger pads."
+    }
+  ],
+  "sources": [
+    { "label": "Jr. NBA", "url": "https://jr.nba.com/shooting/" },
+    { "label": "Hal Wissel on fixing shots", "url": "https://www.coachesclipboard.net/youth/WisselShootingCorrectingErrors.html" },
+    { "label": "Coach's Clipboard", "url": "https://www.coachesclipboard.net/youth/Shooting.html" },
+    { "label": "US Sports Camps", "url": "https://www.ussportscamps.com/tips/basketball/one-handed-shooting-tips" },
+    { "label": "University of Kansas shooting studies", "url": "https://news.ku.edu/2022/05/26/study-photographically-identifies-characteristics-make-proficient-basketball-scorers" }
   ],
   "rules": [
     "**Free throws:** you can shoot from 1 foot in front of the line.",
@@ -21,8 +96,41 @@
       "dose": "5 makes from each of 3 spots",
       "how": [
         "Stand about 3 feet from the rim: left, middle, then right.",
-        "Shoot with one hand. Keep your guide hand just off the ball.",
-        "Hold your follow-through until the ball lands. Take one step back only after 5 makes."
+        "Shoot with one hand. Hold your guide hand flat, about an inch off the ball.",
+        "Hold your finish until the ball hits the rim. Take one step back only after 5 makes."
+      ]
+    },
+    {
+      "id": "pinch-shots",
+      "where": "home",
+      "name": "Pinch shots",
+      "dose": "10 makes, close to the rim",
+      "how": [
+        "Squeeze your guide hand's thumb and pointer finger together.",
+        "Put that hand on the side of the ball and shoot. Now your thumb can't push.",
+        "Does it feel weaker? Use more legs."
+      ]
+    },
+    {
+      "id": "add-guide-hand",
+      "where": "home",
+      "name": "Flat hand, freeze",
+      "dose": "10 makes, and only clean ones count",
+      "how": [
+        "Use your normal shot now, with your guide hand flat on the side.",
+        "Freeze after every shot and look at your guide hand.",
+        "Count the make only if your hand stayed flat. Two bad ones in a row? Go back to one hand."
+      ]
+    },
+    {
+      "id": "spin-check",
+      "where": "home",
+      "name": "Spin check",
+      "dose": "20 shots, no hoop needed",
+      "how": [
+        "Shoot the ball up in front of you, a few feet over your head.",
+        "Watch the lines. They should spin straight back toward you.",
+        "Spinning sideways? Your thumb pushed."
       ]
     },
     {
@@ -31,9 +139,31 @@
       "name": "Free throw routine",
       "dose": "10 shots, two at a time",
       "how": [
-        "Pick a routine, like three dribbles and one breath.",
+        "Pick a routine, like three dribbles and one breath. Set your guide hand last.",
         "Do it the same way before every shot.",
         "Step off the line after two, like in a game. Write down your makes."
+      ]
+    },
+    {
+      "id": "partner-freeze",
+      "where": "practice",
+      "name": "Partner freeze",
+      "dose": "In pairs, 5 shots each, 2 rounds",
+      "how": [
+        "Shoot from close in and freeze your finish.",
+        "Your partner watches only your guide hand, and says \"clean\" or \"thumb\".",
+        "Get 5 cleans before you take a step back."
+      ]
+    },
+    {
+      "id": "catch-and-shoot",
+      "where": "practice",
+      "name": "Catch and shoot",
+      "dose": "In pairs, 3 makes from each of 5 spots",
+      "how": [
+        "Show your hands and bend your knees before the pass comes.",
+        "Catch, get your guide hand to the side, and shoot without dribbling.",
+        "Your partner rebounds and passes. Switch after 5 spots. Stay close enough to keep good form."
       ]
     },
     {
@@ -44,17 +174,6 @@
       "how": [
         "Start outside the three-point line.",
         "Use only your weak hand, from the first dribble to the finish."
-      ]
-    },
-    {
-      "id": "catch-and-shoot",
-      "where": "practice",
-      "name": "Catch and shoot",
-      "dose": "In pairs, 3 makes from each of 5 spots",
-      "how": [
-        "Show your hands and bend your knees before the pass comes.",
-        "Catch, set your feet and shoot without dribbling.",
-        "Your partner rebounds and passes. Switch after 5 spots. Stay close enough to keep good form."
       ]
     }
   ]

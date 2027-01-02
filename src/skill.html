@@ -2,11 +2,12 @@
   <div><h1>{{title}}</h1><p class="lead">{{line}}</p></div>
   {{picture}}
 </header>
-<section id="cues" class="band night">
-  <h2>Remember</h2>
-  <ul class="shout">{{cues}}</ul>
+{{jumps}}<section id="cues" class="band night">
+  <h2>{{cuesTitle}}</h2>
+  {{cuesNote}}<ul class="shout">{{cues}}</ul>
+  {{cuesArt}}
 </section>
-<section id="rules" class="band">
+{{more}}<section id="rules" class="band">
   <h2>Rules to know</h2>
   <ul class="lines big">{{rules}}</ul>
 </section>

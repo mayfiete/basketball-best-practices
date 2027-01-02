@@ -47,6 +47,15 @@
         "Be kind to players, coaches, officials and families."
       ]
     },
+    {
+      "title": "Coaches",
+      "items": [
+        "**Stay in the coach's box** the whole game.",
+        "**One coach stands** at a time. The other coaches sit.",
+        "**Stay off the court.** Only officials are allowed on it.",
+        "**Nothing negative** to officials or players."
+      ]
+    },
     { "title": "Team rules", "pending": "Coach is writing these. Check back soon.", "items": [] }
   ]
 }

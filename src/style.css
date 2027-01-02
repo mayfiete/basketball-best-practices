@@ -115,6 +115,7 @@ nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-
 .level li.now{box-shadow:inset 8px 0 var(--ball)}.rest.now{outline:4px solid var(--ball)}
 
 /* ---------- rules ---------- */
+.hands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5);max-width:760px;margin:var(--s6) auto 0}.hands figure{margin:0;background:var(--ink-2);border-radius:var(--r);padding:var(--s4)}.hands svg{display:block;width:100%;height:auto}.hands text{font:600 13px var(--body);fill:#fff}.hands figcaption{line-height:1.35;margin-top:var(--s2)}.hands b{display:block;font:900 34px/1 var(--head)}
 .shout{margin-top:var(--s5)}.shout li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--s2) var(--s6);align-items:center;padding:16px 0;border-top:2px solid #ffffff59;font-size:19px;line-height:1.35}
 .shout b{font:900 clamp(40px,6.4vw,84px)/.9 var(--head)}
 .rules h3+*{margin:0}.rules small{display:block;font-size:var(--t-small);color:var(--quiet);margin-top:var(--s2)}.rules .pending{color:var(--quiet)}.rules .pending h3{color:var(--ink)}
@@ -174,6 +175,7 @@ progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height
   .drill{display:block}
 }
 @media(max-width:640px){
+  .hands{gap:var(--s2)}.hands figure{padding:10px}.hands text{font-size:17px}
   html{scroll-padding-top:96px}nav{flex-wrap:wrap;gap:0;font-size:16px}nav>a{font-size:21px;padding:12px 0 0}nav div{display:flex;width:100%;justify-content:space-between}nav div a{margin:0;padding:12px 0}
   .top{grid-template-columns:minmax(0,1fr);gap:20px}.tiles{gap:var(--s3)}.tiles h2{font-size:29px}.facts b{font-size:52px}
   .hero{padding-block:22px 24px;gap:20px}.hero .words p{font-size:18px;margin:12px 0 16px}.hero .go{width:100%}.hero .ghost{flex:1}

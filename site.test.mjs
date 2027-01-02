@@ -32,6 +32,15 @@ test('every move has steps, and every dribbling drill has reps and steps', () =>
   for (const d of groups.flatMap(g => g.drills)) assert.ok(d.dose && Array.isArray(d.how) && d.how.length, d.id);
 });
 
+test('the shooting page leads with the guide hand, and has its steps, misses and sources', () => {
+  const s = JSON.parse(read('content/shooting.json')), p = pages.shooting;
+  assert.ok(p.indexOf('Keep your guide hand in</h2>') > 0 && p.indexOf('Keep your guide hand in</h2>') < p.indexOf('id="steps"'));
+  for (const x of s.steps) assert.ok(x.how.length && x.fix && p.includes(`. ${x.name}</h3>`), x.name);
+  for (const x of s.misses) assert.ok(x.how && p.includes(`<h3>${x.name}</h3>`), x.name);
+  for (const x of s.sources) assert.ok(p.includes(`href="${x.url}"`), x.label);
+  assert.ok(!pages.passing.includes('class="hands"'));
+});
+
 test('impossible sequences are refused', () => {
   assert.throws(() => endHand('L', [1]));
   assert.equal(endHand('R', [5, 3, 2, 4]), 'L');

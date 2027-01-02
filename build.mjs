@@ -153,6 +153,26 @@ const ART = {
 };
 const picture = id => `<svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#f0bf7e"/>${ART[id]}</svg>`;
 
+/* ---------- extra parts a skill page can have ---------- */
+// The guide hand from above, hoop at the top: clean on the left, a pushing thumb on the right
+const HANDS = (() => {
+  const text = (x, y, s, at = 'middle') => `<text x="${x}" y="${y}" text-anchor="${at}">${s}</text>`;
+  const hoop = '<path d="M84 12H156" stroke="#fff" stroke-width="5"/><circle cx="120" cy="32" r="15" fill="none" stroke="#ff7a2b" stroke-width="5"/>';
+  const ball = '<circle cx="120" cy="170" r="36" fill="#ff7a2b"/><path d="M84 170H156M120 134V206" stroke="#131a3a" stroke-width="3"/>';
+  const shooting = '<path d="M102 204V186M114 206V180M126 206V180M138 204V186" stroke="#f0bf7e" stroke-width="10" stroke-linecap="round"/><rect x="95" y="200" width="50" height="34" rx="14" fill="#f0bf7e"/>';
+  const names = text(120, 254, 'Shooting hand') + text(60, 114, 'Guide', 'end') + text(60, 132, 'hand', 'end');
+  const flight = (d, x, y, r) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M9 0-7-9V9Z" fill="#fff" transform="translate(${x} ${y}) rotate(${r})"/>`;
+  const figure = (label, words, art) => `<figure><svg viewBox="0 0 240 264" role="img" aria-label="${label}">${hoop}${ball}${shooting}${names}${art}</svg><figcaption>${words}</figcaption></figure>`;
+  return `<div class="hands">${figure('Seen from above: the guide hand is flat on the side of the ball, and the shot goes straight to the hoop', '<b>Yes.</b> Flat on the side. The ball goes straight.',
+    '<rect x="68" y="138" width="17" height="62" rx="8.500" fill="#fff"/>' + flight('M120 124V66', 120, 60, -90))}${figure('Seen from above: the guide hand thumb reaches behind the ball and pushes, and the shot misses to the side', '<b>No.</b> The thumb pushes. The ball goes sideways.',
+    '<rect x="66" y="146" width="17" height="62" rx="8.500" fill="#fff" transform="rotate(-14 74 177)"/><path d="M80 204 98 190" stroke="#fff" stroke-width="13" stroke-linecap="round"/>' + flight('M126 124Q140 86 172 56', 177, 51, -45))}</div><p class="foot">Looking down at a right-handed shot. Left-handed? Flip it.</p>`;
+})();
+const more = p => [
+  p.steps && `<section id="steps" class="band"><h2>${esc(p.stepsTitle)}</h2><ol class="rows" id="how">${p.steps.map((s, i) => `<li><h3>${i + 1}. ${esc(s.name)}</h3><div class="drill">${steps(s)}<p class="fix">${esc(s.fix)}</p></div></li>`).join('')}</ol>${p.sources ? `<p class="foot">Checked against ${p.sources.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}. The drill counts are ours.</p>` : ''}</section>\n`,
+  p.misses && `<section id="misses" class="band floor"><h2>${esc(p.missesTitle)}</h2><ul class="rows">${p.misses.map(m => `<li><h3>${esc(m.name)}</h3><p>${esc(m.how)}</p></li>`).join('')}</ul></section>\n`,
+].filter(Boolean).join('');
+const jumps = p => p.steps ? `<div class="band jumps"><a class="btn" href="#cues">Guide hand</a><a class="btn" href="#steps">Step by step</a><a class="btn" href="#misses">Fix a miss</a><a class="btn" href="#rules">Rules to know</a><a class="btn" href="#drills">Drills</a></div>\n` : '';
+
 const unknown = Object.keys(videos).filter(k => !skills.some(s => s.id === k));
 if (unknown.length) throw Error(`content/videos.json has lines for skills that aren't on the page: ${unknown}`);
 
@@ -196,7 +216,7 @@ const site = {
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({
     title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('video')}</script>`,
-    body: into(src('skill'), { title: esc(p.title), line: esc(p.line), picture: picture(p.id), cues: bullets(p.cues), rules: bullets(p.rules), drills: drillsFor[p.id] }),
+    body: into(src('skill'), { title: esc(p.title), line: esc(p.line), picture: picture(p.id), jumps: jumps(p), more: more(p), cuesTitle: esc(p.cuesTitle || 'Remember'), cuesNote: p.cuesNote ? `<p>${esc(p.cuesNote)}</p>` : '', cuesArt: p.id === 'shooting' ? HANDS : '', cues: bullets(p.cues), rules: bullets(p.rules), drills: drillsFor[p.id] }),
   })])),
 };
 
