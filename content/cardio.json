@@ -1,12 +1,98 @@
 {
   "title": "Cardio",
-  "tile": "Legs and lungs for all four quarters",
+  "tile": "A 25-minute workout, and when to rest",
   "line": "Be as quick in the 4th quarter as you were in the 1st.",
   "motto": "Warm up. Work hard. Rest, then go again.",
+  "cuesTab": "Every workout",
+  "cuesTitle": "Every time you work out",
   "cues": [
     "**Warm up.** 5 minutes of jogging, skipping and side slides.",
-    "**Go hard, then rest.** Drink water every time you rest.",
+    "**Go hard, then rest.** Short and fast beats long and slow. Drink water at every rest.",
+    "**Take a day off.** At least 1 full day every week, or 2 if you're 11 or younger. Sleep 9 hours or more.",
     "**Stop if it feels wrong.** Dizzy, chest pain, or can't catch your breath? Tell an adult right away."
+  ],
+  "stepsTab": "Home workout",
+  "stepsInOrder": true,
+  "stepsTitle": "A 25-minute workout at home",
+  "steps": [
+    {
+      "name": "Warm up",
+      "when": "5 minutes",
+      "how": [
+        "Jog easy for 2 minutes.",
+        "Skip, slide side to side, and do high knees for 2 minutes.",
+        "Do 10 slow squats and 10 small jumps. Land softly."
+      ],
+      "fix": "You should feel warm, not tired."
+    },
+    {
+      "name": "Jump rope",
+      "when": "5 minutes",
+      "how": [
+        "Jump for 30 seconds, then rest for 30.",
+        "Do that 5 times, then drink some water."
+      ],
+      "fix": "No rope? Jump side to side over a line."
+    },
+    {
+      "name": "Sprint and walk",
+      "when": "6 minutes",
+      "how": [
+        "Sprint for 10 seconds.",
+        "Walk back, and rest until a full minute has passed.",
+        "Do 6, then drink some water."
+      ],
+      "fix": "Getting a lot slower? Stop there. Slow sprints don't make you faster."
+    },
+    {
+      "name": "Ball work",
+      "when": "4 minutes",
+      "how": [
+        "Dribble hard and low for 30 seconds, then rest for 30.",
+        "Do 4 rounds. Switch hands each time."
+      ],
+      "fix": "Keep your eyes up, even when you're tired."
+    },
+    {
+      "name": "Cool down",
+      "when": "3 minutes",
+      "how": [
+        "Walk until your breathing slows down.",
+        "Stretch your legs gently. Don't bounce.",
+        "Finish your water."
+      ],
+      "fix": "New to this? Do 2 days a week to start, with a day off in between."
+    }
+  ],
+  "missesTab": "When to stop",
+  "missesTitle": "When to keep going, and when to stop",
+  "misses": [
+    {
+      "name": "Breathing hard",
+      "how": "Keep going. That's the work. After a rest, you should be able to talk again."
+    },
+    {
+      "name": "Sharp pain or limping",
+      "how": "Stop for the day and tell a parent or Coach. Sore muscles are normal. Sharp pain isn't."
+    },
+    {
+      "name": "Dizzy, sick or confused",
+      "how": "Stop. Sit down somewhere cool, sip water and tell an adult right away. See it in a teammate? Speak up for them."
+    },
+    {
+      "name": "Chest pain, fainting or can't breathe",
+      "how": "Stop and get an adult now. Adults: call 911. Don't play again until a doctor says it's okay."
+    },
+    {
+      "name": "Asthma or another condition",
+      "how": "Ask your doctor what's safe, tell Coach, and keep your medicine close by."
+    }
+  ],
+  "sources": [
+    { "label": "NBA and USA Basketball youth guidelines", "url": "https://youthguidelines.nba.com/" },
+    { "label": "Nemours KidsHealth", "url": "https://kidshealth.org/en/teens/dehydration.html" },
+    { "label": "Michigan High School Athletic Association", "url": "https://mhsaa.com/topics/health-safety/coachs-guide-nutrition-hydration?page=21" },
+    { "label": "Coach's Clipboard", "url": "https://www.coachesclipboard.net/Conditioning.html" }
   ],
   "rules": [
     "**The clock keeps running** most of the game, so there aren't many breaks.",
@@ -37,6 +123,17 @@
       ]
     },
     {
+      "id": "dribble-sprints",
+      "where": "home",
+      "name": "Dribble sprints",
+      "dose": "6 trips, rest 30 seconds after each",
+      "how": [
+        "Put two shoes about 60 feet apart, or use a court.",
+        "Dribble down fast with your right hand. Stop under control.",
+        "Come back with your left hand. Keep your eyes up."
+      ]
+    },
+    {
       "id": "line-touches",
       "where": "practice",
       "name": "Line touches",
@@ -56,6 +153,28 @@
         "Two lines, on opposite baselines, going opposite ways.",
         "Dribble the floor at full speed and finish.",
         "The next player gets the rebound and goes. Try to beat your team's last score."
+      ]
+    },
+    {
+      "id": "race-back",
+      "where": "practice",
+      "name": "Race back",
+      "dose": "3 on 3, 6 trips each",
+      "how": [
+        "Play 3 on 3 at one end.",
+        "When Coach yells \"back\", the offense rolls the ball to Coach and sprints to half court.",
+        "Turn, get low and find your player. Count how fast all three get there."
+      ]
+    },
+    {
+      "id": "tired-free-throws",
+      "where": "practice",
+      "name": "Tired free throws",
+      "dose": "5 rounds of 2 shots",
+      "how": [
+        "Sprint to the far baseline and back.",
+        "Take one deep breath and do your routine.",
+        "Shoot 2. This is what the 4th quarter feels like."
       ]
     }
   ]

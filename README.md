@@ -22,7 +22,7 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 | To change | Edit |
 | --- | --- |
 | The team rules, the game rules and what to bring, on the home page | `content/rules.json` |
-| A skill page: its cues, rules and drills | `content/shooting.json`, `passing.json`, `defense.json`, `cardio.json`. `where` is `home` or `practice`. A new drill also needs a line in `content/videos.json`. A page can also have `steps`, `misses` and `sources`, as `shooting.json` does. |
+| A skill page: its cues, rules and drills | `content/shooting.json`, `passing.json`, `defense.json`, `cardio.json`. `where` is `home` or `practice`. A new drill also needs a line in `content/videos.json`. `steps`, `misses` and `sources` fill the how-to, the fixes and the links. |
 | The cues, rules and move how-tos on the dribbling page | `content/dribbling.json` |
 | Dribbling drills and the home plan | `content/practice.json` |
 | The recording: its pace, words and reminders | Edit `content/drills.json`, then run `tools/make-recording.py`. It makes the mp3, the drill sheet and the `timings` in `content/recording.json`. Setup is at the top of that file. `every` is the seconds between calls, and `slot` is the seconds for a trip through the cones. Delete the old mp3 if the name changes. |

@@ -186,7 +186,15 @@ const GUARD = (() => {
     base + you(120, 128) + label(96, 133, 'You', 'end') + flight('M122 176V162', 122, 156, -90))}${figure('Seen from above: you reach from the side, and their player has a clear path to the hoop', '<b>No.</b> Reaching from the side. Open lane.',
     base + you(66, 184) + label(66, 164, 'You') + '<path d="M82 190H98" stroke="#f0bf7e" stroke-width="6" stroke-linecap="round"/>' + flight('M132 176Q134 116 123 66', 122, 60, -98))}</div>`;
 })();
-const CUE_ART = { shooting: HANDS, passing: LANES, defense: GUARD };
+// Speed of each sprint as a bar: with rests on the left, without on the right
+const SPRINTS = (() => {
+  const bars = (heights, gap, wide) => heights.map((h, i) => `<rect x="${28 + i * (wide + gap)}" y="${210 - h}" width="${wide}" height="${h}" rx="5" fill="#f0bf7e"/>`).join('');
+  const base = label(28, 30, 'Fast', 'start') + label(28, 240, 'Start', 'start') + label(212, 240, 'End', 'end') + '<path d="M20 212H220" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  return `<div class="hands">${figure('Four sprints with a rest after each one, and all four are fast', '<b>Yes.</b> Rest between sprints. Every one is fast.',
+    base + bars([158, 156, 154, 152], 24, 28))}${figure('Sprints with no rest, and each one is slower than the last', '<b>No.</b> No rest. Each one gets slower.',
+    base + bars([158, 128, 100, 76, 56, 42], 3, 28))}</div>`;
+})();
+const CUE_ART = { shooting: HANDS, passing: LANES, defense: GUARD, cardio: SPRINTS };
 const more = p => [
   p.steps && `<section id="steps" class="band"><h2>${esc(p.stepsTitle)}</h2><ol class="rows" id="how">${p.steps.map((s, i) => `<li><div><h3>${p.stepsInOrder ? `${i + 1}. ` : ''}${esc(s.name)}</h3>${s.when ? `<p>${esc(s.when)}</p>` : ''}</div><div class="drill">${steps(s)}<p class="fix">${esc(s.fix)}</p></div></li>`).join('')}</ol>${p.sources ? `<p class="foot">Checked against ${p.sources.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}. The drill counts are ours.</p>` : ''}</section>\n`,
   p.misses && `<section id="misses" class="band floor"><h2>${esc(p.missesTitle)}</h2><ul class="rows">${p.misses.map(m => `<li><h3>${esc(m.name)}</h3><p>${esc(m.how)}</p></li>`).join('')}</ul></section>\n`,
