@@ -4,7 +4,7 @@ A simple site for our youth basketball team. The home page has the game rules in
 
 ## Try it on your own computer
 
-You need [Node](https://nodejs.org) 20 or newer, and nothing else. In PowerShell, from the folder this repo is in:
+You need [Node](https://nodejs.org) 22 or newer, and nothing else. 24 is the one this site is built for. In PowerShell, from the folder this repo is in:
 
     git pull
     node dev.mjs

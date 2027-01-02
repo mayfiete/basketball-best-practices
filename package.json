@@ -2,9 +2,9 @@
   "name": "basketball-best-practices",
   "version": "0.1.0",
   "private": true,
-  "description": "A single-page basketball best practices site for a youth team.",
+  "description": "A basketball best practices site for a youth team.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
