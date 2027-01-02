@@ -211,7 +211,7 @@ const site = {
   index: framed({ title: SITE, extra: MOVED, body: into(src('home'), {
     tiles: PAGES.map(p => `<li><a href="/${p.id}">${picture(p.id)}<h2>${esc(p.title)}</h2><p>${esc(p.tile)}</p></a></li>`).join(''),
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
-    game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
+    promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
   }) }),
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({

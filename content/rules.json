@@ -1,4 +1,11 @@
 {
+  "promise": [
+    "We respect each other.",
+    "We don't talk trash, even if people are talking trash to us.",
+    "We give it our all when we are on the court, even if we are winning or losing big.",
+    "We will lose, and when we do, we will lose with grace.",
+    "We will win, and when we do, we will win with humility."
+  ],
   "source": "From the YMCA's winter 2027 rules for grade 6 and 7 boys. The officials have the final say.",
   "numbers": [
     { "n": "4 x 10", "what": "minute quarters, 5 on 5" },
@@ -55,7 +62,6 @@
         "**Stay off the court.** Only officials are allowed on it.",
         "**Nothing negative** to officials or players."
       ]
-    },
-    { "title": "Team rules", "pending": "Coach is writing these. Check back soon.", "items": [] }
+    }
   ]
 }
