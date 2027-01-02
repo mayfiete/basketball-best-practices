@@ -103,7 +103,7 @@ With Amazon S3 instead, make a bucket with public access blocked, and use `S3_EN
 
     [{ "AllowedOrigins": ["https://your-site.up.railway.app"], "AllowedMethods": ["POST"], "AllowedHeaders": ["*"] }]
 
-Changing `COACH_PASSWORD` signs everyone out.
+Changing `COACH_PASSWORD` signs everyone out. Spaces before or after it don't count.
 
 ## Who practiced what
 

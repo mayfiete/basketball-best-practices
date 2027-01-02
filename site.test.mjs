@@ -185,6 +185,7 @@ test('every page can be used by keyboard, and every field has a label', () => {
   }
   assert.match(pages.workout, /id="wcode"[^>]*aria-describedby="wcodesay"/);
   assert.match(read('dist/coach.html'), /id="password"[^>]*aria-describedby="say"/);
+  assert.match(read('dist/coach.html'), /<button id="peek" type="button" aria-controls="password">Show password</, 'showing the password never sends the form');
 });
 
 test('nothing comes from another site until someone asks for it', () => {

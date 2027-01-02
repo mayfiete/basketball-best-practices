@@ -73,6 +73,10 @@ test('the coach page needs a sign-in, then shows, plays and deletes', async t =>
   assert.deepEqual(await out({ cookie: `coach=${later}.${'0'.repeat(64)}` }), [401, 401, 401]);
   assert.equal((await call('/api/coach/sign-in', { password: 'wrong' })).status, 401);
 
+  // A space picked up by copy and paste is fine. One in the middle, or other letters, isn't.
+  assert.equal((await call('/api/coach/sign-in', { password: ` ${ENV.COACH_PASSWORD} \n` })).status, 200);
+  for (const password of ['   ', ENV.COACH_PASSWORD.replace('-', ' -'), ENV.COACH_PASSWORD.toUpperCase()]) assert.equal((await call('/api/coach/sign-in', { password })).status, 401);
+
   const set = (await call('/api/coach/sign-in', { password: ENV.COACH_PASSWORD })).head.get('set-cookie');
   for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict']) assert.ok(set.includes(flag));
   const head = { cookie: set.split(';')[0] };

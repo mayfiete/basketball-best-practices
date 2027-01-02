@@ -188,9 +188,11 @@
   $('roomclose').addEventListener('click', () => $('room').close());
   $('room').addEventListener('close', () => { going?.abort(); URL.revokeObjectURL($('try').src); $('try').removeAttribute('src'); $('try').load(); });
 
+  const peek = on => { $('password').type = on ? 'text' : 'password'; $('peek').textContent = on ? 'Hide password' : 'Show password'; };
+  $('peek').addEventListener('click', () => peek($('password').type === 'password'));
   $('signin').addEventListener('submit', async e => {
     e.preventDefault();
-    try { await ask('/api/coach/sign-in', { password: $('password').value }); $('password').value = ''; await open(); } catch (x) { tell(x.message, true); }
+    try { await ask('/api/coach/sign-in', { password: $('password').value }); $('password').value = ''; peek(false); await open(); } catch (x) { tell(x.message, true); }
   });
   $('out').addEventListener('click', async () => {
     // Still signed in? Then say so, or the next person on this phone gets in

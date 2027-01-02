@@ -28,7 +28,7 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     region: first('S3_REGION', 'AWS_DEFAULT_REGION', 'AWS_REGION') || 'auto', pathStyle: env.S3_PATH_STYLE === 'yes',
   };
   const players = codes(env.PLAYER_CODES), filming = new Set([...codes(env.VIDEO_CODES)].filter(c => players.has(c)));
-  const password = env.COACH_PASSWORD || '', videoDays = Math.min(90, Math.max(1, Number(env.VIDEO_DAYS) || 30));
+  const password = (env.COACH_PASSWORD || '').trim(), videoDays = Math.min(90, Math.max(1, Number(env.VIDEO_DAYS) || 30));
   const coachMissing = [
     password.length < 14 && 'COACH_PASSWORD with 14 characters or more',
     !store && !s3.endpoint && 'S3_ENDPOINT', !store && !s3.name && 'S3_BUCKET', !store && !s3.id && 'S3_ACCESS_KEY_ID', !store && !s3.secret && 'S3_SECRET_ACCESS_KEY',
@@ -124,7 +124,7 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     async 'POST /api/coach/sign-in'(req, res) {
       const b = await body(req);
       guard(req);
-      if (typeof b.password !== 'string' || !same(b.password, password)) { miss(req); throw stop(401, 'That password isn\'t right.'); }
+      if (typeof b.password !== 'string' || !same(b.password.trim(), password)) { miss(req); throw stop(401, 'That password isn\'t right.'); }
       const until = now() + LIMITS.session;
       say(res, 200, { ok: true }, cookie(`${until}.${seal(until)}`, LIMITS.session / 1000));
     },
