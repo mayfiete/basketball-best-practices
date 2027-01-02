@@ -3,6 +3,7 @@
   "tile": "Keep your guide hand in, then build the rest of your shot",
   "line": "One hand shoots. The other hand only steadies the ball. Start close, and get the same shot every time.",
   "motto": "Guide hand in. Elbow under. Hold your finish.",
+  "cuesTab": "Guide hand",
   "cuesTitle": "Keep your guide hand in",
   "cuesNote": "Your guide hand is the one you don't shoot with. It's the biggest thing we work on.",
   "cues": [
@@ -11,6 +12,8 @@
     "**Let go clean.** It comes off just as you shoot. It doesn't twist or swing away.",
     "**Freeze and check.** Hold both hands up. Guide hand still flat? Good. Thumb pointing at the rim? It pushed."
   ],
+  "stepsTab": "Step by step",
+  "stepsInOrder": true,
   "stepsTitle": "Your shot, step by step",
   "steps": [
     {
@@ -57,6 +60,7 @@
       "fix": "Dropping your hands early? Count \"one, two\" out loud."
     }
   ],
+  "missesTab": "Fix a miss",
   "missesTitle": "What your miss is telling you",
   "misses": [
     {

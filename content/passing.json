@@ -1,12 +1,76 @@
 {
   "title": "Passing",
-  "tile": "Hit your target, both hands, on the move",
-  "line": "The ball moves faster than any defender. Use it.",
-  "motto": "Step to it. Hit the target. Move after you pass.",
+  "tile": "Three passes, and how to keep them from getting stolen",
+  "line": "The ball moves faster than any defender. Make the easy pass, and make it easy to catch.",
+  "motto": "Fake first. Step to it. Move after you pass.",
+  "cuesTab": "Every pass",
+  "cuesTitle": "Every time you pass",
   "cues": [
-    "**Step to your target.** Your legs give the pass its speed.",
-    "**Hit the hands.** If they're running, pass ahead of them.",
-    "**Come to the ball.** Show two hands when you catch."
+    "**Find the defender.** Pass to the side they're not on.",
+    "**Fake first.** Look or fake one way, then pass the other way.",
+    "**Step to it.** Step toward your target. Your legs give the pass its speed.",
+    "**Come to the ball.** Catching? Show two hands and step to meet it."
+  ],
+  "stepsTab": "The three passes",
+  "stepsTitle": "Learn these three passes",
+  "steps": [
+    {
+      "name": "Chest pass",
+      "when": "Use it when nobody is in the way.",
+      "how": [
+        "Hold the ball at your chest, a hand on each side and your thumbs behind it.",
+        "Step to your target and push both arms out fast.",
+        "Finish with your thumbs pointing down. Aim at their chest."
+      ],
+      "fix": "Falling short? Take a bigger step, or move closer."
+    },
+    {
+      "name": "Bounce pass",
+      "when": "Use it when the defender's hands are up.",
+      "how": [
+        "Start just like a chest pass, and step to your target.",
+        "Push the ball down at a spot about two thirds of the way there.",
+        "It should come up to their waist."
+      ],
+      "fix": "Floating up slowly? You bounced it too early. Aim closer to them."
+    },
+    {
+      "name": "Overhead pass",
+      "when": "Use it to pass over a defender, or up the floor after a rebound.",
+      "how": [
+        "Hold the ball above your forehead with both hands.",
+        "Step and snap your wrists. Aim at their chin.",
+        "Keep the ball in front of your head, never behind it."
+      ],
+      "fix": "Sailing too high? Snap your wrists down and aim lower."
+    }
+  ],
+  "missesTab": "Fix a bad pass",
+  "missesTitle": "Why it didn't get there",
+  "misses": [
+    {
+      "name": "It got stolen",
+      "how": "You probably stared at your teammate. Fake first, then pass away from the defender. Nobody open? Don't force it."
+    },
+    {
+      "name": "It was behind them",
+      "how": "They're running, so pass to where they're going, not where they are."
+    },
+    {
+      "name": "They dropped it",
+      "how": "Was it too hard, or were they not looking? Say their name and make it easy to catch. Catching? Watch the ball all the way into your hands."
+    },
+    {
+      "name": "You got stuck in the air",
+      "how": "Don't jump to pass. Stop on two feet, look, then pass."
+    }
+  ],
+  "sources": [
+    { "label": "Jr. NBA", "url": "https://jr.nba.com/passing" },
+    { "label": "Coach's Clipboard on passing", "url": "https://www.coachesclipboard.net/youth/Passing.html" },
+    { "label": "and on turnovers", "url": "https://www.coachesclipboard.net/youth/BasketballTurnovers.html" },
+    { "label": "Human Kinetics", "url": "https://us.humankinetics.com/blogs/excerpt/stationary-partner-passing" },
+    { "label": "ACTIVE", "url": "https://www.active.com/basketball/articles/basketball-101-fundamentals-of-passing-f" }
   ],
   "rules": [
     "**5 seconds** is the most you can hold the ball when you're closely guarded.",
@@ -26,6 +90,17 @@
       ]
     },
     {
+      "id": "one-hand-wall-passes",
+      "where": "home",
+      "name": "One-hand wall passes",
+      "dose": "15 with each hand, weak hand first",
+      "how": [
+        "Hold the ball by your hip, with one hand behind it and one on the side.",
+        "Step across with the foot on that side and push the pass with one hand.",
+        "Catch it with two hands. This is how you pass around a defender."
+      ]
+    },
+    {
       "id": "pivot-and-pass",
       "where": "home",
       "name": "Pivot, fake, pass",
@@ -34,6 +109,17 @@
         "Catch the ball off the wall and land on two feet.",
         "Pivot, fake high, then pass low. Next time, fake low and pass high.",
         "Keep your pivot foot on the floor the whole time."
+      ]
+    },
+    {
+      "id": "show-a-number",
+      "where": "practice",
+      "name": "Show a number",
+      "dose": "In pairs, 10 chest and 10 bounce each",
+      "how": [
+        "Stand 10 to 15 feet apart. The catcher holds up some fingers by their chest.",
+        "The passer calls the number, then passes. Now your eyes are up.",
+        "The catcher shows two hands and steps to meet the ball."
       ]
     },
     {
@@ -56,6 +142,17 @@
         "Two passers stand 12 feet apart with one defender between them.",
         "Fake before every pass. No passes over the defender's head.",
         "You have 3 seconds to get rid of it."
+      ]
+    },
+    {
+      "id": "three-on-two-no-dribble",
+      "where": "practice",
+      "name": "3 on 2, no dribbles",
+      "dose": "2 minutes, then switch defenders",
+      "how": [
+        "Three on offense and two on defense, inside the three-point line.",
+        "No dribbling. Pass, then move to an open spot.",
+        "Get 5 passes in a row, then you can shoot."
       ]
     }
   ]
