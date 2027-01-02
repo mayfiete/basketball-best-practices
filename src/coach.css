@@ -13,3 +13,4 @@ td button,thead button{width:100%;min-width:38px;padding:0 4px;font-size:20px;ba
 #practice>.acts{margin-top:14px}#psay{font-weight:600;min-height:26px}#practice .scroll{margin-top:8px}
 .wide td,.wide th{padding:8px 10px;text-align:left}.wide thead th{font-weight:600;vertical-align:bottom}.wide tbody button{font:600 16px var(--body);width:auto;padding:0 14px;min-height:44px}.wide tbody th{letter-spacing:0}.wide tbody .none td{color:var(--quiet)}.wide .group th{font:900 22px/1.1 var(--head);padding-top:22px;border-bottom:3px solid var(--ink)}
 @media(max-width:640px){.wide td,.wide th{padding:8px 4px;font-size:16px}#pdrills tr:not(.group)>:nth-child(4),#practice .wide:has(#pdrills) thead th:nth-child(4){display:none}.wide tbody button{padding:0 10px}}
+#pweek{margin-top:10px}#pweek li{padding:3px 0}#practice td select{margin:0;min-height:44px;padding:6px 8px;font-size:16px}.wide tbody .up{background:var(--ball)}#asay:empty{display:none}#asay{font-weight:600}

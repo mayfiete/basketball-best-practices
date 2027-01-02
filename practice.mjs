@@ -7,7 +7,7 @@ const SKILLS = new Set(Object.keys(JSON.parse(readFileSync(new URL('content/vide
 const KEY = /^practice\/([A-Z0-9]{6,12})\/([a-z0-9-]+)\/([dvc])-(\d{8})$/, DAY = 864e5, MOST = 40, KEEP = 150;
 const dayAt = d => Date.parse(d.replace(/^(....)(..)(..)$/, '$1-$2-$3T12:00:00Z'));
 
-export function practice({ players, clean, guard, miss, now, say, stop, body, coach, store }) {
+export function practice({ forget, players, clean, guard, miss, now, say, stop, body, coach, store }) {
   // Phones send their own date, because 8 at night here is already tomorrow for the server
   const dayOk = d => /^\d{8}$/.test(d) && Math.abs(now() - dayAt(d)) < KEEP * DAY && dayAt(d) - now() < 1.6 * DAY;
   const who = (req, code) => {
@@ -18,7 +18,8 @@ export function practice({ players, clean, guard, miss, now, say, stop, body, co
   };
   const read = k => { const m = KEY.exec(k); return m && { code: m[1], skill: m[2], kind: m[3], day: m[4] }; };
   return {
-    async list() { return (await store().list('practice/')).map(read).filter(Boolean); },
+    dayOk, who,
+    async list(code = '') { return (await store().list(`practice/${code && `${code}/`}`)).map(read).filter(Boolean); },
     async sweep() { for (const k of await store().list('practice/')) { const r = read(k); if (r && now() - dayAt(r.day) > KEEP * DAY) await store().remove(k); } },
     routes: {
       async 'POST /api/practice'(req, res) { // no items is how a phone checks a code
@@ -40,6 +41,7 @@ export function practice({ players, clean, guard, miss, now, say, stop, body, co
         const code = clean((await body(req)).code);
         if (!players.has(code)) throw stop(400, 'No such player');
         for (const k of await store().list(`practice/${code}/`)) await store().remove(k);
+        await forget(code);
         say(res, 200, { ok: true });
       },
     },

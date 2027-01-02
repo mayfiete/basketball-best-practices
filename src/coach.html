@@ -19,8 +19,14 @@
   <section id="practice" hidden>
     <h2>Who practiced what</h2>
     <p>A drill counts when a player finishes it in the workout, or when you mark it here. A video counts after 15 seconds. Players show up by code only.</p>
+    <h3>This week</h3>
+    <p>Everyone gets six drills a week, one from each skill, picked at random from their level. New ones start Monday. Set each player's level here. After <span id="aneed"></span> full weeks at a level, this table says they're ready to move up.</p>
+    <p id="asay" role="status"></p>
+    <div class="scroll"><table class="wide"><thead><tr><th>Player</th><th>Level</th><th>Done this week</th><th>Full weeks</th></tr></thead><tbody id="arows"></tbody></table></div>
+    <h3>All season</h3>
     <div class="scroll"><table class="wide"><thead><tr><th>Player</th><th>Drills practiced</th><th>Videos watched</th><th>Last day</th></tr></thead><tbody id="prows"></tbody></table></div>
     <h3 id="pname"></h3>
+    <ul id="pweek"></ul>
     <div class="acts"><label class="field" for="pwho">Show<select id="pwho"></select></label><label class="field" for="pday">Day to mark<input id="pday" type="date"></label></div>
     <p id="psay" role="status"></p>
     <div class="scroll"><table class="wide"><thead><tr><th>Drill</th><th>Practiced</th><th>Video</th><th>Last day</th><th>Mark it</th></tr></thead><tbody id="pdrills"></tbody></table></div>

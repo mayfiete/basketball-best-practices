@@ -113,6 +113,14 @@ It fills in by itself when a player types their code on the Workout page. A dril
 
 It needs the coach page and `PLAYER_CODES`, below. That turns on the homework form too. Players are only codes here as well. Records are deleted after 150 days, and you can delete one player's any time.
 
+## Drills for the week
+
+Each player gets six drills a week, one from each skill, on the Workout page once their code is in. They're picked at random from the player's level, they stay the same from Monday to Sunday, and a player goes through every drill at their level before one repeats.
+
+Set levels in the table on `/coach`. Everyone starts at level 1. After 3 full weeks at a level, with all six drills practiced, the table says they're ready and gives you a button to move them up. Nobody moves up until you press it. Changing a level changes that player's drills right away, and the count of full weeks starts over from that week.
+
+`levels` on each drill in `content/workout.json` says which levels can get it. `weeksToMoveUp` is the 3. Editing a level's drills can change the current week's picks, so do it on a Sunday night.
+
 ## The homework form
 
 It's hidden, and stays hidden until you add `PLAYER_CODES`. The coach page works without it. Players type a code, pick the week, tick what they did and tick that they did it. Players with a parent's permission can add a video of 30 seconds or less. You see it all at `/coach`, behind a password.

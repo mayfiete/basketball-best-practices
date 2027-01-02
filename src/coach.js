@@ -60,7 +60,7 @@
     $('screen').showModal();
   }
   async function open() {
-    data = await ask('/api/coach');
+    data = await ask(`/api/coach?day=${local(new Date()).replaceAll('-', '')}`);
     week ||= data.entries?.[0]?.week || 1;
     tell(''); door(false); spots();
     if (data.on) { draw(); drills(); }
@@ -80,6 +80,18 @@
       return make('tr', {}, make('th', {}, make('button', { textContent: code, onclick: () => { who = code; $('psay').textContent = ''; drills(); $('pname').scrollIntoView(); } })),
         td(`${count(mine.filter(did), r => r.skill)} of ${all.length}`), td(`${count(mine.filter(saw), r => r.skill)} of ${all.length}`), td(pretty(last(mine))));
     }));
+    $('aneed').textContent = data.assigned[0]?.need;
+    $('arows').replaceChildren(...data.assigned.map(a => {
+      const level = async n => {
+        try { await ask('/api/coach/level', { code: a.code, level: n, day: local(new Date()).replaceAll('-', '') }); $('asay').textContent = `${a.code} is now level ${n}, ${data.levels[n - 1]}. Their drills have changed to match.`; await open(); } catch (x) { $('asay').textContent = x.message; drills(); }
+      };
+      const s = make('select', { onchange: () => level(+s.value) }, ...data.levels.map((name, i) => new Option(`${i + 1}. ${name}`, i + 1)));
+      s.value = a.level; s.setAttribute('aria-label', `Level for ${a.code}`);
+      return make('tr', {}, make('th', {}, make('button', { textContent: a.code, onclick: () => { who = a.code; $('psay').textContent = ''; drills(); $('pname').scrollIntoView(); } })), td(s), td(`${a.drills.filter(d => d.done).length} of ${a.drills.length}`),
+        td(a.ready ? make('button', { className: 'up', textContent: `Ready! Move to ${a.level + 1}`, onclick: () => level(a.level + 1) }) : `${a.full} of ${a.need}`));
+    }));
+    const one = data.assigned.find(a => a.code === who);
+    $('pweek').replaceChildren(...(one ? one.drills.map(d => make('li', {}, make('b', { textContent: d.skill }), ` ${d.name}: ${d.done ? 'practiced' : d.watched ? 'watched, not practiced yet' : 'not yet'}`)) : []));
     $('pwho').replaceChildren(new Option('Whole team', ''), ...data.players.map(p => new Option(p.code, p.code)));
     $('pwho').value = who;
     $('pname').textContent = who ? `Player ${who}` : 'Whole team';
@@ -177,7 +189,7 @@
     e.preventDefault();
     try { await ask('/api/coach/sign-in', { password: $('password').value }); $('password').value = ''; await open(); } catch (x) { tell(x.message); }
   });
-  $('out').addEventListener('click', async () => { await ask('/api/coach/sign-out', {}).catch(() => {}); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true); });
+  $('out').addEventListener('click', async () => { await ask('/api/coach/sign-out', {}).catch(() => {}); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('arows').replaceChildren(); $('pweek').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true); });
   $('close').addEventListener('click', () => $('screen').close());
   $('screen').addEventListener('close', () => { $('player').removeAttribute('src'); $('player').load(); });
   open().catch(x => { if ($('signin').hidden) tell(x.message); });

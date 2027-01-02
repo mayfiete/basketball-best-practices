@@ -92,7 +92,7 @@ test('each workout is 30 minutes, goes around every skill twice, and needs only 
     assert.deepEqual(m.map(id => by[id].skill), [...w.order, ...w.order]);
     assert.equal(new Set(m).size, 12);
   }
-  assert.deepEqual([...new Set(w.mixes.flat())].sort(), Object.keys(by).sort(), 'every drill gets used');
+  assert.deepEqual([...new Set(w.mixes.flat())].sort(), w.drills.filter(d => !d.extra).map(d => d.id).sort(), 'every drill gets used');
   for (const d of w.drills) {
     assert.ok(d.how.length && d.goal && pages.workout.includes(`id="w-${d.id}"`), d.id);
     assert.doesNotMatch([d.goal, ...d.how].join(' '), /partner|in pairs|teammate|coach|two balls|cones?\b/i, d.id);

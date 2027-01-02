@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { bucket } from './s3.mjs';
 import { examples } from './examples.mjs';
 import { practice } from './practice.mjs';
+import { assignments, LEVELS } from './assign.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('content/homework.json', import.meta.url), 'utf8'));
 const DID = plan.did.map(d => d.id);
@@ -87,10 +88,11 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   }
 
   const show = examples({ store, now, say, stop, body, coach });
-  const done = practice({ players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
+  const done = practice({ forget: c => given.forget(c), players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
+  const given = assignments({ players, done, dayOk: done.dayOk, who: done.who, now, say, stop, body, coach, clean, store: () => store });
   const OPEN = ['POST /api/coach/sign-in', 'POST /api/coach/sign-out', 'GET /api/coach', ...Object.keys(show.routes)]; // work without the homework form
   const routes = {
-    ...show.routes, ...done.routes,
+    ...show.routes, ...done.routes, ...given.routes,
     'GET /api/practice': (req, res) => say(res, 200, { on }),
     'GET /api/homework': (req, res) => say(res, 200, { on, video: on && filming.size > 0, maxBytes: LIMITS.bytes, seconds: plan.videoSeconds, videoDays }),
 
@@ -132,10 +134,11 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
       coach(req);
       const shown = { on, clips: await show.clips(), maxClip: show.max };
       if (!on) return say(res, 200, shown);
-      const [entries, videos, practiced] = await Promise.all([store.list('homework/'), store.list('videos/'), done.list()]);
+      const day = new URL(req.url, 'http://x').searchParams.get('day');
+      const [entries, videos, practiced, assigned] = await Promise.all([store.list('homework/'), store.list('videos/'), done.list(), given.table(day)]);
       const has = new Set(videos.map(readVideo).filter(v => v && now() - v.at < videoDays * DAY).map(v => v.id));
       say(res, 200, {
-        ...shown, players: [...players].map(code => ({ code, video: filming.has(code) })), weeks: plan.weeks, did: plan.did, goal: plan.goal, videoDays, practiced,
+        ...shown, players: [...players].map(code => ({ code, video: filming.has(code) })), weeks: plan.weeks, did: plan.did, goal: plan.goal, videoDays, practiced, assigned, levels: LEVELS,
         entries: entries.map(read).filter(Boolean).map(e => ({ ...e, video: has.has(e.id) })).sort((a, b) => b.at - a.at),
       });
     },

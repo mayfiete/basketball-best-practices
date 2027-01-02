@@ -4,10 +4,11 @@
   const load = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private browsing */ } };
   const today = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
-  const post = async body => {
-    const r = await fetch('/api/practice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const post = async (body, to = 'practice') => {
+    const r = await fetch(`/api/${to}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(Error(d.error || 'That didn\'t go through. Try again in a minute.'), { status: r.status });
+    return d;
   };
   const same = (a, b) => a.skill === b.skill && a.kind === b.kind && a.day === b.day;
   let busy = false;
@@ -22,6 +23,7 @@
       if (!all.some(x => same(x, item))) save('to-send', [...all, item].slice(-200));
       tracker.flush();
     },
+    assigned: () => post({ code: tracker.code, day: today() }, 'assigned'),
     async flush() {
       if (busy || !tracker.on || !tracker.code) return;
       busy = true;

@@ -39,12 +39,13 @@ button:hover,.btn:hover{background:var(--water)}
 /* the library: one wide button per video, with the orange on the play mark */
 .library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);margin-top:var(--s5)}
 .library .watch,.library .soon{width:100%;height:100%;min-height:64px;margin:0;padding:10px 14px;justify-content:flex-start;text-align:left;font-size:18px;color:var(--ink);background:var(--tint);border-radius:var(--r-small)}
-.library .watch:hover{background:var(--water)}.floor .library>li>*,.night .library>li>*{background:var(--white)}.floor .library .watch:hover,.night .library .watch:hover{background:var(--water)}
+.library .watch:hover{background:var(--water)}.floor .library>li>.watch,.floor .library>li>.soon,.night .library>li>*{background:var(--white)}.floor .library .watch:hover,.night .library .watch:hover{background:var(--water)}
 .library .watch::before{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--ball) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M14 10v16l13-8z' fill='%23131a3a'/%3E%3C/svg%3E")}
 .tolibrary{margin-top:var(--s5);max-width:none;align-items:center}
 
 /* ---------- the 30-minute workout ---------- */
 #wtrack{margin-top:var(--s5)}#wtrack form{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end}#wcode{max-width:230px;font-weight:600;text-transform:uppercase}#wcodesay{width:100%}#wcodesay:empty{display:none}#wknown button{min-height:40px;margin-left:var(--s2)}
+#mine .acts{margin-top:var(--s5)}#mlist li{background:var(--white);border-radius:var(--r-small);padding:12px 14px}#mlist li>span{display:block;font-size:var(--t-small);color:var(--quiet)}#mlist li>b{display:block;font-size:19px}#mlist .mstate{font-weight:600;margin-top:var(--s1)}#mlist .watch{width:auto;height:auto;min-height:var(--tap);margin-top:var(--s2);background:var(--tint);font-size:16px}
 #begin,#wpick{margin-top:var(--s5)}#wpick [aria-pressed=true]{background:var(--paint);color:var(--white)}
 .mix{margin-top:var(--s5)}.laps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s6);margin-top:var(--s4)}
 .laps li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s3);padding:10px 0;border-top:1px solid var(--line)}.laps ol{margin-top:var(--s2)}

@@ -149,6 +149,8 @@ workout.mixes.forEach((m, i) => {
   if (m.length !== workout.order.length * 2) throw Error(`Workout ${i + 1} needs ${workout.order.length * 2} drills`);
   m.forEach((id, n) => { const want = workout.order[n % workout.order.length]; if (wDrill(id).skill !== want) throw Error(`Workout ${i + 1}, drill ${n + 1} should be ${want}, and "${id}" isn't`); });
 });
+for (const d of workout.drills) if (!d.extra && !workout.mixes.flat().includes(d.id)) throw Error(`No workout uses "${d.id}". Put it in one, or give it "extra": true`);
+workout.levels.forEach((name, i) => workout.order.forEach(s => { if (workout.drills.filter(d => d.skill === s && d.levels.includes(i + 1)).length < 2) throw Error(`${name} needs at least two ${s} drills`); }));
 const wSecs = workout.seconds, wTotal = wSecs.warm + wSecs.water + wSecs.cool + workout.mixes[0].length * (wSecs.ready + wSecs.work);
 if (wTotal !== 1800) throw Error(`The workout comes to ${clock(wTotal)}, not 30:00. Change "seconds" in content/workout.json`);
 const wHalf = workout.order.length;

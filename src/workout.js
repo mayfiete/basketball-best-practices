@@ -10,14 +10,16 @@
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* as above */ } };
 
   // Every step of a workout, in order. n is the drill's place, from 0.
+  let mine = []; // this week's assigned drills, when Coach is keeping track
+  const ids = m => m === 'mine' ? mine : mixes[m];
   const plan = m => {
-    const all = mixes[m].flatMap((id, n) => [{ kind: 'ready', id, n, s: seconds.ready }, { kind: 'work', id, n, s: seconds.work }]);
-    all.splice(all.length / 2, 0, { kind: 'water', ...water, s: seconds.water });
+    const all = ids(m).flatMap((id, n) => [{ kind: 'ready', id, n, s: seconds.ready }, { kind: 'work', id, n, s: seconds.work }]);
+    if (m !== 'mine') all.splice(all.length / 2, 0, { kind: 'water', ...water, s: seconds.water });
     return [{ kind: 'warm', ...warm, s: seconds.warm }, ...all, { kind: 'cool', ...cool, s: seconds.cool }];
   };
   const at = save.at, held = at && mixes[at.mix] && plan(at.mix)[at.i] ? at : null;
   if (!held) delete save.at;
-  let mix = held ? held.mix : save.done % mixes.length, steps = plan(mix), i = 0, left = 0, ends = 0, running = false, sound = true, audio, lock, timer, said;
+  let mix = held ? held.mix : save.done % mixes.length, picked = mix, steps = plan(mix), i = 0, left = 0, ends = 0, running = false, sound = true, audio, lock, timer, said;
 
   /* ---------- sound ---------- */
   function beep(pitch, long = .12) {
@@ -40,7 +42,7 @@
   const title = s => s.id ? name(s.id) : s.name;
   function draw() {
     const s = steps[i], box = $('wdrill');
-    $('wphase').textContent = s.id ? `${s.kind === 'ready' ? 'Get ready' : 'Go'}: ${skill(s.id)}, drill ${s.n + 1} of ${mixes[mix].length}` : s.kind === 'water' ? 'Rest' : s.kind === 'warm' ? 'First' : 'Last';
+    $('wphase').textContent = s.id ? `${s.kind === 'ready' ? 'Get ready' : 'Go'}: ${skill(s.id)}, drill ${s.n + 1} of ${ids(mix).length}` : s.kind === 'water' ? 'Rest' : s.kind === 'warm' ? 'First' : 'Last';
     if (s.id) {
       const c = card(s.id).cloneNode(true);
       c.removeAttribute('id');
@@ -54,7 +56,7 @@
     const next = steps.slice(i + 1).find(x => x.id !== s.id || !x.id);
     $('wnext').textContent = next ? `Next: ${next.id ? `${skill(next.id)}, ${name(next.id)}` : title(next)}` : 'Last one. Then you\'re done.';
     $('stage').dataset.kind = s.kind;
-    const reached = s.id ? s.n : s.kind === 'warm' ? -1 : s.kind === 'water' ? mixes[mix].length / 2 : mixes[mix].length;
+    const reached = s.id ? s.n : s.kind === 'warm' ? -1 : s.kind === 'water' ? ids(mix).length / 2 : ids(mix).length;
     [...document.querySelectorAll('.dots i')].forEach((d, n) => { d.className = n < reached ? 'past' : n === reached && s.id ? 'here' : ''; });
     time();
   }
@@ -68,7 +70,7 @@
     if (to >= steps.length) return finish();
     i = Math.max(0, to);
     left = steps[i].s; ends = Date.now() + left * 1000; said = null;
-    save.at = { mix, i }; keep();
+    if (mix !== 'mine') { save.at = { mix, i }; keep(); }
     draw();
     if (quiet) return;
     const s = steps[i];
@@ -92,22 +94,28 @@
   function show(which) {
     $('stage').hidden = which !== 'stage'; $('finish').hidden = which !== 'finish';
     for (const id of ['top', 'plan', 'safe', 'drills']) $(id).hidden = which !== 'start';
+    $('mine').hidden = which !== 'start' || !mine.length;
     scrollTo({ top: 0, behavior: 'instant' });
   }
-  function begin(from) {
+  function begin(from, m = picked) {
+    mix = m;
+    document.querySelector('.dots').replaceChildren(...ids(m).map(() => document.createElement('i')));
     try { audio ||= new AudioContext(); audio.resume(); } catch { /* no beeps on this one */ }
     steps = plan(mix);
     show('stage'); running = false; left = 0;
     go(from); run(true);
   }
   function finish() {
-    run(false); delete save.at; save.done++; keep();
+    run(false);
+    const assigned = mix === 'mine';
+    if (!assigned) { delete save.at; save.done++; keep(); }
     beep(880, .8); speak('You did it. Great work today.');
-    $('wcount').textContent = `That's ${save.done} ${save.done === 1 ? 'workout' : 'workouts'} finished on this phone. Drink some water, and rest at least one full day every week.`;
-    show('finish'); $('wdone').focus();
+    $('wcount').textContent = assigned ? 'That\'s your drills for the week. Any you skipped are still on your list.' : `That's ${save.done} ${save.done === 1 ? 'workout' : 'workouts'} finished on this phone. Drink some water, and rest at least one full day every week.`;
+    $('wagain').textContent = assigned ? 'See your list' : 'See the next workout';
+    show('finish'); $('wdone').focus(); list();
   }
   function choose(m) {
-    mix = m;
+    mix = picked = m;
     document.querySelectorAll('.mix').forEach((x, n) => { x.hidden = n !== m; });
     document.querySelectorAll('#wpick button').forEach((b, n) => b.setAttribute('aria-pressed', n === m));
     const back = save.at?.mix === m && save.at.i > 0;
@@ -118,25 +126,46 @@
   $('begin').hidden = $('wpick').hidden = false;
   choose(mix);
   document.querySelectorAll('#wpick button').forEach((b, n) => b.addEventListener('click', () => choose(n)));
-  $('wgo').addEventListener('click', () => begin(save.at?.mix === mix ? save.at.i : 0));
+  $('wgo').addEventListener('click', () => begin(save.at?.mix === picked ? save.at.i : 0));
   $('wfresh').addEventListener('click', () => begin(0));
   $('wplay').addEventListener('click', () => run(!running));
   $('wskip').addEventListener('click', () => { const s = steps[i]; go(s.kind === 'ready' ? i + 2 : i + 1); });
   $('wback').addEventListener('click', () => { const s = steps[i]; go(s.kind === 'work' ? i - 1 : steps[i - 1]?.kind === 'work' ? i - 2 : i - 1); });
-  $('wstop').addEventListener('click', () => { run(false); choose(mix); show('start'); });
-  $('wagain').addEventListener('click', () => { choose(save.done % mixes.length); show('start'); });
+  $('wstop').addEventListener('click', () => { run(false); choose(picked); show('start'); list(); });
+  $('wagain').addEventListener('click', () => { choose(mix === 'mine' ? picked : save.done % mixes.length); show('start'); });
   $('wsound').addEventListener('click', e => { sound = !sound; if (!sound) speak(''); e.target.setAttribute('aria-pressed', sound); e.target.textContent = `Voice and beeps: ${sound ? 'on' : 'off'}`; });
   /* ---------- the player's code, when Coach is keeping track ---------- */
+  // This week's drills, one from each category. The server picks them, so they're the same on every phone.
+  async function list() {
+    if (!tracker.on || !tracker.code) { mine = []; $('mine').hidden = true; return; }
+    try {
+      await tracker.flush();
+      const r = await tracker.assigned(), left = r.drills.filter(d => !d.done);
+      mine = (left.length ? left : r.drills).map(d => d.id);
+      $('mlevel').textContent = `Level ${r.level}: ${r.name}. One from each skill. Watch it, then practice it. You get new ones every Monday.`;
+      $('mlist').replaceChildren(...r.drills.map(d => {
+        const li = document.createElement('li'), b = card(d.id).querySelector('.watch,.soon').cloneNode(true);
+        li.append(Object.assign(document.createElement('span'), { textContent: d.skill }), Object.assign(document.createElement('b'), { textContent: d.name }),
+          Object.assign(document.createElement('p'), { className: 'mstate', textContent: d.done ? '\u2713 Practiced' : d.watched ? 'Watched. Now practice it.' : 'Not yet' }), b);
+        return li;
+      }));
+      $('mgo').lastChild.textContent = !left.length ? 'Do them again' : left.length < r.drills.length ? `Start the ${left.length} you have left` : 'Start your drills';
+      $('mfoot').textContent = `${r.drills.length - left.length} of ${r.drills.length} done this week. Full weeks finished at this level: ${r.full}.${r.ready ? ' You\'re ready for the next level. Ask Coach!' : ''}`;
+      if ($('stage').hidden && $('finish').hidden) $('mine').hidden = false;
+    } catch { if (!mine.length) $('mine').hidden = true; /* no signal: the workouts below still work */ }
+  }
+  $('mgo').addEventListener('click', () => begin(0, 'mine'));
+  $('screen').addEventListener('close', () => $('stage').hidden && setTimeout(list, 300));
   const known = () => { $('wcodeform').hidden = !!tracker.code; $('wknown').hidden = !tracker.code; $('wknowncode').textContent = tracker.code; };
-  tracker.ready.then(() => { $('wtrack').hidden = !tracker.on; known(); });
+  tracker.ready.then(() => { $('wtrack').hidden = !tracker.on; known(); list(); });
   $('wcodeform').addEventListener('submit', async e => {
     e.preventDefault();
     const code = $('wcode').value.trim().toUpperCase();
     if (!code) return;
     $('wcodesay').textContent = 'Checking...';
-    try { await tracker.sign(code); $('wcodesay').textContent = ''; $('wcode').value = ''; known(); } catch (x) { $('wcodesay').textContent = x.message; }
+    try { await tracker.sign(code); $('wcodesay').textContent = ''; $('wcode').value = ''; known(); list(); } catch (x) { $('wcodesay').textContent = x.message; }
   });
-  $('wleave').addEventListener('click', () => { tracker.leave(); known(); });
+  $('wleave').addEventListener('click', () => { tracker.leave(); known(); list(); });
 
   // A video, a call or a locked phone pauses the clock, so no drill slips by
   document.addEventListener('click', e => e.target.closest('button.watch') && run(false));
