@@ -9,7 +9,7 @@
     return r;
   }
   const tell = text => { $('say').textContent = text; };
-  const door = shut => { $('signin').hidden = !shut; $('examples').hidden = $('out').hidden = shut; $('board').hidden = shut || !data.on; if (shut && $('room').open) $('room').close(); };
+  const door = shut => { $('signin').hidden = !shut; $('examples').hidden = $('out').hidden = shut; $('board').hidden = $('practice').hidden = shut || !data.on; if (shut && $('room').open) $('room').close(); };
 
   function draw() {
     const of = (code, w) => data.entries.filter(e => e.code === code && e.week === w);
@@ -63,8 +63,47 @@
     data = await ask('/api/coach');
     week ||= data.entries?.[0]?.week || 1;
     tell(''); door(false); spots();
-    if (data.on) draw();
+    if (data.on) { draw(); drills(); }
   }
+
+  /* ---------- who practiced what ---------- */
+  let who = ''; // a player's code, or nothing for the whole team
+  const pad = n => String(n).padStart(2, '0'), local = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const pretty = d => d ? new Date(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Not yet';
+  const last = list => list.reduce((a, r) => r.day > a ? r.day : a, '');
+  const count = (list, by) => new Set(list.map(by)).size;
+  function drills() {
+    const all = [...document.querySelectorAll('#examples [data-skill]')].map(li => ({ ...li.dataset, group: li.parentElement.previousElementSibling.textContent }));
+    const td = (...kids) => make('td', {}, ...kids), did = r => r.kind !== 'v', saw = r => r.kind === 'v';
+    $('prows').replaceChildren(...data.players.map(({ code }) => {
+      const mine = data.practiced.filter(r => r.code === code);
+      return make('tr', {}, make('th', {}, make('button', { textContent: code, onclick: () => { who = code; $('psay').textContent = ''; drills(); $('pname').scrollIntoView(); } })),
+        td(`${count(mine.filter(did), r => r.skill)} of ${all.length}`), td(`${count(mine.filter(saw), r => r.skill)} of ${all.length}`), td(pretty(last(mine))));
+    }));
+    $('pwho').replaceChildren(new Option('Whole team', ''), ...data.players.map(p => new Option(p.code, p.code)));
+    $('pwho').value = who;
+    $('pname').textContent = who ? `Player ${who}` : 'Whole team';
+    $('pday').max = local(new Date()); $('pday').value ||= local(new Date());
+    const day = $('pday').value.replaceAll('-', ''), codes = who ? [who] : data.players.map(p => p.code), team = data.players.length;
+    let group;
+    $('pdrills').replaceChildren(...all.flatMap(d => {
+      const list = data.practiced.filter(r => r.skill === d.skill && codes.includes(r.code)), done = list.filter(did), seen = list.filter(saw);
+      const marked = codes.every(c => done.some(r => r.kind === 'c' && r.code === c && r.day === day));
+      const days = count(done, r => r.day), b = make('button', { textContent: marked ? 'Undo' : who ? 'Mark' : 'Mark all', onclick: async () => {
+        b.disabled = true;
+        try { await ask('/api/coach/practice', { codes, skill: d.skill, day, undo: marked }); $('psay').textContent = `${d.name}: ${marked ? 'mark removed' : 'marked'} for ${who || 'the whole team'}, ${pretty(day)}.`; await open(); } catch (x) { $('psay').textContent = x.message; b.disabled = false; }
+      } });
+      b.setAttribute('aria-label', `${b.textContent} ${d.name}`);
+      const row = make('tr', { className: done.length ? '' : 'none' }, make('th', { textContent: d.name }),
+        td(who ? (days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'Not yet') : `${count(done, r => r.code)} of ${team}`), td(who ? (seen.length ? 'Watched' : 'Not yet') : `${count(seen, r => r.code)} of ${team}`), td(pretty(last(done))), td(b));
+      if (d.group === group) return [row];
+      group = d.group;
+      return [make('tr', { className: 'group' }, make('th', { textContent: group, colSpan: 5 })), row];
+    }));
+    $('pclear').replaceChildren(...(who ? [sure(`Delete everything for ${who}`, async () => { try { await ask('/api/coach/practice/clear', { code: who }); await open(); } catch (x) { $('psay').textContent = x.message; drills(); } })] : []));
+  }
+  $('pwho').addEventListener('change', () => { who = $('pwho').value; $('psay').textContent = ''; drills(); });
+  $('pday').addEventListener('change', () => data && drills());
 
   /* ---------- example videos ---------- */
   let spot, clip, going, news = {}; // the skill being filmed, its checked clip, the upload under way, and the last word on a skill
@@ -138,7 +177,7 @@
     e.preventDefault();
     try { await ask('/api/coach/sign-in', { password: $('password').value }); $('password').value = ''; await open(); } catch (x) { tell(x.message); }
   });
-  $('out').addEventListener('click', async () => { await ask('/api/coach/sign-out', {}).catch(() => {}); data = null; $('rows').replaceChildren(); $('list').replaceChildren(); door(true); });
+  $('out').addEventListener('click', async () => { await ask('/api/coach/sign-out', {}).catch(() => {}); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true); });
   $('close').addEventListener('click', () => $('screen').close());
   $('screen').addEventListener('close', () => { $('player').removeAttribute('src'); $('player').load(); });
   open().catch(x => { if ($('signin').hidden) tell(x.message); });

@@ -5,6 +5,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { readFileSync } from 'node:fs';
 import { bucket } from './s3.mjs';
 import { examples } from './examples.mjs';
+import { practice } from './practice.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('content/homework.json', import.meta.url), 'utf8'));
 const DID = plan.did.map(d => d.id);
@@ -82,12 +83,15 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     const old = (at, days) => now() - at > days * DAY;
     for (const k of await store.list('videos/')) { const v = readVideo(k); if (v && old(v.at, videoDays)) await store.remove(k); }
     for (const k of await store.list('homework/')) { const e = read(k); if (e && old(e.at, LIMITS.entryDays)) await store.remove(k); }
+    await done.sweep();
   }
 
   const show = examples({ store, now, say, stop, body, coach });
+  const done = practice({ players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
   const OPEN = ['POST /api/coach/sign-in', 'POST /api/coach/sign-out', 'GET /api/coach', ...Object.keys(show.routes)]; // work without the homework form
   const routes = {
-    ...show.routes,
+    ...show.routes, ...done.routes,
+    'GET /api/practice': (req, res) => say(res, 200, { on }),
     'GET /api/homework': (req, res) => say(res, 200, { on, video: on && filming.size > 0, maxBytes: LIMITS.bytes, seconds: plan.videoSeconds, videoDays }),
 
     async 'POST /api/homework'(req, res) {
@@ -128,10 +132,10 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
       coach(req);
       const shown = { on, clips: await show.clips(), maxClip: show.max };
       if (!on) return say(res, 200, shown);
-      const [entries, videos] = await Promise.all([store.list('homework/'), store.list('videos/')]);
+      const [entries, videos, practiced] = await Promise.all([store.list('homework/'), store.list('videos/'), done.list()]);
       const has = new Set(videos.map(readVideo).filter(v => v && now() - v.at < videoDays * DAY).map(v => v.id));
       say(res, 200, {
-        ...shown, players: [...players].map(code => ({ code, video: filming.has(code) })), weeks: plan.weeks, did: plan.did, goal: plan.goal, videoDays,
+        ...shown, players: [...players].map(code => ({ code, video: filming.has(code) })), weeks: plan.weeks, did: plan.did, goal: plan.goal, videoDays, practiced,
         entries: entries.map(read).filter(Boolean).map(e => ({ ...e, video: has.has(e.id) })).sort((a, b) => b.at - a.at),
       });
     },
@@ -160,7 +164,7 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
       try {
         if (name === 'GET /api/examples' && !coachOn) return say(res, 200, { clips: {} });
         if (clip && coachOn) return await show.watch(res, clip[1], clip[2]);
-        if (!route || !(on || name === 'GET /api/homework' || (coachOn && OPEN.includes(name)))) throw stop(404, 'Not here');
+        if (!route || !(on || ['GET /api/homework', 'GET /api/practice'].includes(name) || (coachOn && OPEN.includes(name)))) throw stop(404, 'Not here');
         await route(req, res);
       } catch (e) {
         if (!e.status) console.error('site:', e.message);

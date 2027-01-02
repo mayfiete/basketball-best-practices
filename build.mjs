@@ -8,7 +8,7 @@ const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const HAND = { R: 'Right', L: 'Left' };
 
-const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), homework = json('homework'), videos = json('videos');
+const drills = json('drills'), rec = json('recording'), rules = json('rules'), practice = json('practice'), advanced = json('advanced'), homework = json('homework'), videos = json('videos'), workout = json('workout');
 const PAGES = ['dribbling', 'shooting', 'passing', 'defense', 'cardio'].map(id => ({ id, ...json(id) }));
 const skills = []; // every skill that gets its own example video
 
@@ -140,6 +140,26 @@ const skillDrills = p => {
 };
 const drillsFor = Object.fromEntries(PAGES.slice(1).map(p => [p.id, skillDrills(p)])); // lists their video spots, so it comes before the check below
 
+/* ---------- the 30-minute workout ---------- */
+// One player, one ball. Each mix goes around every skill twice, and the clock has to come to 30 minutes.
+for (const v of workout.videos) video(v.id, v.name, v.group);
+const wDrill = id => workout.drills.find(d => d.id === id) || (() => { throw Error(`content/workout.json has no drill called "${id}"`); })();
+workout.mixes.forEach((m, i) => {
+  if (new Set(m).size !== m.length) throw Error(`Workout ${i + 1} has the same drill twice`);
+  if (m.length !== workout.order.length * 2) throw Error(`Workout ${i + 1} needs ${workout.order.length * 2} drills`);
+  m.forEach((id, n) => { const want = workout.order[n % workout.order.length]; if (wDrill(id).skill !== want) throw Error(`Workout ${i + 1}, drill ${n + 1} should be ${want}, and "${id}" isn't`); });
+});
+const wSecs = workout.seconds, wTotal = wSecs.warm + wSecs.water + wSecs.cool + workout.mixes[0].length * (wSecs.ready + wSecs.work);
+if (wTotal !== 1800) throw Error(`The workout comes to ${clock(wTotal)}, not 30:00. Change "seconds" in content/workout.json`);
+const wHalf = workout.order.length;
+const training = {
+  title: esc(workout.title), line: esc(workout.line), need: bullets(workout.need), safe: bullets(workout.safe),
+  dots: workout.mixes[0].map(() => '<i></i>').join(''),
+  picks: workout.mixes.map((_, i) => `<button aria-pressed="false">Workout ${i + 1}</button>`).join(''),
+  mixes: workout.mixes.map((m, i) => `<div class="mix"><h3>Workout ${i + 1}</h3><div class="laps">${[0, 1].map(lap => `<div><h4>${lap ? 'Second' : 'First'} time around</h4><ol>${m.slice(lap * wHalf, (lap + 1) * wHalf).map(id => `<li><span>${esc(wDrill(id).skill)}</span><b>${esc(wDrill(id).name)}</b></li>`).join('')}</ol></div>`).join('')}</div></div>`).join(''),
+  drills: workout.order.map(s => `<section id="${s.toLowerCase()}"><h3>${esc(s)}</h3><div>${workout.drills.filter(d => d.skill === s).map(d => `<article class="drill" id="w-${d.id}" data-kind="${esc(s)}"><h4>${esc(d.name)}</h4><p class="dose">${esc(d.goal)}</p>${steps(d)}${spotFor(d.video, d.name)}</article>`).join('')}</div></section>`).join(''),
+};
+
 /* ---------- a picture for each skill ---------- */
 // Drawn the way coaches draw plays: a wavy line is a dribble, dashes are a pass or shot, a solid line is a run
 const INK = '#131a3a';
@@ -208,15 +228,15 @@ const jumps = p => p.steps ? `<div class="band jumps"><a class="btn" href="#cues
 const unknown = Object.keys(videos).filter(k => !skills.some(s => s.id === k));
 if (unknown.length) throw Error(`content/videos.json has lines for skills that aren't on the page: ${unknown}`);
 
-const spots = ['The six moves', 'Dribbling drills', 'Advanced', ...PAGES.slice(1).map(p => p.title)].map(g => `<h3>${g}</h3><ul>${skills.filter(s => s.group === g).map(s => `<li data-skill="${s.id}" data-name="${esc(s.name)}"${videos[s.id] ? ' data-link' : ''}></li>`).join('')}</ul>`).join('');
+const spots = ['The six moves', 'Dribbling drills', 'Advanced', ...PAGES.slice(1).map(p => p.title), 'Rebounding'].map(g => `<h3>${g}</h3><ul>${skills.filter(s => s.group === g).map(s => `<li data-skill="${s.id}" data-name="${esc(s.name)}"${videos[s.id] ? ' data-link' : ''}></li>`).join('')}</ul>`).join('');
 
 const css = ['tokens', 'style'].map(f => readFileSync(at(`src/${f}.css`), 'utf8')).join('');
 const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n');
 const SITE = 'Basketball Best Practices';
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E";
-const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div><a class="vids" href="/videos"${here === 'videos' ? ' aria-current="page"' : ''}>Videos</a></nav>`;
+const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div><span>${[['workout', 'Workout'], ['videos', 'Videos']].map(([to, name]) => `<a href="/${to}"${here === to ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</span></nav>`;
 const fill = {
-  css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'video', 'unlock', 'homework'),
+  css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'video', 'unlock', 'homework'),
   levels, strip, moves, howTo, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
@@ -245,6 +265,7 @@ const LIBRARY = [
   { group: 'Dribbling drills', id: 'dribbling', to: '/dribbling#drills' },
   { group: 'Advanced', title: 'Advanced dribbling', id: 'advanced', to: '/dribbling#advanced' },
   ...PAGES.slice(1).map(p => ({ group: p.title, id: p.id, to: `/${p.id}#drills` })),
+  { group: 'Rebounding', id: 'rebounding', to: '/workout#rebounding' },
 ];
 const lost = skills.filter(s => !LIBRARY.some(l => l.group === s.group));
 if (lost.length) throw Error(`The video library has no section for: ${lost.map(s => s.id)}`);
@@ -259,10 +280,12 @@ const site = {
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
     promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
   }) }),
-  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('video')}</script>`, body: into(src('videos'), library) }),
+  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('track', 'video')}</script>`, body: into(src('videos'), library) }),
+  workout: framed({ title: `${esc(workout.title)} | ${SITE}`, about: esc(workout.line), nav: nav('workout'), motto: esc(workout.motto), body: into(src('workout'), training),
+    extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'video', 'workout')}</script>` }),
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({
-    title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('video')}</script>`,
+    title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('track', 'video')}</script>`,
     body: into(src('skill'), { title: esc(p.title), line: esc(p.line), picture: picture(p.id), jumps: jumps(p), more: more(p), cuesTitle: esc(p.cuesTitle || 'Remember'), cuesNote: p.cuesNote ? `<p>${esc(p.cuesNote)}</p>` : '', cuesArt: CUE_ART[p.id] || '', cues: bullets(p.cues), rules: bullets(p.rules), drills: drillsFor[p.id] }),
   })])),
 };

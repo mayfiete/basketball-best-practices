@@ -1,10 +1,13 @@
 {
   // Example videos open over the page, and load only when someone asks for one
   const $ = id => document.getElementById(id), screen = $('screen'), box = $('screenbox');
+  let watched;
   document.addEventListener('click', e => {
     const b = e.target.closest('button.watch');
     if (!b) return;
-    const { youtube, file, name } = b.dataset;
+    const { youtube, file, name, skill } = b.dataset;
+    clearTimeout(watched);
+    watched = setTimeout(() => tracker.add(skill, 'v'), 15000); // open this long counts as watched
     $('audio')?.pause();
     $('screenname').textContent = name;
     $('screenlink').hidden = !youtube;
@@ -16,7 +19,7 @@
   });
   $('screenclose').addEventListener('click', () => screen.close());
   screen.addEventListener('click', e => e.target === screen && screen.close());
-  screen.addEventListener('close', () => box.replaceChildren());
+  screen.addEventListener('close', () => { clearTimeout(watched); box.replaceChildren(); });
 
   // Clips the coach uploaded take their skill's spot, ahead of a pasted link
   fetch('/api/examples').then(r => r.json()).then(({ clips = {} }) => {

@@ -1,0 +1,37 @@
+<header id="top" class="band paint">
+  <h1>{{title}}</h1>
+  <p class="lead">{{line}}</p>
+  <div id="begin" class="acts" hidden><button id="wgo" class="go"><span class="tri"></span><span id="wgoname">Start workout 1</span></button><button id="wfresh" class="ghost" hidden>Start from the beginning</button></div>
+  <ul class="need">{{need}}</ul>
+  <div id="wtrack" hidden>
+    <form id="wcodeform"><label class="field" for="wcode">Player code, so Coach can see what you did<input id="wcode" autocomplete="off" autocapitalize="characters" maxlength="14"></label><button>Save</button><p id="wcodesay" role="status"></p></form>
+    <p id="wknown" hidden>Saving for player <b id="wknowncode"></b>. Coach sees the drills you finish and the videos you watch. <button id="wleave">Not you?</button></p>
+  </div>
+</header>
+<section id="stage" class="band night" hidden aria-label="Workout">
+  <div class="dots" aria-hidden="true">{{dots}}</div>
+  <div class="clockrow"><div><p id="wphase" role="status"></p><p id="wleft" aria-label="Time left"></p></div>
+    <div class="wctl"><button id="wback">Back</button><button id="wplay" class="go">Pause</button><button id="wskip">Skip</button></div></div>
+  <div id="wdrill"></div>
+  <p id="wnext"></p>
+  <div class="tools"><button id="wsound" aria-pressed="true">Voice and beeps: on</button><button id="wstop">Stop for now</button></div>
+</section>
+<section id="finish" class="band night" hidden>
+  <h2 tabindex="-1" id="wdone">Done. Great work.</h2>
+  <p id="wcount"></p>
+  <div class="tools"><button id="wagain">See the next workout</button></div>
+</section>
+<section id="plan" class="band">
+  <h2>What you'll do</h2>
+  <p>Each drill is about a minute and a half. You get 30 seconds before it to read the steps or watch the video. There are four workouts, so the drills keep changing.</p>
+  <div id="wpick" class="acts" hidden role="group" aria-label="Pick a workout">{{picks}}</div>
+  {{mixes}}
+</section>
+<section id="safe" class="band night">
+  <h2>Before you start</h2>
+  <ul class="shout">{{safe}}</ul>
+</section>
+<section id="drills" class="band floor">
+  <h2>Every drill</h2>
+  <div class="rows">{{drills}}</div>
+</section>

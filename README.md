@@ -1,6 +1,6 @@
 # Basketball best practices
 
-A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. A Videos page has every example video in one place. Dribbling has the six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
+A simple site for our youth basketball team. The home page has the game rules in short and links to five pages: Dribbling, Shooting, Passing, Defense and Cardio. A Videos page has every example video in one place. A Workout page walks one player with a ball and a hoop through 30 minutes of drills, one at a time. Dribbling has the six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock. There's also a private coach page for uploading example videos, and a homework form that stays off until you set it up. No database, nothing to install.
 
 ## Try it on your own computer
 
@@ -11,7 +11,7 @@ You need [Node](https://nodejs.org) 20 or newer, and nothing else. In PowerShell
 
 Then open `http://localhost:3000`. It's the whole site, recording included, with no settings.
 
-The coach page works there too, at `http://localhost:3000/coach`. The window prints a practice password. Clips you add go to a made-up bucket in your computer's memory. They show on your copy of the site, and they're gone when you press Ctrl+C. Nothing leaves your computer, and only your computer can open it.
+The coach page works there too, at `http://localhost:3000/coach`. The window prints a practice password and three made-up player codes. Clips you add go to a made-up bucket in your computer's memory. They show on your copy of the site, and they're gone when you press Ctrl+C. Nothing leaves your computer, and only your computer can open it.
 
 To run the checks: `node build.mjs`, then `node --test`.
 
@@ -26,6 +26,7 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 | The cues, rules and move how-tos on the dribbling page | `content/dribbling.json` |
 | Dribbling drills and the home plan | `content/practice.json` |
 | The recording: its pace, words and reminders | Edit `content/drills.json`, then run `tools/make-recording.py`. It makes the mp3, the drill sheet and the `timings` in `content/recording.json`. Setup is at the top of that file. `every` is the seconds between calls, and `slot` is the seconds for a trip through the cones. Delete the old mp3 if the name changes. |
+| The 30-minute workout: its drills, its four mixes and its clock | `content/workout.json`. Each mix has 12 drill names, in the same skill order twice. The build stops if one is out of place or the clock doesn't come to 30:00. |
 | Example videos | `content/videos.json`, as below |
 | The homework form's words, weeks and choices | `content/homework.json` |
 | The advanced section: what unlocks it, its levels, drills and sources | `content/advanced.json` |
@@ -103,6 +104,14 @@ With Amazon S3 instead, make a bucket with public access blocked, and use `S3_EN
     [{ "AllowedOrigins": ["https://your-site.up.railway.app"], "AllowedMethods": ["POST"], "AllowedHeaders": ["*"] }]
 
 Changing `COACH_PASSWORD` signs everyone out.
+
+## Who practiced what
+
+The table at the top of `/coach` shows which drills each player has practiced and which videos they've watched. Pick a player to see every drill, or the whole team. Mark drills yourself after practice, for one player or everyone, and undo a mark if you slip.
+
+It fills in by itself when a player types their code on the Workout page. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
+
+It needs the coach page and `PLAYER_CODES`, below. That turns on the homework form too. Players are only codes here as well. Records are deleted after 150 days, and you can delete one player's any time.
 
 ## The homework form
 
