@@ -39,27 +39,46 @@
     { "id": "closeout", "levels": [2, 3], "skill": "Defense", "name": "Closeouts", "goal": "6, rest a little, then 6 more", "video": "closeouts", "how": ["Put the ball down 15 feet from the rim. Start under the rim.", "Sprint most of the way to the ball, then chop your feet.", "Finish low with one hand high. Walk back and go again."] },
     { "id": "zigzag", "levels": [2, 3], "skill": "Defense", "name": "Zigzag slides", "goal": "Down and back, then rest and repeat", "video": "zigzag-slides", "how": ["Roll the ball out of the way. Pretend you're guarding someone with the ball.", "Slide three times one way, drop your back foot, then slide three the other way.", "Stay low. Your head shouldn't bob up and down."] },
 
+    { "id": "sprint-slide-box", "levels": [3], "extra": true, "skill": "Defense", "name": "Sprint, slide, backpedal", "goal": "2 trips around, then rest and repeat", "video": "sprint-slide-box", "how": ["Roll the ball out of the way. Use the lines of the lane as your box.", "Sprint up one side, slide across the top, then run backward down the other side.", "Slide back to your start. Stay low at every corner."] },
+    { "id": "x-closeouts", "levels": [3], "extra": true, "skill": "Defense", "name": "X closeouts", "goal": "One full X, rest 20 seconds, repeat", "video": "x-closeouts", "how": ["Roll the ball out of the way. Pick four corners of a big square and start in the middle.", "Sprint to a corner, chop your feet and get one hand high.", "Slide back to the middle, then go to the next corner."] },
+
     { "id": "self-pass", "levels": [1], "skill": "Passing", "name": "Pass to yourself", "goal": "As many clean catches as you can", "video": "pass-to-yourself", "how": ["Push a two-hand pass out in front of you, with backspin, so it bounces back to you.", "Step into the pass. Finish with your arms out.", "Catch it with two hands and land on two feet."] },
     { "id": "fakes", "levels": [2, 3], "skill": "Passing", "name": "Pivot, fake, pass", "goal": "5 on each pivot foot, then repeat", "video": "pivot-and-pass", "how": ["Toss the ball out in front with backspin. Catch it and land on two feet.", "Pivot, fake high, then bounce a pass low to a spot on the floor.", "Go get it. Next time, fake low and pass high."] },
     { "id": "backboard", "levels": [1, 2], "skill": "Passing", "name": "Backboard passes", "goal": "10 that hit the square", "video": "backboard-passes", "how": ["Stand about 8 feet from the hoop with the ball over your head.", "Step and pass with two hands at the square on the backboard.", "Keep your hands up and catch it before it hits the floor."] },
     { "id": "one-hand", "levels": [2, 3], "skill": "Passing", "name": "One-hand passes", "goal": "5 with each hand, weak hand first", "video": "one-hand-wall-passes", "how": ["Hold the ball by your hip, with one hand behind it and one on the side.", "Step across and push a one-hand bounce pass at a spot on the floor 10 feet away.", "Chase it down and catch it with two hands. Got a solid wall? Pass at that."] },
+
+    { "id": "dribble-and-pass", "levels": [3], "extra": true, "skill": "Passing", "name": "Pass off the dribble", "goal": "5 with each hand, then go faster", "video": "dribble-and-pass", "how": ["Pick a spot on a solid wall, or the square on the backboard.", "Take two hard dribbles, then pass with one hand right off the bounce. Don't pick it up first.", "Keep your eyes up. Catch it with two hands and go again."] },
+    { "id": "hook-pass", "levels": [3], "extra": true, "skill": "Passing", "name": "Hook passes", "goal": "5 with each hand, weak hand first", "video": "hook-pass", "how": ["Put your bag on the ground and pretend it's a tall defender.", "Step sideways past it. Swing the ball up over your head and snap your wrist at the backboard or a solid wall.", "Go get it, then step to the other side."] },
 
     { "id": "grab", "levels": [1], "skill": "Rebounding", "name": "Grab it high", "goal": "10 clean grabs", "video": "grab-it-high", "how": ["Stand in front of the hoop and toss the ball up off the backboard.", "Jump and grab it with two hands, as high as you can.", "Land wide and low. Pull the ball to your chin with your elbows out."] },
     { "id": "putback", "levels": [2, 3], "skill": "Rebounding", "name": "Rebound and score", "goal": "5 makes on each side", "video": "put-back", "how": ["Toss the ball off the backboard and grab it with two hands.", "Land on two feet. Keep the ball up high, and don't dribble.", "Go straight back up and score off the backboard. Missed? Get it and go again."] },
     { "id": "mikan", "levels": [1, 2], "skill": "Rebounding", "name": "Mikan drill", "goal": "Most makes without a drop", "video": "mikan", "how": ["Stand under the rim. Make a layup on the right with your right hand.", "Catch it out of the net before it hits the floor.", "Step across and make one on the left with your left hand. Keep the ball above your head."] },
     { "id": "turn-and-get", "levels": [2, 3], "skill": "Rebounding", "name": "Box out and go", "goal": "5 turning each way", "video": "box-out", "how": ["Toss the ball up high off the backboard.", "Turn and put your back on a pretend player. Stay low and wide.", "Then go get the ball with two hands, before it bounces twice."] },
 
+    { "id": "superman", "levels": [3], "extra": true, "skill": "Rebounding", "name": "Superman rebounds", "goal": "6 grabs, rest, then 6 more", "video": "superman", "how": ["Stand on one side of the lane. Toss the ball high off the backboard so it lands on the other side.", "Take one or two big steps across and grab it with two hands.", "Land on two feet, then toss it back the other way."] },
+    { "id": "backboard-tips", "levels": [3], "extra": true, "skill": "Rebounding", "name": "Backboard tips", "goal": "3 in a row, then try for 5", "video": "backboard-tips", "how": ["Toss the ball high off the backboard.", "Jump, catch it in the air and push it back up off the backboard before you land.", "Land soft, bend your knees and jump again. Too hard? Land first, then go back up."] },
+
     { "id": "quick-feet", "levels": [1], "skill": "Cardio", "name": "Quick feet", "goal": "20 seconds on, 20 seconds off", "video": "jump-rope", "how": ["Pretend you have a jump rope. Take small, quick jumps on the balls of your feet.", "Next round, jump side to side over a line.", "Got a rope? Use it."] },
     { "id": "sprints", "levels": [1, 2], "skill": "Cardio", "name": "Sprint and walk", "goal": "10 seconds fast, then walk it off", "video": "sprint-and-walk", "how": ["Leave the ball. Sprint for 10 seconds on a clear, dry path.", "Walk back to your start.", "Go again when you can talk easily."] },
     { "id": "ball-sprints", "levels": [2, 3], "skill": "Cardio", "name": "Dribble sprints", "goal": "Down and back, then rest and repeat", "video": "dribble-sprints", "how": ["Pick a spot about 20 big steps away.", "Dribble there fast with your right hand. Stop under control.", "Come back with your left hand. Keep your eyes up."] },
-    { "id": "lines", "levels": [2, 3], "skill": "Cardio", "name": "Line touches", "goal": "One trip, rest 30 seconds, repeat", "video": "line-touches", "how": ["Leave the ball. Pick three spots: close, farther and farthest.", "Run to each one and back to your start.", "Touch the floor every time. Bend your knees to get there."] }
+    { "id": "lines", "levels": [2, 3], "skill": "Cardio", "name": "Line touches", "goal": "One trip, rest 30 seconds, repeat", "video": "line-touches", "how": ["Leave the ball. Pick three spots: close, farther and farthest.", "Run to each one and back to your start.", "Touch the floor every time. Bend your knees to get there."] },
+    { "id": "side-to-side", "levels": [3], "extra": true, "skill": "Cardio", "name": "Side to side sprints", "goal": "8 times across, rest 30 seconds, repeat", "video": "side-to-side", "how": ["Leave the ball. Run from one sideline to the other, or 15 big steps.", "Touch each line with your foot, stay low and push off hard.", "Count every time across. Try to finish as fast as you started."] },
+    { "id": "sideline-layups", "levels": [3], "extra": true, "skill": "Cardio", "name": "Sideline layups", "goal": "Count your makes. Rest when you need it.", "video": "sideline-layups", "how": ["Start at one sideline. Dribble in fast and make a layup.", "Get your rebound and dribble out to the other sideline.", "Turn around and go again from that side, with your other hand."] }
   ],
   "videos": [
     { "id": "grab-it-high", "name": "Grab it high", "group": "Rebounding" },
     { "id": "put-back", "name": "Rebound and score", "group": "Rebounding" },
     { "id": "mikan", "name": "Mikan drill", "group": "Rebounding" },
     { "id": "pass-to-yourself", "name": "Pass to yourself", "group": "Passing" },
-    { "id": "backboard-passes", "name": "Overhead pass", "group": "Passing" }
+    { "id": "backboard-passes", "name": "Overhead pass", "group": "Passing" },
+    { "id": "sprint-slide-box", "name": "Sprint, slide, backpedal", "group": "Defense" },
+    { "id": "x-closeouts", "name": "X closeouts", "group": "Defense" },
+    { "id": "dribble-and-pass", "name": "Pass off the dribble", "group": "Passing" },
+    { "id": "hook-pass", "name": "Hook passes", "group": "Passing" },
+    { "id": "superman", "name": "Superman rebounds", "group": "Rebounding" },
+    { "id": "backboard-tips", "name": "Backboard tips", "group": "Rebounding" },
+    { "id": "side-to-side", "name": "Side to side sprints", "group": "Cardio" },
+    { "id": "sideline-layups", "name": "Sideline layups", "group": "Cardio" }
   ],
   "safe": [
     "**Clear your space.** No cars, no wet spots, nothing to trip on. Stay out of the street.",
