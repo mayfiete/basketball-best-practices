@@ -66,6 +66,8 @@ The coach page works locally too, at `http://localhost:3000/coach`. The window p
 
 ## Architecture
 
+For pictures, see the diagrams in [architecture/](architecture/README.md): the system, the data model and the data life cycle.
+
 There are two halves. A **build** turns content files into finished pages. A **small server** hands out those pages and answers a short list of API calls. Anything that has to be remembered goes in one private storage bucket.
 
 ```mermaid
@@ -225,6 +227,7 @@ A homework video works much the same way, with a form that lasts 20 minutes and 
       sw.js         Opens the site with no signal
       tokens.css    Colors, type sizes, spacing and corners
     media/          The recording and the printable drill sheet
+    architecture/   Diagrams of the system and its data
     tools/          Makes the recording (Python, only needed to change it)
     dist/           The finished site. Made by the build, not in git.
 
