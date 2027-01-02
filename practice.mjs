@@ -7,7 +7,7 @@ const SKILLS = new Set(Object.keys(JSON.parse(readFileSync(new URL('content/vide
 const KEY = /^practice\/([A-Z0-9]{6,12})\/([a-z0-9-]+)\/([dvc])-(\d{8})$/, DAY = 864e5, MOST = 40, KEEP = 150;
 const dayAt = d => Date.parse(d.replace(/^(....)(..)(..)$/, '$1-$2-$3T12:00:00Z'));
 
-export function practice({ forget, players, clean, guard, miss, now, say, stop, body, coach, store }) {
+export function practice({ start, forget, players, clean, guard, miss, now, say, stop, body, coach, store }) {
   // Phones send their own date, because 8 at night here is already tomorrow for the server
   const dayOk = d => /^\d{8}$/.test(d) && Math.abs(now() - dayAt(d)) < KEEP * DAY && dayAt(d) - now() < 1.6 * DAY;
   const who = (req, code) => {
@@ -27,6 +27,9 @@ export function practice({ forget, players, clean, guard, miss, now, say, stop, 
         if (items.length > MOST) throw stop(413, 'Too much at once');
         const keys = new Set(items.filter(x => x && SKILLS.has(x.skill) && ['d', 'v'].includes(x.kind) && dayOk(String(x.day))).map(x => `practice/${code}/${x.skill}/${x.kind}-${x.day}`));
         await Promise.all([...keys].map(k => store().put(k)));
+        // s is a clip they pressed play on. It isn't practice, but it locks the clip.
+        const begun = new Map(items.filter(x => x?.kind === 's' && SKILLS.has(x.skill) && typeof x.clip === 'string' && dayOk(String(x.day))).map(x => [`${x.skill}/${x.clip}`, x]));
+        for (const x of begun.values()) await start(code, x.skill, x.clip, x.day);
         say(res, 200, { ok: true, saved: keys.size });
       },
       async 'POST /api/watched'(req, res) { // the videos one player has watched, for the checks on the Videos page
@@ -44,8 +47,8 @@ export function practice({ forget, players, clean, guard, miss, now, say, stop, 
         coach(req);
         const code = clean((await body(req)).code);
         if (!players.has(code)) throw stop(400, 'No such player');
-        for (const k of await store().list(`practice/${code}/`)) await store().remove(k);
         await forget(code);
+        for (const k of await store().list(`practice/${code}/`)) await store().remove(k);
         say(res, 200, { ok: true });
       },
     },

@@ -1,7 +1,8 @@
 <header id="top" class="band paint">
   <h1>Video library</h1>
-  <p class="lead">All {{count}} moves and drills in one place. Tap one to watch. Keep it open for 15 seconds and it counts.</p>
+  <p class="lead">All {{count}} moves and drills in one place. Tap one to watch. Keep it open for 15 seconds and it counts. Tap a star to save a favorite.</p>
   {{code}}
 </header>
 <div class="band jumps"><p>Pick a skill</p>{{tabs}}</div>
+<section id="favorites" class="band floor" hidden><h2 tabindex="-1" id="favtitle">My favorites</h2><ul class="library" id="favlist"></ul><p class="foot">Saved on this phone only.</p></section>
 {{groups}}

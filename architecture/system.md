@@ -8,7 +8,7 @@ flowchart TB
     player["<b>Player's phone</b><br/>Public pages"]
     coach["<b>Coach's phone</b><br/>/coach, with a password"]
   end
-  local[("<b>Saved on the phone</b><br/>Code, progress, drills waiting<br/>to send, offline pages")]
+  local[("<b>Saved on the phone</b><br/>Code, progress, favorites, drills<br/>waiting to send, offline pages")]
 
   subgraph railway["Railway: one Node process"]
     server["<b>server.mjs</b><br/>Pages and files"]

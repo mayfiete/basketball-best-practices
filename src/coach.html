@@ -18,6 +18,10 @@
   </form>
   <p id="say" role="status"></p>
   <section id="practice" hidden>
+    <h2>Who's committing</h2>
+    <p>Players in order of how many different days they practiced on their own. Ten drills in one day is one day. Ties go to the player active in more weeks. Videos don't count, and days you marked have their own column. It's what each phone reported, so trust your own eyes too.</p>
+    <div class="acts" role="group" aria-label="How far back"><button id="lrecent" aria-pressed="true">Last 4 weeks</button><button id="lseason" aria-pressed="false">All season</button></div>
+    <div class="scroll"><table class="wide"><thead><tr><th>Player</th><th>Days on own</th><th>Weeks active</th><th>Days you marked</th><th>Last day</th></tr></thead><tbody id="lrows"></tbody></table></div>
     <h2>Who practiced what</h2>
     <p>A drill counts when a player finishes it in the workout, or when you mark it here. A video counts after 15 seconds. Players show up by code only.</p>
     <h3>This week</h3>
@@ -35,7 +39,7 @@
   </section>
   <section id="examples" hidden>
     <h2>Example videos</h2>
-    <p>Pick a skill and choose a clip from your phone. It shows on the site right away, and anyone with the site's address can watch it.</p>
+    <p>Pick a skill and choose a clip from your phone. It shows on the site right away, and anyone with the site's address can watch it. Once a player with a code presses play, the clip is locked, so you can't replace or remove it by accident.</p>
     <p class="mind">No other players on camera without the league's approval.</p>
     <p id="count"></p>
     {{spots}}
@@ -54,6 +58,8 @@
 <dialog id="room" aria-labelledby="roomname"><header><b id="roomname"></b><button id="roomclose">Cancel</button></header><video id="try" controls playsinline></video>
 <div class="inner"><p id="roomsay" role="status"></p><ul id="roomfix" hidden><li>For this clip: pick it again, tap <b>Options</b> on the photo screen, and choose <b>Most Compatible</b>.</li><li>For new clips: open Settings, then Camera, then Formats, and choose <b>Most Compatible</b>.</li></ul>
 <progress id="sent" max="100" value="0" hidden></progress><div class="acts"><button id="put" class="watch">Put it on the site</button><button id="other">Pick another clip</button></div></div></dialog>
+<dialog id="takedown" aria-labelledby="takename"><header><b id="takename"></b><button id="takeclose">Cancel</button></header>
+<form class="inner" id="takeform"><p>Use this when someone in the clip shouldn't be, or a parent asks. It deletes the clip for good, for everyone.</p><label class="field" for="taketype">Type the skill's name to take it down<input id="taketype" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="takesay"></label><p id="takesay" role="status"></p><div class="acts"><button id="takego">Take it down</button></div></form></dialog>
 <script src="coach.js"></script>
 </body>
 </html>

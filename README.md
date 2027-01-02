@@ -1,6 +1,6 @@
 # Basketball best practices
 
-A simple, phone-first website for a youth basketball team. Players learn the moves, follow a workout and watch example videos. The coach can add videos and see who practiced.
+A simple, phone-first website for a youth basketball team. Players learn the moves, follow a workout and watch example videos. The coach can add videos and see who's putting in the work.
 
 It runs on [Node](https://nodejs.org) alone: no packages to install, no framework and no database.
 
@@ -13,7 +13,7 @@ It runs on [Node](https://nodejs.org) alone: no packages to install, no framewor
 - [Change what's on the page](#change-whats-on-the-page)
 - [The look, and how to reuse it](#the-look-and-how-to-reuse-it)
 - [On a phone](#on-a-phone)
-- [Using the features](#using-the-features): videos, advanced section, practice table, weekly drills, homework
+- [Using the features](#using-the-features): videos and favorites, advanced section, leaderboard, practice table, weekly drills, homework
 - [Put it on Railway](#put-it-on-railway)
 - [Settings](#settings)
 - [Tests](#tests)
@@ -28,9 +28,9 @@ It runs on [Node](https://nodejs.org) alone: no packages to install, no framewor
 | `/dribbling` | The six numbered moves, the Build Your Bag recording with the sequences on screen, drills, and an advanced section players unlock | No |
 | `/shooting`, `/passing`, `/defense`, `/cardio` | Cues, rules and drills for each skill | No |
 | `/workout` | Walks one player with a ball and a hoop through 30 minutes of drills, one at a time | No |
-| `/videos` | Every example video in one place | No |
+| `/videos` | Every example video in one place, with a star to save favorites | No |
 | `/style` | Every color, size and piece of the design, ready to copy | No |
-| `/coach` | Private: upload example videos, and see and mark practice | Storage and a password |
+| `/coach` | Private: a leaderboard of who's practicing, example videos, and practice to see and mark | Storage and a password |
 | Homework form, on `/dribbling` | Players send in what they did | The coach page, plus player codes |
 | Weekly drills and watched checks, on `/workout` and `/videos` | Follow one player by code | The coach page, plus player codes |
 
@@ -106,11 +106,12 @@ Styles and scripts are placed inside each page, which means fewer trips on a wea
 
 | Page | Browser scripts from `src/` |
 | --- | --- |
-| Dribbling | `player`, `track`, `video`, `unlock`, `homework` |
-| Shooting, Passing, Defense, Cardio | `track`, `video` |
-| Workout | `track`, `video`, `code`, `workout` |
-| Videos | `track`, `video`, `code`, `library` |
-| Coach | `clip`, `coach` |
+| Home | `install` |
+| Dribbling | `player`, `track`, `favorites`, `video`, `unlock`, `homework` |
+| Shooting, Passing, Defense, Cardio | `track`, `favorites`, `video` |
+| Workout | `track`, `favorites`, `video`, `code`, `workout` |
+| Videos | `track`, `favorites`, `video`, `code`, `library` |
+| Coach | `clip`, `board`, `coach` |
 
 The build also writes `site.webmanifest`, which lets a phone install the site, and `sw.js`, the service worker that keeps a copy of the pages on the phone. The copy's name comes from what's in the pages, so a changed page means a new copy.
 
@@ -122,7 +123,7 @@ Each server file has one job:
 | --- | --- |
 | `server.mjs` | Serves `dist/`, with gzip, caching, and byte ranges so phones can skip around in the recording. Sends `/api/` calls on. Starts the clean-up. |
 | `homework.mjs` | The center of the API. Reads the settings, decides what's on, handles sign-in and homework, and joins the three files below. |
-| `examples.mjs` | The coach's example videos |
+| `examples.mjs` | The coach's example videos, and the lock on ones players have started |
 | `practice.mjs` | What each player practiced and watched |
 | `assign.mjs` | Levels, and each player's six drills for the week |
 | `s3.mjs` | Talks to the bucket, and signs upload forms and viewing links |
@@ -140,12 +141,12 @@ Everything is JSON. A route that's turned off answers 404, except the three stat
 | `GET /api/homework` | Anyone | Says if the form is on, and its limits |
 | `GET /api/practice` | Anyone | Says if practice tracking is on |
 | `POST /api/homework` | Player code | Saves an entry, and can return a video upload form |
-| `POST /api/practice` | Player code | Saves drills done and videos watched. With no items, it just checks the code. |
+| `POST /api/practice` | Player code | Saves drills done, videos watched and clips started. With no items, it just checks the code. |
 | `POST /api/watched` | Player code | Lists the videos that player has watched |
 | `POST /api/assigned` | Player code | Gives that player's drills for the week |
 | `POST /api/coach/sign-in`, `/sign-out` | Coach password to sign in | Starts or ends a session |
 | `GET /api/coach` | Coach | Everything the coach page shows |
-| `POST /api/coach/example`, `/example/done`, `/example/remove` | Coach | Starts an upload, finishes it, or removes a clip |
+| `POST /api/coach/example`, `/example/done`, `/example/remove` | Coach | Starts an upload, finishes it, or removes a clip. A locked clip answers 409, unless the removal says it's for privacy. |
 | `POST /api/coach/practice`, `/practice/clear` | Coach | Marks or unmarks a drill, or deletes one player's practice records and level |
 | `POST /api/coach/level` | Coach | Sets a player's level |
 | `POST /api/coach/video`, `/delete` | Coach | Gives a link to a homework video, or deletes a video or entry |
@@ -156,7 +157,9 @@ The bucket is the only lasting store on the server side. For everything but vide
 
 | Kept in the bucket | File name | Kept for |
 | --- | --- | --- |
-| Example clips | `examples/SKILL/TIME-RANDOM.mp4` | Until the coach replaces or removes it |
+| Example clips | `examples/SKILL/TIME-RANDOM.mp4` | Until the coach replaces it, removes it or takes it down |
+| Clip locks | `locked/SKILL/TIME-RANDOM`. No player's code in it. | As long as the clip |
+| Clips started | `started/SKILL/TIME-RANDOM/CODE-DATE` | 150 days, or until the clip goes or the player is cleared |
 | Homework entries | `homework/wWEEK/CODE/TIME-RANDOM-WHAT.THEY.DID` | 150 days |
 | Homework videos | `videos/wWEEK/CODE/TIME-RANDOM.mp4` (or `mov`, `webm`, `3gp`) | 30 days, or `VIDEO_DAYS` |
 | Practice | `practice/CODE/SKILL/KIND-DATE`. The kind is `d` for done, `v` for video watched, `c` for marked by the coach. | 150 days |
@@ -172,6 +175,7 @@ These stay on the player's own device, in the browser's `localStorage`:
 | --- | --- |
 | `player-code` | The code typed on the Workout or Videos page |
 | `to-send` | Practice waiting for a signal |
+| `favorites` | Starred videos |
 | `workout` | How many workouts are finished, and the place in the current one |
 | `bag-progress-1` | Ticks in the advanced section |
 | `bag-code`, `bag-week` | The last code and week used on the homework form |
@@ -280,7 +284,7 @@ The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License,
 
 **With no signal.** After one visit with a signal, every public page opens without one, and the workout runs. Finished drills wait on the phone and go to Coach later. The recording, example videos and the week's drill list still need a signal. When there is a signal, the newest page always wins. If the site takes more than 3 seconds to answer, the phone shows its own copy.
 
-**On the home screen.** On an iPhone, open the site in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome, then use the menu to add it to the home screen. An iPhone keeps the home screen app's saved data apart from Safari's, so a player types their code once more there.
+**On the home screen.** The site can be saved on a phone like an app, with its own icon and no browser bars. The home page has a "Put this on your phone" section: a button on Android in Chrome, and the steps on an iPhone. It hides once the site is open from the home screen. An iPhone keeps the home screen app's saved data apart from Safari's, so a player types their code once more there.
 
 To change the icon, replace the three files in `src/icons/` and keep their names and sizes. Keep the picture inside the middle 80%, because Android trims the edges.
 
@@ -290,12 +294,20 @@ To change the icon, replace the three files in `src/icons/` and keep their names
 
 Every skill has its own spot, and the library at `/videos` lists them all by itself. There are two ways to fill it, and an uploaded clip wins over a pasted link.
 
-**Upload a clip.** Open `/coach`, sign in, pick the skill and choose a clip from your phone. It goes straight to your private bucket and shows on the site, with no code change. Replace or remove it there too. It stays until you do.
+**Upload a clip.** Open `/coach`, sign in, pick the skill and choose a clip from your phone. It goes straight to your private bucket and shows on the site, with no code change. Replace or remove it there too, until a player starts watching it.
 
 - It takes an `.mp4` or `.mov` with H.264 video, which plays on iPhone, Android and computers. The page looks inside each clip first. If it's HEVC, the iPhone's High Efficiency format, the page doesn't upload it, and says how to pick it again as Most Compatible.
 - 30 seconds or less is easiest to follow, but longer is fine, up to 400 MB.
 - The place, phone and date saved in a clip are blanked before it leaves your phone.
 - The bucket stays private. The site gives each viewer a link that lasts an hour. Anyone with the site's address can still watch, so no other players on camera without the league's approval.
+
+**Locked clips.** Once a player presses play on your clip, Replace and Remove go away, and the page says how many players have started it. It can still go with **Take down for privacy**, which asks you to type the skill's name. Use that when someone in the clip shouldn't be, or a parent asks.
+
+- Only players who have put their code in can lock a clip.
+- Clips from before this was added lock if a player watched them on a later day than the upload.
+- Pasted links don't lock.
+
+**Favorites.** The star beside each video, and on the video itself, saves it to "My favorites" at the top of the Videos page. Favorites stay on that phone, and need no code.
 
 **Paste a link.** Put a YouTube link, or an https link to an `.mp4` or `.webm`, in `content/videos.json` and push to `main`:
 
@@ -309,9 +321,20 @@ It starts locked. A player ticks the basics in `gate`, then each level opens whe
 
 Each drill credits where Stephen Curry has shown or described it, or says that it's our own step. Keep that up when you add one.
 
+### Who's committing
+
+The leaderboard at the top of `/coach` is only for you. Players never see it. It puts players in order of how many different days they practiced on their own, in the last 4 weeks (this one and the three before it) or all season.
+
+- Ten drills in one day is one day, so showing up beats cramming.
+- Ties go to the player active in more weeks, then the one with more days you marked.
+- Watching videos doesn't count. Days you marked yourself have their own column.
+- "All season" goes back 150 days at most, because older records are deleted.
+
+It shows what each phone reported. A drill counts when its clock runs out, which doesn't prove anyone did it.
+
 ### Who practiced what
 
-The table at the top of `/coach` shows which drills each player has practiced and which videos they've watched. Pick a player to see every drill, or the whole team. Mark drills yourself after practice, for one player or everyone, and undo a mark if you slip.
+The tables under that show which drills each player has practiced and which videos they've watched. Pick a player to see every drill, or the whole team. Mark drills yourself after practice, for one player or everyone, and undo a mark if you slip.
 
 It fills in by itself when a player types their code on the Workout or Videos page. The Videos page also puts a check under each video that player has watched. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
 
@@ -410,7 +433,8 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 | --- | --- |
 | `site.test.mjs` | The content, links, menu, keyboard use and labels, page size, file serving, use with no signal, the home screen files, and no em-dashes |
 | `homework.test.mjs` | The form, sign-in, refusals, clean-up, and storage signatures against Amazon's own examples |
-| `examples.test.mjs` | Adding, replacing and removing clips, and the check of each clip's format |
+| `examples.test.mjs` | Adding, replacing, removing and locking clips, and the check of each clip's format |
+| `board.test.mjs` | The order of the leaderboard |
 | `practice.test.mjs` | Saving practice, who can see it, and deleting it |
 | `assign.test.mjs` | The weekly picks, full weeks and levels |
 
@@ -425,6 +449,7 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 | `/coach` says not found on the live site | Read the service's log. It lists the settings still needed. |
 | The homework form doesn't show | The log says `Homework form: off`. Check the coach page is on, `PLAYER_CODES` is set, and every code has 6 to 12 characters. |
 | `localhost:3000` shows this site after you've stopped it | That's the copy your browser kept. Clear the site data for `localhost`, or ignore it. |
+| A clip has no Replace or Remove | A player has started watching it, so it's locked. Use **Take down for privacy** if it has to go. |
 | A clip won't upload, but the coach page works | Check that the bucket's CORS setting has the site's exact address |
 | A clip is refused as High Efficiency (HEVC) | Pick it again as Most Compatible. The page shows how. |
 | `Too many tries` | Wait 15 minutes |

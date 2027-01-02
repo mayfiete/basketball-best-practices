@@ -84,11 +84,12 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
     const old = (at, days) => now() - at > days * DAY;
     for (const k of await store.list('videos/')) { const v = readVideo(k); if (v && old(v.at, videoDays)) await store.remove(k); }
     for (const k of await store.list('homework/')) { const e = read(k); if (e && old(e.at, LIMITS.entryDays)) await store.remove(k); }
+    await show.sweep(); // before the practice records it reads are gone
     await done.sweep();
   }
 
-  const show = examples({ store, now, say, stop, body, coach });
-  const done = practice({ forget: c => given.forget(c), players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
+  const show = examples({ store, now, say, stop, body, coach, watched: async () => (await done.list()).filter(r => r.kind === 'v') });
+  const done = practice({ start: (...a) => show.start(...a), forget: async c => { await show.forget(c); await given.forget(c); }, players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
   const given = assignments({ players, done, dayOk: done.dayOk, who: done.who, now, say, stop, body, coach, clean, store: () => store });
   const OPEN = ['POST /api/coach/sign-in', 'POST /api/coach/sign-out', 'GET /api/coach', ...Object.keys(show.routes)]; // work without the homework form
   const routes = {
@@ -132,7 +133,7 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
 
     async 'GET /api/coach'(req, res) {
       coach(req);
-      const shown = { on, clips: await show.clips(), maxClip: show.max };
+      const shown = { on, clips: await show.clips(), locked: await show.locks(), maxClip: show.max };
       if (!on) return say(res, 200, shown);
       const day = new URL(req.url, 'http://x').searchParams.get('day');
       const [entries, videos, practiced, assigned] = await Promise.all([store.list('homework/'), store.list('videos/'), done.list(), given.table(day)]);

@@ -11,16 +11,16 @@
     if (!r.ok) throw Object.assign(Error(d.error || 'That didn\'t go through. Try again in a minute.'), { status: r.status });
     return d;
   };
-  const same = (a, b) => a.skill === b.skill && a.kind === b.kind && a.day === b.day;
+  const same = (a, b) => a.skill === b.skill && a.kind === b.kind && a.day === b.day && a.clip === b.clip;
   let busy = false;
   const tracker = globalThis.tracker = {
     on: false,
     get code() { return load('player-code', ''); },
     async sign(code) { await post({ code }); save('player-code', code); save('to-send', []); },
     leave() { save('player-code', ''); save('to-send', []); },
-    add(skill, kind) {
+    add(skill, kind, more) {
       if (!tracker.on || !tracker.code || !skill) return;
-      const all = load('to-send', []), item = { skill, kind, day: today() };
+      const all = load('to-send', []), item = { skill, kind, day: today(), ...more };
       if (!all.some(x => same(x, item))) save('to-send', [...all, item].slice(-200));
       tracker.flush();
     },

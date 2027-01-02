@@ -251,7 +251,7 @@ const nav = here => {
   return `<nav class="menu" aria-label="Site">${MENU.map(([name, to, id]) => `<a href="${to}"${id === on ? ` aria-current="${skill ? 'true' : 'page'}"` : ''}>${name}</a>`).join('')}</nav>${skill ? `<nav class="menu skillrow" aria-label="Skills">${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</nav>` : ''}`;
 };
 const fill = {
-  css, icon, app, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'video', 'unlock', 'homework'),
+  css, icon, app, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'favorites', 'video', 'unlock', 'homework'),
   levels, strip, moves, howTo, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
   tests, checkTitle: esc(practice.check.title), checkNote: esc(practice.check.note),
   advTitle: esc(advanced.title), advIntro: esc(advanced.intro), advFine: esc(advanced.fine), advRoutine: esc(advanced.routine), advDone: esc(advanced.done),
@@ -291,17 +291,17 @@ const library = {
   groups: LIBRARY.map((l, i) => `<section id="${l.id}" class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(l.title || l.group)}</h2><ul class="library">${skills.filter(s => s.group === l.group).map(s => `<li>${spotFor(s.id, s.name, s.name)}</li>`).join('')}</ul><p class="foot"><a href="${l.to}">Read the steps</a>${l.id !== 'rebounding' && workout.videos.some(v => v.group === l.group) ? ` <a href="/workout#${l.id}">Steps for the solo drills</a>` : ''}</p></section>`).join('\n'),
 };
 const site = {
-  index: framed({ title: SITE, nav: nav('index'), extra: MOVED, body: into(src('home'), {
+  index: framed({ title: SITE, nav: nav('index'), extra: `${MOVED}<script>${script('install')}</script>`, body: into(src('home'), {
     tiles: PAGES.map(p => `<li><a href="/${p.id}">${picture(p.id)}<h2>${esc(p.title)}</h2><p>${esc(p.tile)}</p></a></li>`).join(''),
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
     promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
   }) }),
-  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('track', 'video', 'code', 'library')}</script>`, body: into(src('videos'), library) }),
+  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('track', 'favorites', 'video', 'code', 'library')}</script>`, body: into(src('videos'), library) }),
   workout: framed({ title: `${esc(workout.title)} | ${SITE}`, about: esc(workout.line), nav: nav('workout'), motto: esc(workout.motto), body: into(src('workout'), training),
-    extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'video', 'code', 'workout')}</script>` }),
+    extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'favorites', 'video', 'code', 'workout')}</script>` }),
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({
-    title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('track', 'video')}</script>`,
+    title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('track', 'favorites', 'video')}</script>`,
     body: into(src('skill'), { title: esc(p.title), line: esc(p.line), picture: picture(p.id), jumps: jumps(p), more: more(p), cuesTitle: esc(p.cuesTitle || 'Remember'), cuesNote: p.cuesNote ? `<p>${esc(p.cuesNote)}</p>` : '', cuesArt: CUE_ART[p.id] || '', cues: bullets(p.cues), rules: bullets(p.rules), drills: drillsFor[p.id] }),
   })])),
 };
@@ -325,7 +325,7 @@ export function build() {
   for (const [name, page] of Object.entries(site)) writeFileSync(at(`dist/${name}.html`), page);
   for (const p of pages) writeFileSync(at(`dist/${p.f}`), p.page);
   writeFileSync(at('dist/coach.html'), readFileSync(at('src/coach.html'), 'utf8').replace('{{spots}}', () => spots).replace('{{css}}', () => fill.css + readFileSync(at('src/coach.css'), 'utf8')));
-  writeFileSync(at('dist/coach.js'), ['clip', 'coach'].map(f => readFileSync(at(`src/${f}.js`), 'utf8').replace(/^export /gm, '')).join('\n'));
+  writeFileSync(at('dist/coach.js'), ['clip', 'board', 'coach'].map(f => readFileSync(at(`src/${f}.js`), 'utf8').replace(/^export /gm, '')).join('\n'));
   // The pages and what they need, for the phone to keep. Any change to them gives the copy a new name.
   const names = [...Object.keys(site), ...pages.map(p => p.f.slice(0, -5))], parts = ['fonts', 'icons'].flatMap(d => readdirSync(at(`src/${d}`)).filter(f => /\.(woff2|png)$/.test(f)).map(f => `${d}/${f}`));
   const files = [...names.map(n => `${n}.html`), ...parts, 'site.webmanifest'], hash = createHash('sha256');

@@ -5,8 +5,8 @@ import { ENV, fakeBucket, site } from './fake-bucket.mjs';
 import { readClip } from './src/clip.js';
 
 /* ---------- the coach's uploads ---------- */
-async function signedIn(t) {
-  const box = await fakeBucket(t), s = await site(t, { ...box.env, COACH_PASSWORD: ENV.COACH_PASSWORD });
+async function signedIn(t, more) {
+  const box = await fakeBucket(t), s = await site(t, { ...box.env, COACH_PASSWORD: ENV.COACH_PASSWORD, ...more });
   const head = { cookie: (await s.call('/api/coach/sign-in', { password: ENV.COACH_PASSWORD })).head.get('set-cookie').split(';')[0] };
   const coach = (what, body) => s.call(`/api/coach/example${what}`, body, head);
   const send = async ({ url, fields }, size) => {
@@ -69,6 +69,56 @@ test('only the coach can change clips, and the clean-up never touches them', asy
   for (const what of ['', '/done', '/remove']) assert.equal((await call(`/api/coach/example${what}`, { skill: 'move-1', size: 5 })).status, 401);
   await homework.sweep();
   assert.ok(box.files.has(key));
+});
+
+/* ---------- clips players have started ---------- */
+const today = (back = 0) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10).replaceAll('-', '');
+async function team(t) {
+  const s = await signedIn(t, { PLAYER_CODES: ENV.PLAYER_CODES });
+  const start = (code, skill, clip) => s.call('/api/practice', { code, items: [{ skill, kind: 's', day: today(), clip }] });
+  const view = async () => (await fetch(`${s.base}/api/coach`, { headers: s.head })).json();
+  return { ...s, start, view, has: p => [...s.box.files.keys()].filter(k => k.startsWith(p)) };
+}
+
+test('a clip a player has started can\'t be replaced or removed, except for privacy', async t => {
+  const { call, coach, put, start, view, has } = await team(t), id = await put('move-3');
+  assert.deepEqual((await view()).locked, {});
+  assert.equal((await start('NOPE99', 'move-3', id)).status, 400);
+  for (const clip of ['20200101T000000Z-00000000', '../x', 7]) await start('TEST22', 'move-3', clip);
+  assert.deepEqual(has('locked/'), [], 'only a clip that is there can be started');
+  for (const c of ['TEST22', 'TEST22', 'TEST33']) assert.equal((await start(c, 'move-3', id)).status, 200);
+  const v = await view();
+  assert.deepEqual([v.locked, v.practiced], [{ 'move-3': 2 }, []], 'two players, and pressing play is not practice');
+  assert.equal((await coach('', { skill: 'move-3', size: 50 })).status, 409);
+  for (const privacy of [undefined, false, 'true']) assert.equal((await coach('/remove', { skill: 'move-3', privacy })).status, 409);
+  assert.equal((await call('/api/coach/example/remove', { skill: 'move-3', privacy: true })).status, 401, 'players can\'t');
+  assert.equal(has('examples/').length, 1);
+  assert.equal((await coach('/remove', { skill: 'move-3', privacy: true })).status, 200);
+  assert.deepEqual([...has('examples/'), ...has('locked/'), ...has('started/')], [], 'nothing is left behind');
+  await put('move-3');
+  assert.deepEqual((await view()).locked, {}, 'a new clip starts unlocked');
+});
+
+test('a clip started while its replacement uploads stays', async t => {
+  const { coach, send, put, start, has } = await team(t), first = await put('move-3');
+  await new Promise(r => setTimeout(r, 1100));
+  const { id, upload } = await coach('', { skill: 'move-3', size: 50 });
+  await send(upload, 50);
+  await start('TEST22', 'move-3', first);
+  const r = await coach('/done', { skill: 'move-3', id });
+  assert.deepEqual([r.status, has('examples/')], [409, [`examples/move-3/${first}.mp4`]]);
+});
+
+test('a lock outlives the players\' records, and covers clips watched before locks existed', async t => {
+  const { box, call, head, homework, view, has } = await team(t);
+  for (const k of ['examples/move-1/20200101T000000Z-00000000.mp4', `practice/TEST22/move-1/v-${today(3)}`, `examples/move-2/${today()}T000000Z-00000000.mp4`, `practice/TEST22/move-2/v-${today(1)}`]) box.files.set(k, 0);
+  box.files.set(`started/move-1/20200101T000000Z-00000000/TEST33-${today(151)}`, 0);
+  assert.deepEqual((await view()).locked, { 'move-1': 2 }, 'a video watched before the upload was something else');
+  await homework.sweep();
+  assert.deepEqual(has('started/'), []);
+  assert.equal((await call('/api/coach/practice/clear', { code: 'TEST22' }, head)).status, 200);
+  assert.deepEqual((await view()).locked, { 'move-1': 0 });
+  assert.ok(!has('').some(k => k.includes('TEST22')), 'nothing about a cleared player stays');
 });
 
 /* ---------- looking inside a clip ---------- */

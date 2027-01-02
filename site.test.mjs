@@ -245,6 +245,13 @@ test('the site can go on a home screen', async t => {
   assert.ok(!/manifest|sw\.js/.test(read('dist/coach.html')));
 });
 
+test('the leaderboard is only on the coach page, and its clips and favorites have what they need', () => {
+  for (const [n, p] of Object.entries(pages)) assert.ok(!/commitment|Who's committing/.test(p), n);
+  assert.match(read('dist/coach.html'), /Who's committing/);
+  assert.match(read('dist/coach.js'), /function commitment/);
+  for (const n of ['videos', 'workout', ...NAMES]) assert.ok(pages[n].indexOf('globalThis.favorites') < pages[n].indexOf('favorites.star('), n);
+});
+
 test('the menu and the player bar stay clear of a notch', () => {
   const css = read('src/style.css');
   for (const rule of [/\nnav\{[^}]*/, /\n#bar\{[^}]*/]) for (const side of ['left', 'right']) assert.ok(css.match(rule)[0].includes(`safe-area-inset-${side}`), `${rule} ${side}`);

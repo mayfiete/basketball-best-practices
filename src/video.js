@@ -9,6 +9,8 @@
     clearTimeout(watched);
     $('audio')?.pause();
     $('screenname').textContent = name;
+    screen.querySelector('.fav')?.remove();
+    $('screenclose').before(favorites.star(skill, name));
     $('screenlink').hidden = !youtube;
     if (navigator.onLine === false) {
       $('screenlink').hidden = true;
@@ -19,7 +21,12 @@
     if (youtube) {
       $('screenlink').href = `https://www.youtube.com/watch?v=${youtube}`;
       box.replaceChildren(Object.assign(document.createElement('iframe'), { src: `https://www.youtube-nocookie.com/embed/${youtube}?playsinline=1&rel=0`, title: name, allowFullscreen: true }));
-    } else box.replaceChildren(Object.assign(document.createElement('video'), { src: file, controls: true, playsInline: true }));
+    } else {
+      const v = Object.assign(document.createElement('video'), { src: file, controls: true, playsInline: true });
+      const [, clip] = /^\/api\/examples\/[^/]+\/([^/]+)$/.exec(file) || [];
+      if (clip) v.addEventListener('play', () => tracker.add(skill, 's', { clip }), { once: true }); // Coach can't pull a clip someone has started
+      box.replaceChildren(v);
+    }
     screen.showModal();
   });
   $('screenclose').addEventListener('click', () => screen.close());

@@ -10,7 +10,7 @@
     return r;
   }
   const tell = (text, wrong = false) => { $('say').textContent = text; $('password').setAttribute('aria-invalid', wrong); if (wrong) $('password').focus(); };
-  const door = shut => { $('signin').hidden = !shut; $('examples').hidden = $('out').hidden = shut; $('board').hidden = $('practice').hidden = shut || !data.on; if (shut && $('room').open) $('room').close(); };
+  const door = shut => { $('signin').hidden = !shut; $('examples').hidden = $('out').hidden = shut; $('board').hidden = $('practice').hidden = shut || !data.on; if (shut) for (const d of ['room', 'takedown']) if ($(d).open) $(d).close(); };
 
   function draw() {
     const of = (code, w) => data.entries.filter(e => e.code === code && e.week === w);
@@ -66,7 +66,7 @@
     data = await ask(`/api/coach?day=${local(new Date()).replaceAll('-', '')}`);
     week ||= data.entries?.[0]?.week || 1;
     tell(''); door(false); spots();
-    if (data.on) { draw(); drills(); }
+    if (data.on) { draw(); leaders(); drills(); }
   }
 
   /* ---------- who practiced what ---------- */
@@ -75,12 +75,22 @@
   const pretty = d => d ? new Date(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Not yet';
   const last = list => list.reduce((a, r) => r.day > a ? r.day : a, '');
   const count = (list, by) => new Set(list.map(by)).size;
+  // Opens one player's drills, from either table
+  const see = (code, ...before) => make('th', {}, ...before, make('button', { textContent: code, onclick: () => { who = code; $('psay').textContent = ''; drills(); $('pname').scrollIntoView(); } }));
+  let back = 4; // weeks on the leaderboard, or 0 for all season
+  function leaders() {
+    const { of, rows } = commitment(data.players.map(p => p.code), data.practiced, local(new Date()).replaceAll('-', ''), back), td = text => make('td', { textContent: text });
+    $('lrecent').setAttribute('aria-pressed', back > 0); $('lseason').setAttribute('aria-pressed', !back);
+    $('lrows').replaceChildren(...rows.map(r => make('tr', { className: r.days ? '' : 'none' }, see(r.code, make('span', { className: 'place', textContent: r.days ? r.place : '-' })), td(r.days), td(`${r.weeks} of ${of}`), td(r.marked), td(pretty(r.last)))));
+  }
+  $('lrecent').addEventListener('click', () => { back = 4; leaders(); });
+  $('lseason').addEventListener('click', () => { back = 0; leaders(); });
   function drills() {
     const all = [...document.querySelectorAll('#examples [data-skill]')].map(li => ({ ...li.dataset, group: li.parentElement.previousElementSibling.textContent }));
     const td = (...kids) => make('td', {}, ...kids), did = r => r.kind !== 'v', saw = r => r.kind === 'v';
     $('prows').replaceChildren(...data.players.map(({ code }) => {
       const mine = data.practiced.filter(r => r.code === code);
-      return make('tr', {}, make('th', {}, make('button', { textContent: code, onclick: () => { who = code; $('psay').textContent = ''; drills(); $('pname').scrollIntoView(); } })),
+      return make('tr', {}, see(code),
         td(`${count(mine.filter(did), r => r.skill)} of ${all.length}`), td(`${count(mine.filter(saw), r => r.skill)} of ${all.length}`), td(pretty(last(mine))));
     }));
     $('aneed').textContent = data.assigned[0]?.need;
@@ -90,7 +100,7 @@
       };
       const s = make('select', { onchange: () => level(+s.value) }, ...data.levels.map((name, i) => new Option(`${i + 1}. ${name}`, i + 1)));
       s.value = a.level; s.setAttribute('aria-label', `Level for ${a.code}`);
-      return make('tr', {}, make('th', {}, make('button', { textContent: a.code, onclick: () => { who = a.code; $('psay').textContent = ''; drills(); $('pname').scrollIntoView(); } })), td(s), td(`${a.drills.filter(d => d.done).length} of ${a.drills.length}`),
+      return make('tr', {}, see(a.code), td(s), td(`${a.drills.filter(d => d.done).length} of ${a.drills.length}`),
         td(a.ready ? make('button', { className: 'up', textContent: `Ready! Move to ${a.level + 1}`, onclick: () => level(a.level + 1) }) : `${a.full} of ${a.need}`));
     }));
     const one = data.assigned.find(a => a.code === who);
@@ -127,19 +137,37 @@
     const all = [...document.querySelectorAll('#examples [data-skill]')], has = li => data.clips[li.dataset.skill] || 'link' in li.dataset;
     $('count').textContent = `${all.filter(has).length} of ${all.length} skills have a video.`;
     for (const li of all) {
-      const { skill, name } = li.dataset, id = data.clips[skill];
+      const { skill, name } = li.dataset, id = data.clips[skill], locked = id && skill in data.locked, n = data.locked[skill];
       const choose = make('button', { textContent: id ? 'Replace' : 'Add a clip', onclick: () => { spot = li.dataset; $('pick').value = ''; $('pick').click(); } });
       choose.setAttribute('aria-label', `${id ? 'Replace the clip for' : 'Add a clip for'} ${name}`);
-      const acts = make('div', { className: 'acts' }, choose);
+      const acts = make('div', { className: 'acts' }, ...(locked ? [] : [choose]));
       if (id) acts.prepend(make('button', { className: 'watch', textContent: 'Watch', onclick: () => play(name, `/api/examples/${skill}/${id}`) }));
-      if (id) acts.append(sure('Remove', () => change(skill, 'remove', {}, 'Removed.')));
-      li.replaceChildren(make('div', {}, make('b', { textContent: name }), make('small', { textContent: news[skill] || (id ? `Your clip from ${day(id)}` : 'link' in li.dataset ? 'Showing a pasted link' : 'No video yet') })), acts);
+      if (locked) { const b = make('button', { textContent: 'Take down for privacy', onclick: () => takedown(li.dataset) }); b.setAttribute('aria-label', `Take down ${name} for privacy`); acts.append(b); }
+      else if (id) acts.append(sure('Remove', () => change(skill, 'remove', {}, 'Removed.')));
+      li.replaceChildren(make('div', {}, make('b', { textContent: name }), make('small', { textContent: news[skill] || (id ? `Your clip from ${day(id)}${locked ? `. Locked: ${n > 1 ? `${n} players have` : 'a player has'} started watching.` : ''}` : 'link' in li.dataset ? 'Showing a pasted link' : 'No video yet') })), acts);
     }
   }
   async function change(skill, what, more, done) {
     try { await ask(`/api/coach/example/${what}`, { skill, ...more }); news = { [skill]: done }; await open(); }
-    catch (x) { news = { [skill]: x.message }; if (what === 'done') throw x; spots(); }
+    catch (x) { news = { [skill]: x.message }; if (what === 'done') throw x; await open().catch(() => {}); spots(); }
   }
+  // A locked clip can still go when someone's privacy needs it. Typing the name keeps it from being a slip.
+  let taking;
+  function takedown(d) {
+    taking = { skill: d.skill, name: d.name.replace(/^\d+\. /, '') }; // the six moves start with their number
+    $('takename').textContent = `Take down: ${taking.name}`; $('taketype').value = ''; $('takesay').textContent = '';
+    $('takedown').showModal(); $('taketype').focus();
+  }
+  const plain = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  $('takeclose').addEventListener('click', () => $('takedown').close());
+  $('takeform').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (plain($('taketype').value.replace(/^\s*\d+\. /, '')) !== plain(taking.name)) { $('takesay').textContent = `That doesn't match. Type: ${taking.name}`; $('taketype').focus(); return; }
+    $('takego').disabled = true; $('takesay').textContent = 'Taking it down...';
+    try { await ask('/api/coach/example/remove', { skill: taking.skill, privacy: true }); news = { [taking.skill]: 'Taken down.' }; $('takedown').close(); await open(); }
+    catch (x) { if ($('takedown').open) $('takesay').textContent = x.message; else tell(x.message); }
+    finally { $('takego').disabled = false; }
+  });
   const room = (text, ready, fix = false) => { $('roomsay').textContent = text; $('put').hidden = $('try').hidden = !ready; $('roomfix').hidden = !fix; $('other').hidden = false; };
   const size = n => n < 1048576 ? 'under 1 MB' : `${Math.round(n / 1048576)} MB`;
   $('pick').addEventListener('change', async () => {
@@ -197,7 +225,7 @@
   $('out').addEventListener('click', async () => {
     // Still signed in? Then say so, or the next person on this phone gets in
     try { await ask('/api/coach/sign-out', {}); } catch (x) { tell(`You're still signed in. ${x.message}`); scrollTo(0, 0); return; }
-    tell(''); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('arows').replaceChildren(); $('pweek').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true);
+    tell(''); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('lrows').replaceChildren(); $('arows').replaceChildren(); $('pweek').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true);
   });
   $('close').addEventListener('click', () => $('screen').close());
   $('screen').addEventListener('close', () => { $('player').removeAttribute('src'); $('player').load(); });
