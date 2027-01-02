@@ -54,3 +54,13 @@ test('practice records are deleted after 150 days, and newer ones stay', async t
   await homework.sweep();
   assert.deepEqual([...box.files.keys()], [`practice/TEST22/mikan/d-${day(149)}`]);
 });
+
+test('deleting everything for a player takes their homework and videos too, and nobody else\'s', async t => {
+  const box = await fakeBucket(t), { base, call } = await site(t, { ...ENV, ...box.env }), at = '20270101T000000Z-00000000';
+  const all = c => [`practice/${c}/mikan/d-${day()}`, `level/${c}/2-${day()}`, `homework/w1/${c}/${at}-pound`, `homework/w12/${c}/${at}-pound`, `videos/w1/${c}/${at}.mp4`, `videos/w3/${c}/${at}.mov`];
+  for (const k of [...all('TEST22'), ...all('TEST33')]) box.files.set(k, 0);
+  assert.equal((await call('/api/coach/practice/clear', { code: 'TEST22' })).status, 401);
+  assert.equal(box.files.size, 12);
+  assert.equal((await call('/api/coach/practice/clear', { code: 'TEST22' }, { cookie: await sign(base) })).status, 200);
+  assert.deepEqual([...box.files.keys()].sort(), all('TEST33').sort());
+});

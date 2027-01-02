@@ -31,7 +31,7 @@ flowchart LR
   clip --> s3["<b>Seen by</b> anyone on the site"]
 
   s1 --> d1["<b>Practice:</b> deleted after 150 days<br/><b>Level:</b> kept until changed, or 150 days<br/>once the code is off the list and practice is gone<br/>Coach can clear a player any time"]
-  s2 --> d2["<b>Entry:</b> deleted after 150 days<br/><b>Video:</b> deleted after 30 days, or VIDEO_DAYS<br/>Coach can delete either any time"]
+  s2 --> d2["<b>Entry:</b> deleted after 150 days<br/><b>Video:</b> deleted after 30 days, or VIDEO_DAYS<br/>Coach can delete one, or clear a player, any time"]
   s3 --> d3["Kept until Coach<br/>replaces or removes it.<br/><b>Once locked:</b> only a<br/>privacy takedown"]
   s4 --> d4["<b>Who started it:</b> deleted after 150 days<br/><b>The lock:</b> kept as long as the clip"]
 

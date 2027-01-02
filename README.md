@@ -149,7 +149,7 @@ Everything is JSON. A route that's turned off answers 404, except the three stat
 | `POST /api/coach/sign-in`, `/sign-out` | Coach password to sign in | Starts or ends a session |
 | `GET /api/coach` | Coach | Everything the coach page shows |
 | `POST /api/coach/example`, `/example/done`, `/example/remove` | Coach | Starts an upload, finishes it, or removes a clip. A locked clip answers 409, unless the removal says it's for privacy. |
-| `POST /api/coach/practice`, `/practice/clear` | Coach | Marks or unmarks a drill, or deletes one player's practice records and level |
+| `POST /api/coach/practice`, `/practice/clear` | Coach | Marks or unmarks a drill, or deletes everything for one player: practice, level, homework and videos |
 | `POST /api/coach/level` | Coach | Sets a player's level |
 | `POST /api/coach/video`, `/delete` | Coach | Gives a link to a homework video, or deletes a video or entry |
 
@@ -162,8 +162,8 @@ The bucket is the only lasting store on the server side. For everything but vide
 | Example clips | `examples/SKILL/TIME-RANDOM.mp4` | Until the coach replaces it, removes it or takes it down |
 | Clip locks | `locked/SKILL/TIME-RANDOM`. No player's code in it. | As long as the clip |
 | Clips started | `started/SKILL/TIME-RANDOM/CODE-DATE` | 150 days, or until the clip goes or the player is cleared |
-| Homework entries | `homework/wWEEK/CODE/TIME-RANDOM-WHAT.THEY.DID` | 150 days |
-| Homework videos | `videos/wWEEK/CODE/TIME-RANDOM.mp4` (or `mov`, `webm`, `3gp`) | 30 days, or `VIDEO_DAYS` |
+| Homework entries | `homework/wWEEK/CODE/TIME-RANDOM-WHAT.THEY.DID` | 150 days, or until the player is cleared |
+| Homework videos | `videos/wWEEK/CODE/TIME-RANDOM.mp4` (or `mov`, `webm`, `3gp`) | 30 days, or `VIDEO_DAYS`, or until the player is cleared |
 | Practice | `practice/CODE/SKILL/KIND-DATE`. The kind is `d` for done, `v` for video watched, `c` for marked by the coach. | 150 days |
 | Levels | `level/CODE/LEVEL-DATE` | Until it changes or the player is cleared. Once the code is off `PLAYER_CODES`, it goes when it's over 150 days old and no practice is left. |
 
@@ -343,7 +343,7 @@ The tables under that show which drills each player has practiced and which vide
 
 It fills in by itself when a player types their code on the Workout or Videos page. The Videos page also puts a check under each video that player has watched. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
 
-It needs the [coach page](#turn-on-the-coach-page) and [`PLAYER_CODES`](#the-homework-form). That turns on the homework form too. Players are only codes here as well. Practice records are deleted after 150 days. You can delete one player's practice records and level any time. Homework is deleted one entry at a time.
+It needs the [coach page](#turn-on-the-coach-page) and [`PLAYER_CODES`](#the-homework-form). That turns on the homework form too. Players are only codes here as well. Practice records are deleted after 150 days. Pick a player and **Delete everything** removes their practice, level, homework and videos for good. Do it before you take their code out of `PLAYER_CODES`. A video still uploading at that moment can land afterward, and the clean-up deletes it with the other old videos. You can also delete homework one entry at a time.
 
 ### Drills for the week
 

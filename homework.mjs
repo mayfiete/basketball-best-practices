@@ -89,7 +89,14 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   }
 
   const show = examples({ store, now, say, stop, body, coach, watched: async () => (await done.list()).filter(r => r.kind === 'v') });
-  const done = practice({ start: (...a) => show.start(...a), forget: async c => { await show.forget(c); await given.forget(c); }, players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
+  // Everything about one player, except practice, which the caller deletes last. Videos go before entries, so a try that
+  // fails partway leaves the entry on the coach page.
+  async function forget(code) {
+    await show.forget(code);
+    await given.forget(code);
+    for (const kind of ['videos/', 'homework/']) for (const k of await store.list(kind)) if (k.split('/')[2] === code) await store.remove(k);
+  }
+  const done = practice({ start: (...a) => show.start(...a), forget, players, clean, guard, miss, now, say, stop, body, coach, store: () => store });
   const given = assignments({ players, done, dayOk: done.dayOk, who: done.who, now, say, stop, body, coach, clean, store: () => store });
   const OPEN = ['POST /api/coach/sign-in', 'POST /api/coach/sign-out', 'GET /api/coach', ...Object.keys(show.routes)]; // work without the homework form
   const routes = {

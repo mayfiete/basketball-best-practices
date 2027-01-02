@@ -125,7 +125,8 @@
       group = d.group;
       return [make('tr', { className: 'group' }, make('th', { textContent: group, colSpan: 5 })), row];
     }));
-    $('pclear').replaceChildren(...(who ? [sure(`Delete everything for ${who}`, async () => { try { await ask('/api/coach/practice/clear', { code: who }); await open(); } catch (x) { $('psay').textContent = x.message; drills(); } })] : []));
+    $('pclearnote').hidden = !who;
+    $('pclear').replaceChildren(...(who ? [sure(`Delete everything for ${who}`, async () => { try { await ask('/api/coach/practice/clear', { code: who }); $('psay').textContent = `Everything for ${who} is deleted.`; await open(); } catch (x) { $('psay').textContent = x.message; drills(); } })] : []));
   }
   $('pwho').addEventListener('change', () => { who = $('pwho').value; $('psay').textContent = ''; drills(); });
   $('pday').addEventListener('change', () => data && drills());
