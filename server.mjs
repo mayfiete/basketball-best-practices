@@ -37,6 +37,8 @@ export const makeServer = homework => createServer((req, res) => {
     'content-type': TYPES[extname(path)] || 'application/octet-stream', 'accept-ranges': 'bytes', etag: tag,
     'cache-control': extname(path) === '.html' ? 'no-cache' : 'public, max-age=3600',
     'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
+    // No other site can put these pages in a frame, or point their links somewhere else
+    'content-security-policy': "base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
     ...(path === COACH && coachHead(homework.storage)),
   };
   if (req.headers['if-none-match'] === tag) return end(304, head);
