@@ -91,10 +91,11 @@
     if (on) { ends = Date.now() + left * 1000; timer = setInterval(tick, 200); } else speak('');
     wake(on); time();
   }
+  const showMine = on => { $('mine').hidden = $('wmine').hidden = !on; };
   function show(which) {
     $('stage').hidden = which !== 'stage'; $('finish').hidden = which !== 'finish';
     for (const id of ['top', 'plan', 'safe', 'drills']) $(id).hidden = which !== 'start';
-    $('mine').hidden = which !== 'start' || !mine.length;
+    showMine(which === 'start' && mine.length > 0);
     scrollTo({ top: 0, behavior: 'instant' });
   }
   function begin(from, m = picked) {
@@ -138,7 +139,7 @@
   // This week's drills, one from each category. The server picks them, so they're the same on every phone.
   async function list() {
     $('wlistsay').textContent = '';
-    if (!tracker.on || !tracker.code) { mine = []; $('mine').hidden = true; return; }
+    if (!tracker.on || !tracker.code) { mine = []; showMine(false); return; }
     try {
       await tracker.flush();
       const r = await tracker.assigned(), left = r.drills.filter(d => !d.done);
@@ -152,9 +153,9 @@
       }));
       $('mgo').lastChild.textContent = !left.length ? 'Do them again' : left.length < r.drills.length ? `Start the ${left.length} you have left` : 'Start your drills';
       $('mfoot').textContent = `${r.drills.length - left.length} of ${r.drills.length} done this week. Full weeks finished at this level: ${r.full}.${r.ready ? ' You\'re ready for the next level. Ask Coach!' : ''}`;
-      if ($('stage').hidden && $('finish').hidden) $('mine').hidden = false;
+      if ($('stage').hidden && $('finish').hidden) showMine(true);
     } catch (x) {
-      if (!mine.length) $('mine').hidden = true;
+      if (!mine.length) showMine(false);
       $('wlistsay').textContent = `Your drills for the week didn't load. ${x.message} The workouts below still work.`;
     }
   }

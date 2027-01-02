@@ -225,7 +225,7 @@ const more = p => [
   p.steps && `<section id="steps" class="band"><h2>${esc(p.stepsTitle)}</h2><ol class="rows" id="how">${p.steps.map((s, i) => `<li><div><h3>${p.stepsInOrder ? `${i + 1}. ` : ''}${esc(s.name)}</h3>${s.when ? `<p>${esc(s.when)}</p>` : ''}</div><div class="drill">${steps(s)}<p class="fix">${esc(s.fix)}</p></div></li>`).join('')}</ol>${p.sources ? `<p class="foot">Checked against ${p.sources.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}. The drill counts are ours.</p>` : ''}</section>\n`,
   p.misses && `<section id="misses" class="band floor"><h2>${esc(p.missesTitle)}</h2><ul class="rows">${p.misses.map(m => `<li><h3>${esc(m.name)}</h3><p>${esc(m.how)}</p></li>`).join('')}</ul></section>\n`,
 ].filter(Boolean).join('');
-const jumps = p => p.steps ? `<div class="band jumps"><a class="btn" href="#cues">${esc(p.cuesTab)}</a><a class="btn" href="#steps">${esc(p.stepsTab)}</a><a class="btn" href="#misses">${esc(p.missesTab)}</a><a class="btn" href="#rules">Rules to know</a><a class="btn" href="#drills">Drills</a></div>\n` : '';
+const jumps = p => p.steps ? `<div class="band jumps"><p>On this page</p><a class="btn" href="#cues">${esc(p.cuesTab)}</a><a class="btn" href="#steps">${esc(p.stepsTab)}</a><a class="btn" href="#misses">${esc(p.missesTab)}</a><a class="btn" href="#rules">Rules to know</a><a class="btn" href="#drills">Drills</a></div>\n` : '';
 
 const unknown = Object.keys(videos).filter(k => !skills.some(s => s.id === k));
 if (unknown.length) throw Error(`content/videos.json has lines for skills that aren't on the page: ${unknown}`);
@@ -236,7 +236,12 @@ const css = ['tokens', 'style'].map(f => readFileSync(at(`src/${f}.css`), 'utf8'
 const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf8')).join('\n');
 const SITE = 'Basketball Best Practices';
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E";
-const nav = here => `<nav aria-label="Site"><a href="/">Best Practices</a><div>${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</div><span>${[['workout', 'Workout'], ['videos', 'Videos']].map(([to, name]) => `<a href="/${to}"${here === to ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</span></nav>`;
+// The same five links on every page. On a skill page, a second row goes to the other skills.
+const MENU = [['Home', '/', 'index'], ['Workout', '/workout', 'workout'], ['Skills', '/#skills', 'skills'], ['Videos', '/videos', 'videos'], ['Rules', '/#team', 'rules']];
+const nav = here => {
+  const skill = PAGES.some(p => p.id === here), on = skill ? 'skills' : here;
+  return `<nav class="menu" aria-label="Site">${MENU.map(([name, to, id]) => `<a href="${to}"${id === on ? ` aria-current="${skill ? 'true' : 'page'}"` : ''}>${name}</a>`).join('')}</nav>${skill ? `<nav class="menu skillrow" aria-label="Skills">${PAGES.map(p => `<a href="/${p.id}"${p.id === here ? ' aria-current="page"' : ''}>${esc(p.title)}</a>`).join('')}</nav>` : ''}`;
+};
 const fill = {
   css, icon, nav: nav('dribbling'), cues: bullets(PAGES[0].cues), js: script('player', 'track', 'video', 'unlock', 'homework'),
   levels, strip, moves, howTo, rules: bullets(PAGES[0].rules), groups, credit: esc(practice.credit), home, homeTitle: esc(practice.home.title), total,
@@ -274,10 +279,10 @@ if (lost.length) throw Error(`The video library has no section for: ${lost.map(s
 const library = {
   count: skills.length,
   tabs: LIBRARY.map(l => `<a class="btn" href="#${l.id}">${esc(l.title || l.group)}</a>`).join(''),
-  groups: LIBRARY.map((l, i) => `<section id="${l.id}" class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(l.title || l.group)}</h2><ul class="library">${skills.filter(s => s.group === l.group).map(s => `<li>${spotFor(s.id, s.name, s.name)}</li>`).join('')}</ul><p class="foot"><a href="${l.to}">Read the steps</a></p></section>`).join('\n'),
+  groups: LIBRARY.map((l, i) => `<section id="${l.id}" class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(l.title || l.group)}</h2><ul class="library">${skills.filter(s => s.group === l.group).map(s => `<li>${spotFor(s.id, s.name, s.name)}</li>`).join('')}</ul><p class="foot"><a href="${l.to}">Read the steps</a>${l.id !== 'rebounding' && workout.videos.some(v => v.group === l.group) ? ` <a href="/workout#${l.id}">Steps for the solo drills</a>` : ''}</p></section>`).join('\n'),
 };
 const site = {
-  index: framed({ title: SITE, extra: MOVED, body: into(src('home'), {
+  index: framed({ title: SITE, nav: nav('index'), extra: MOVED, body: into(src('home'), {
     tiles: PAGES.map(p => `<li><a href="/${p.id}">${picture(p.id)}<h2>${esc(p.title)}</h2><p>${esc(p.tile)}</p></a></li>`).join(''),
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
     promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),

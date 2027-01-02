@@ -109,10 +109,19 @@ test('home links to every skill page, and every link between pages goes somewher
     assert.equal(new Set(ids).size, ids.length, `ids on ${name} are unique`);
     for (const [, to] of p.matchAll(/<a [^>]*?href="([^"]+)"/g)) {
       if (/^(https:|media\/)/.test(to)) continue;
-      const [, page, hash] = to.match(/^\/(\w+)#(.+)$/) || [];
-      if (page) { assert.ok(pages[page]?.includes(` id="${hash}"`), `${name} links to ${to}`); continue; }
+      const [, page, hash] = to.match(/^\/(\w*)#(.+)$/) || [];
+      if (hash) { assert.ok(pages[page || 'index']?.includes(` id="${hash}"`), `${name} links to ${to}`); continue; }
       assert.ok(['/', '/videos', '/workout'].includes(to) || NAMES.includes(to.slice(1)) || (to[0] === '#' && ids.includes(to.slice(1))), `${name} links to ${to}`);
     }
+  }
+});
+
+test('the menu has the same five links on every page, and shows where you are', () => {
+  for (const [name, p] of Object.entries(pages)) {
+    const menu = p.match(/<nav class="menu" aria-label="Site">(.*?)<\/nav>/)[1], links = [...menu.matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)</g)];
+    assert.deepEqual(links.map(l => l[3]), ['Home', 'Workout', 'Skills', 'Videos', 'Rules'], name);
+    assert.deepEqual(links.filter(l => l[2]).map(l => l[3]), [{ index: 'Home', workout: 'Workout', videos: 'Videos' }[name] || 'Skills'], name);
+    assert.equal(p.includes('aria-label="Skills"'), NAMES.includes(name), `${name}: the skill row is only on skill pages`);
   }
 });
 

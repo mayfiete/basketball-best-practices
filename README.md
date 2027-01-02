@@ -119,7 +119,9 @@ Each player gets six drills a week, one from each skill, on the Workout page onc
 
 Set levels in the table on `/coach`. Everyone starts at level 1. After 3 full weeks at a level, with all six drills practiced, the table says they're ready and gives you a button to move them up. Nobody moves up until you press it. Changing a level changes that player's drills right away, and the count of full weeks starts over from that week.
 
-`levels` on each drill in `content/workout.json` says which levels can get it. `weeksToMoveUp` is the 3. Editing a level's drills can change the current week's picks, so do it on a Sunday night.
+`levels` on each drill in `content/workout.json` says which levels can get it. `weeksToMoveUp` is the 3. Editing a level's drills can change the current week's picks, so do it on a Sunday night. Drills with `"extra": true` only come up in the weekly lists, not in the four 30-minute workouts.
+
+The menu at the top has the same five links on every page: Home, Workout, Skills, Videos and Rules. It's `MENU` in `build.mjs`. Keep it at five so it fits on one line on a phone.
 
 ## The homework form
 
