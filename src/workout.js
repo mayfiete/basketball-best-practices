@@ -161,17 +161,7 @@
   }
   $('mgo').addEventListener('click', () => begin(0, 'mine'));
   $('screen').addEventListener('close', () => $('stage').hidden && setTimeout(list, 300));
-  const known = () => { $('wcodeform').hidden = !!tracker.code; $('wknown').hidden = !tracker.code; $('wknowncode').textContent = tracker.code; };
-  tracker.ready.then(() => { $('wtrack').hidden = !tracker.on; known(); list(); });
-  const codeSay = (text, wrong = false) => { $('wcodesay').textContent = text; $('wcode').setAttribute('aria-invalid', wrong); if (wrong) $('wcode').focus(); };
-  $('wcodeform').addEventListener('submit', async e => {
-    e.preventDefault();
-    const code = $('wcode').value.trim().toUpperCase();
-    if (!code) return codeSay('Type the code Coach gave you.', true);
-    codeSay('Checking...');
-    try { await tracker.sign(code); codeSay(''); $('wcode').value = ''; known(); list(); } catch (x) { codeSay(x.message, true); }
-  });
-  $('wleave').addEventListener('click', () => { tracker.leave(); known(); list(); });
+  codeBox(list);
 
   // A video, a call or a locked phone pauses the clock, so no drill slips by
   document.addEventListener('click', e => e.target.closest('button.watch') && run(false));

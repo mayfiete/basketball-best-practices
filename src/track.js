@@ -24,6 +24,8 @@
       if (!all.some(x => same(x, item))) save('to-send', [...all, item].slice(-200));
       tracker.flush();
     },
+    waiting: () => load('to-send', []),
+    watched: () => post({ code: tracker.code }, 'watched'),
     assigned: () => post({ code: tracker.code, day: today() }, 'assigned'),
     async flush() {
       if (busy || !tracker.on || !tracker.code) return;

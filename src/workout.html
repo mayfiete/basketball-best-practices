@@ -4,11 +4,7 @@
   <p id="wmine" class="acts" hidden><a class="btn" href="#mine">See my drills this week</a></p>
   <div id="begin" class="acts" hidden><button id="wgo" class="go"><span class="tri"></span><span id="wgoname">Start workout 1</span></button><button id="wfresh" class="ghost" hidden>Start from the beginning</button></div>
   <ul class="need">{{need}}</ul>
-  <div id="wtrack" hidden>
-    <form id="wcodeform"><label class="field" for="wcode">Player code, so Coach can see what you did<input id="wcode" autocomplete="off" autocapitalize="characters" maxlength="14" aria-describedby="wcodesay"></label><button>Save</button><p id="wcodesay" role="status"></p></form>
-    <p id="wknown" hidden>Saving for player <b id="wknowncode"></b>. Coach sees the drills you finish and the videos you watch. <button id="wleave">Not you?</button></p>
-    <p id="wlistsay" role="status"></p>
-  </div>
+  {{code}}
 </header>
 <section id="stage" class="band night" hidden aria-label="Workout">
   <div class="dots" aria-hidden="true">{{dots}}</div>

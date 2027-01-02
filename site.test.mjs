@@ -183,7 +183,7 @@ test('every page can be used by keyboard, and every field has a label', () => {
       assert.ok(p.includes(`for="${id}"`) || / aria-label=/.test(tag) || new RegExp(`<label[^>]*><input[^>]* id="${id}"`).test(p), `${id} on ${name} has a label`);
     }
   }
-  assert.match(pages.workout, /id="wcode"[^>]*aria-describedby="wcodesay"/);
+  for (const p of ['workout', 'videos']) assert.match(pages[p], /id="wcode"[^>]*aria-describedby="wcodesay"/, p);
   assert.match(read('dist/coach.html'), /id="password"[^>]*aria-describedby="say"/);
   assert.match(read('dist/coach.html'), /<button id="peek" type="button" aria-controls="password">Show password</, 'showing the password never sends the form');
 });

@@ -25,6 +25,14 @@ test('a player\'s drills and videos are saved once a day, and anything else is r
   assert.equal((await call('/api/practice', { code: 'TEST22', items: Array(41).fill(d) })).status, 413);
 });
 
+test('a player gets back their own watched videos, and nobody else\'s', async t => {
+  const box = await fakeBucket(t), { call } = await site(t, { ...ENV, ...box.env }), send = (code, skill, kind, d = day()) => call('/api/practice', { code, items: [{ skill, kind, day: d }] });
+  await send('TEST22', 'mikan', 'v'); await send('TEST22', 'mikan', 'v', day(1)); await send('TEST22', 'box-out', 'd'); await send('TEST33', 'superman', 'v');
+  assert.deepEqual((await call('/api/watched', { code: 'test 22' })).watched, ['mikan'], 'once each, and a drill isn\'t a video');
+  assert.deepEqual((await call('/api/watched', { code: 'TEST33' })).watched, ['superman']);
+  for (const code of ['NOPE99', '', undefined]) assert.equal((await call('/api/watched', { code })).status, 400);
+});
+
 test('only the coach sees the table, marks drills, undoes a mark and clears a player', async t => {
   const box = await fakeBucket(t), { base, call } = await site(t, { ...ENV, ...box.env }), mark = { codes: ['TEST22', 'TEST33'], skill: 'box-out', day: day() };
   assert.equal((await call('/api/coach/practice', mark)).status, 401);

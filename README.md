@@ -109,7 +109,7 @@ Changing `COACH_PASSWORD` signs everyone out. Spaces before or after it don't co
 
 The table at the top of `/coach` shows which drills each player has practiced and which videos they've watched. Pick a player to see every drill, or the whole team. Mark drills yourself after practice, for one player or everyone, and undo a mark if you slip.
 
-It fills in by itself when a player types their code on the Workout page. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
+It fills in by itself when a player types their code on the Workout or Videos page. The Videos page also puts a check under each video that player has watched. A drill counts when its clock runs out, not when it's skipped. A video counts once it's been open for 15 seconds, on any page. With no signal, it waits on the phone and goes later.
 
 It needs the coach page and `PLAYER_CODES`, below. That turns on the homework form too. Players are only codes here as well. Records are deleted after 150 days, and you can delete one player's any time.
 

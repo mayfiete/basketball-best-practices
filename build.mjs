@@ -155,6 +155,7 @@ const wSecs = workout.seconds, wTotal = wSecs.warm + wSecs.water + wSecs.cool + 
 if (wTotal !== 1800) throw Error(`The workout comes to ${clock(wTotal)}, not 30:00. Change "seconds" in content/workout.json`);
 const wHalf = workout.order.length;
 const training = {
+  code: readFileSync(at('src/code.html'), 'utf8'),
   title: esc(workout.title), line: esc(workout.line), need: bullets(workout.need), safe: bullets(workout.safe),
   dots: workout.mixes[0].map(() => '<i></i>').join(''),
   picks: workout.mixes.map((_, i) => `<button aria-pressed="false">Workout ${i + 1}</button>`).join(''),
@@ -277,6 +278,7 @@ const LIBRARY = [
 const lost = skills.filter(s => !LIBRARY.some(l => l.group === s.group));
 if (lost.length) throw Error(`The video library has no section for: ${lost.map(s => s.id)}`);
 const library = {
+  code: src('code'),
   count: skills.length,
   tabs: LIBRARY.map(l => `<a class="btn" href="#${l.id}">${esc(l.title || l.group)}</a>`).join(''),
   groups: LIBRARY.map((l, i) => `<section id="${l.id}" class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(l.title || l.group)}</h2><ul class="library">${skills.filter(s => s.group === l.group).map(s => `<li>${spotFor(s.id, s.name, s.name)}</li>`).join('')}</ul><p class="foot"><a href="${l.to}">Read the steps</a>${l.id !== 'rebounding' && workout.videos.some(v => v.group === l.group) ? ` <a href="/workout#${l.id}">Steps for the solo drills</a>` : ''}</p></section>`).join('\n'),
@@ -287,9 +289,9 @@ const site = {
     facts: rules.numbers.map(x => `<li><b>${esc(x.n)}</b>${esc(x.what)}</li>`).join(''),
     promise: bullets(rules.promise), game: ruleRows(rules.game), team: ruleRows(rules.team), source: esc(rules.source),
   }) }),
-  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('track', 'video')}</script>`, body: into(src('videos'), library) }),
+  videos: framed({ title: `Video library | ${SITE}`, about: 'Example videos for every move and drill our team works on.', nav: nav('videos'), motto: 'Watch it. Then go try it.', extra: `${SCREEN}<script>${script('track', 'video', 'code', 'library')}</script>`, body: into(src('videos'), library) }),
   workout: framed({ title: `${esc(workout.title)} | ${SITE}`, about: esc(workout.line), nav: nav('workout'), motto: esc(workout.motto), body: into(src('workout'), training),
-    extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'video', 'workout')}</script>` }),
+    extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'video', 'code', 'workout')}</script>` }),
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({
     title: `${esc(p.title)} | ${SITE}`, about: esc(`${p.title} for our team. ${p.line}`), nav: nav(p.id), motto: esc(p.motto), extra: `${SCREEN}<script>${script('track', 'video')}</script>`,

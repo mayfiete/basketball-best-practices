@@ -29,6 +29,10 @@ export function practice({ forget, players, clean, guard, miss, now, say, stop, 
         await Promise.all([...keys].map(k => store().put(k)));
         say(res, 200, { ok: true, saved: keys.size });
       },
+      async 'POST /api/watched'(req, res) { // the videos one player has watched, for the checks on the Videos page
+        const code = who(req, (await body(req)).code), all = (await store().list(`practice/${code}/`)).map(read);
+        say(res, 200, { watched: [...new Set(all.filter(r => r?.kind === 'v').map(r => r.skill))] });
+      },
       async 'POST /api/coach/practice'(req, res) { // mark a drill for some players, or take your own mark back
         coach(req);
         const b = await body(req), codes = Array.isArray(b.codes) ? [...new Set(b.codes.map(clean))] : [];
