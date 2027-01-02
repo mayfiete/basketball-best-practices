@@ -174,7 +174,7 @@ These stay on the player's own device, in the browser's `localStorage`:
 | Key | What it holds |
 | --- | --- |
 | `player-code` | The code typed on the Workout or Videos page |
-| `to-send` | Practice waiting for a signal |
+| `to-send` | Practice waiting for a signal, each with its player's code |
 | `favorites` | Starred videos |
 | `workout` | How many workouts are finished, and the place in the current one |
 | `bag-progress-1` | Ticks in the advanced section |
@@ -203,7 +203,7 @@ A homework video works much the same way, with a form that lasts 20 minutes and 
 
 1. A drill's clock runs out, or a video has been open for 15 seconds.
 2. The phone adds it to `to-send`, then tries to send it.
-3. With no signal it waits, and goes when the phone is back online or the next time the site opens.
+3. With no signal it waits. The phone tries again after 5 seconds, then 15, then 30, then every minute, and right away when the signal or the player comes back. "Not you?" keeps what's waiting, and it still goes to the right player.
 4. The server saves one record for each drill, kind and day. Sending the same thing twice changes nothing.
 
 ### Security and privacy
@@ -283,6 +283,8 @@ The fonts are Big Shoulders Display and Barlow, under the SIL Open Font License,
 ## On a phone
 
 **With no signal.** After one visit with a signal, every public page opens without one, and the workout runs. Finished drills wait on the phone and go to Coach later. The recording, example videos and the week's drill list still need a signal. When there is a signal, the newest page always wins. If the site takes more than 3 seconds to answer, the phone shows its own copy.
+
+**Sound.** The voice and beeps ask an iPhone to play with the silent switch on, from iOS 17. Music playing on the same phone may stop while they're on. "Voice and beeps: off" lets it play again. The code is in `src/sound.js`.
 
 **On the home screen.** The site can be saved on a phone like an app, with its own icon and no browser bars. The home page has a "Put this on your phone" section: a button on Android in Chrome, and the steps on an iPhone. It hides once the site is open from the home screen. An iPhone keeps the home screen app's saved data apart from Safari's, so a player types their code once more there.
 

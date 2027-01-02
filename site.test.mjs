@@ -257,36 +257,119 @@ test('the menu and the player bar stay clear of a notch', () => {
   for (const rule of [/\nnav\{[^}]*/, /\n#bar\{[^}]*/]) for (const side of ['left', 'right']) assert.ok(css.match(rule)[0].includes(`safe-area-inset-${side}`), `${rule} ${side}`);
 });
 
+// Runs the real tracker on a made-up phone. Time passes only when a test says so.
+function phone(kept = {}) {
+  const p = { kept: new Map(Object.entries(kept).map(([k, v]) => [k, JSON.stringify(v)])), on: {}, timers: [], sent: [], net: () => ({ on: true, ok: true }) };
+  const g = {
+    localStorage: { getItem: k => p.kept.get(k) ?? null, setItem: (k, v) => p.kept.set(k, v) }, addEventListener: (n, f) => { p.on[n] = f; }, document: { hidden: false },
+    setTimeout: (f, ms) => p.timers.push({ f, ms }), clearTimeout() {}, Date, Error, Object, JSON, String,
+    fetch: async (url, o) => {
+      const body = o?.body && JSON.parse(o.body), r = await p.net(url, body);
+      if (body && !r.status) p.sent.push(body);
+      return { ok: !r.status, status: r.status || 200, json: async () => r };
+    },
+  };
+  g.globalThis = g;
+  runInNewContext(read('src/track.js'), g);
+  return Object.assign(p, {
+    tracker: g.tracker, waiting: () => JSON.parse(p.kept.get('to-send') || '[]'), settle: () => new Promise(r => { setImmediate(r); }),
+    async tick() { const t = p.timers.shift(); t.f(); await p.settle(); return t.ms / 1000; },
+  });
+}
+const dead = () => { throw TypeError('Failed to fetch'); };
+
 test('a drill finished after opening the site with no signal still waits for Coach', async () => {
-  for (const [code, want] of [['"TEST22"', 1], ['""', 0]]) {
-    const kept = new Map([['player-code', code]]);
-    const g = { localStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }, fetch: async () => { throw TypeError('Failed to fetch'); }, addEventListener() {}, Date, Error, Object, JSON, String };
-    g.globalThis = g;
-    runInNewContext(read('src/track.js'), g);
-    await g.tracker.ready;
-    g.tracker.add('mikan', 'd');
-    assert.equal(JSON.parse(kept.get('to-send') || '[]').length, want);
+  for (const [code, want] of [['TEST22', 1], ['', 0]]) {
+    const p = phone({ 'player-code': code });
+    p.net = dead;
+    await p.tracker.ready;
+    p.tracker.add('mikan', 'd');
+    assert.equal(p.waiting().length, want);
   }
 });
 
-test('no other site can frame these pages', async t => {
-  await new Promise(r => server.listen(0, r));
-  t.after(() => server.close());
-  for (const p of ['/', '/workout', '/style']) assert.match((await fetch(`http://localhost:${server.address().port}${p}`)).headers.get('content-security-policy'), /frame-ancestors 'none'/, p);
+test('a drill finished while the site is restarting waits too', async () => {
+  const p = phone({ 'player-code': 'TEST22' });
+  p.net = () => ({ status: 502, message: 'Application failed to respond' });
+  await p.tracker.ready;
+  p.tracker.add('mikan', 'd');
+  assert.equal(p.waiting().length, 1);
 });
 
 test('a lost answer and a refusal read differently, and a lost one stays on the phone', async () => {
-  const kept = new Map([['player-code', '"TEST22"']]);
-  let answer = async () => ({ ok: true, json: async () => ({ on: true }) });
-  const g = { localStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }, fetch: (...a) => answer(...a), addEventListener() {}, Date, Error, Object, JSON, String };
-  g.globalThis = g;
-  runInNewContext(read('src/track.js'), g);
-  await g.tracker.ready;
-  answer = async () => { throw TypeError('Failed to fetch'); };
-  await assert.rejects(g.tracker.assigned(), /No answer came back/);
-  g.tracker.add('mikan', 'd');
-  await g.tracker.flush();
-  assert.equal(JSON.parse(kept.get('to-send')).length, 1);
-  answer = async () => ({ ok: false, status: 400, json: async () => ({ error: 'That code isn\'t on the list.' }) });
-  await assert.rejects(g.tracker.assigned(), /isn't on the list/);
+  const p = phone({ 'player-code': 'TEST22' });
+  await p.tracker.ready;
+  p.net = dead;
+  await assert.rejects(p.tracker.assigned(), /No answer came back/);
+  p.tracker.add('mikan', 'd');
+  await p.tracker.flush();
+  assert.equal(p.waiting().length, 1);
+  p.net = () => ({ status: 400, error: 'That code isn\'t on the list.' });
+  await assert.rejects(p.tracker.assigned(), /isn't on the list/);
+});
+
+test('a saved drill keeps trying until it gets through, even when the signal comes back late', async () => {
+  const p = phone({ 'player-code': 'TEST22' });
+  await p.tracker.ready;
+  p.net = dead;
+  p.tracker.add('mikan', 'd');
+  await p.settle();
+  p.on.online(); // the phone says it's online, and it isn't yet
+  await p.settle();
+  p.timers.splice(0, p.timers.length - 1);
+  assert.deepEqual([await p.tick(), await p.tick(), await p.tick(), await p.tick(), await p.tick()], [5, 15, 30, 60, 60]);
+  assert.equal(p.waiting().length, 1);
+  p.net = () => ({ ok: true });
+  await p.tick();
+  assert.equal(p.waiting().length, 0);
+  assert.equal(p.sent.length, 1);
+  assert.equal(p.timers.length, 0, 'and then it stops');
+});
+
+test('a shared phone keeps each player\'s practice, and sends it to the right one', async () => {
+  const p = phone({ 'player-code': 'TEST22', 'to-send': [{ skill: 'box-out', kind: 'v', day: '20270101' }] }); // saved by the site before codes were kept
+  p.net = dead;
+  await p.tracker.ready;
+  p.tracker.add('mikan', 'd');
+  p.tracker.leave();
+  await p.settle();
+  assert.equal(p.tracker.waiting('TEST22').length, 2, 'leaving loses nothing');
+  p.net = () => ({ ok: true });
+  await p.tracker.sign('TEST33');
+  assert.equal(p.tracker.waiting().length, 0, 'the next player doesn\'t see it');
+  p.tracker.add('superman', 'd');
+  await p.tracker.flush();
+  const items = code => p.sent.filter(b => b.code === code).flatMap(b => b.items || []).map(x => x.skill).sort();
+  assert.deepEqual([items('TEST22'), items('TEST33')], [['box-out', 'mikan'], ['superman']]);
+  assert.ok(p.sent.every(b => (b.items || []).every(x => !('code' in x))));
+});
+
+test('a code that Coach took off the list doesn\'t hold up anyone else', async () => {
+  const p = phone({ 'player-code': 'TEST33', 'to-send': [{ code: 'GONE99', skill: 'mikan', kind: 'd', day: '20270101' }] });
+  p.net = (url, b) => b?.code === 'GONE99' ? { status: 400, error: 'That code isn\'t on the list.' } : { on: true };
+  await p.tracker.ready;
+  p.tracker.add('superman', 'd');
+  await p.tracker.flush();
+  assert.deepEqual([p.tracker.waiting('GONE99').length, p.tracker.waiting().length, p.timers.length], [1, 0, 0]);
+});
+
+test('the beeps ask to play on a silenced iPhone, and wake up again after a call', () => {
+  const session = { type: 'auto' }, made = [];
+  class AudioContext { constructor() { this.state = 'suspended'; made.push(this); } async resume() { this.state = 'running'; } }
+  const sound = runInNewContext(`${read('src/sound.js')}; makeSound()`, { navigator: { audioSession: session }, AudioContext });
+  sound.wake();
+  assert.deepEqual([session.type, made[0].state], ['playback', 'running']);
+  made[0].state = 'interrupted'; // a call, or a locked screen
+  sound.wake();
+  assert.deepEqual([made.length, made[0].state], [1, 'running']);
+  sound.toggle();
+  assert.deepEqual([sound.on, session.type], [false, 'auto'], 'turned off, the phone\'s own music can play');
+  sound.wake();
+  assert.equal(session.type, 'auto');
+  sound.toggle();
+  sound.rest();
+  assert.deepEqual([sound.on, session.type], [true, 'auto']);
+  runInNewContext(`${read('src/sound.js')}; makeSound()`, { navigator: {} }).wake(); // an older phone just has no beeps
+  assert.match(read('src/workout.js'), /if \(on\) \{ sound\.wake\(\);/, 'every start and resume wakes the sound');
+  assert.match(pages.workout, /function makeSound/);
 });

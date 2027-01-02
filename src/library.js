@@ -1,6 +1,6 @@
 {
   // Puts a check under each video this player has watched, on any phone
-  const say = text => { document.getElementById('wlistsay').textContent = text; };
+  const say = text => { const p = document.getElementById('wlistsay'); if (p.textContent !== text) p.textContent = text; };
   const show = seen => document.querySelectorAll('.library li').forEach(li => {
     li.querySelector('.seen')?.remove();
     if (seen.has(li.querySelector('[data-skill]').dataset.skill)) li.append(Object.assign(document.createElement('p'), { className: 'seen', textContent: '\u2713 Watched' }));
@@ -9,17 +9,17 @@
   async function marks() {
     const code = tracker.on ? tracker.code : '';
     if (code !== whose) { whose = code; seen = new Set(); }
-    say('');
     // What's still waiting on this phone counts too, so a check shows up with no signal
     for (const x of code ? tracker.waiting() : []) if (x.kind === 'v') seen.add(x.skill);
     show(seen);
-    if (!code) return;
+    if (!code) return say('');
     try {
       await tracker.flush();
       const { watched } = await tracker.watched();
-      if (code === whose) show(seen = new Set([...seen, ...watched]));
+      if (code === whose) { show(seen = new Set([...seen, ...watched])); say(''); }
     } catch (x) {
-      if (code === whose) say(`Some check marks didn't load. ${x.message}`);
+      if (code === whose) say(`Some check marks didn't load. ${tracker.lost(x) ? 'They\'ll show up when the signal is back.' : x.message}`);
+      if (tracker.lost(x)) tracker.soon(marks);
     }
   }
   // A star beside every video, and the saved ones together at the top

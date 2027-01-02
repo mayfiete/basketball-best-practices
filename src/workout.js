@@ -19,20 +19,10 @@
   };
   const at = save.at, held = at && mixes[at.mix] && plan(at.mix)[at.i] ? at : null;
   if (!held) delete save.at;
-  let mix = held ? held.mix : save.done % mixes.length, picked = mix, steps = plan(mix), i = 0, left = 0, ends = 0, running = false, sound = true, audio, lock, timer, said;
+  let mix = held ? held.mix : save.done % mixes.length, picked = mix, steps = plan(mix), i = 0, left = 0, ends = 0, running = false, lock, timer, said;
 
   /* ---------- sound ---------- */
-  function beep(pitch, long = .12) {
-    if (!sound || !audio) return;
-    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-    o.frequency.value = pitch; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + long);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + long);
-  }
-  function speak(words) {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    if (sound && words) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(words), { lang: 'en-US' }));
-  }
+  const sound = makeSound(), { beep, speak } = sound;
   const wake = async on => {
     try { if (on) lock = await navigator.wakeLock?.request('screen'); else { await lock?.release(); lock = null; } } catch { /* the screen may dim, and that's all */ }
   };
@@ -88,7 +78,7 @@
     if (on === running) return;
     running = on;
     clearInterval(timer);
-    if (on) { ends = Date.now() + left * 1000; timer = setInterval(tick, 200); } else speak('');
+    if (on) { sound.wake(); ends = Date.now() + left * 1000; timer = setInterval(tick, 200); } else speak('');
     wake(on); time();
   }
   const showMine = on => { $('mine').hidden = $('wmine').hidden = !on; };
@@ -96,12 +86,13 @@
     $('stage').hidden = which !== 'stage'; $('finish').hidden = which !== 'finish';
     for (const id of ['top', 'plan', 'safe', 'drills']) $(id).hidden = which !== 'start';
     showMine(which === 'start' && mine.length > 0);
+    if (which === 'start') sound.rest();
     scrollTo({ top: 0, behavior: 'instant' });
   }
   function begin(from, m = picked) {
     mix = m;
     document.querySelector('.dots').replaceChildren(...ids(m).map(() => document.createElement('i')));
-    try { audio ||= new AudioContext(); audio.resume(); } catch { /* no beeps on this one */ }
+    sound.wake();
     steps = plan(mix);
     show('stage'); running = false; left = 0;
     go(from); run(true);
@@ -134,12 +125,13 @@
   $('wback').addEventListener('click', () => { const s = steps[i]; go(s.kind === 'work' ? i - 1 : steps[i - 1]?.kind === 'work' ? i - 2 : i - 1); });
   $('wstop').addEventListener('click', () => { run(false); choose(picked); show('start'); list(); });
   $('wagain').addEventListener('click', () => { choose(mix === 'mine' ? picked : save.done % mixes.length); show('start'); });
-  $('wsound').addEventListener('click', e => { sound = !sound; if (!sound) speak(''); e.target.setAttribute('aria-pressed', sound); e.target.textContent = `Voice and beeps: ${sound ? 'on' : 'off'}`; });
+  $('wsound').addEventListener('click', e => { sound.toggle(); e.target.setAttribute('aria-pressed', sound.on); e.target.textContent = `Voice and beeps: ${sound.on ? 'on' : 'off'}`; });
   /* ---------- the player's code, when Coach is keeping track ---------- */
   // This week's drills, one from each category. The server picks them, so they're the same on every phone.
+  const listSay = text => { if ($('wlistsay').textContent !== text) $('wlistsay').textContent = text; };
+  const again = () => $('stage').hidden && list(); // never under a running workout, and stopping one calls list anyway
   async function list() {
-    $('wlistsay').textContent = '';
-    if (!tracker.on || !tracker.code) { mine = []; showMine(false); return; }
+    if (!tracker.on || !tracker.code) { mine = []; showMine(false); return listSay(''); }
     try {
       await tracker.flush();
       const r = await tracker.assigned(), left = r.drills.filter(d => !d.done);
@@ -153,10 +145,12 @@
       }));
       $('mgo').lastChild.textContent = !left.length ? 'Do them again' : left.length < r.drills.length ? `Start the ${left.length} you have left` : 'Start your drills';
       $('mfoot').textContent = `${r.drills.length - left.length} of ${r.drills.length} done this week. Full weeks finished at this level: ${r.full}.${r.ready ? ' You\'re ready for the next level. Ask Coach!' : ''}`;
+      listSay('');
       if ($('stage').hidden && $('finish').hidden) showMine(true);
     } catch (x) {
       if (!mine.length) showMine(false);
-      $('wlistsay').textContent = `Your drills for the week didn't load. ${x.message} The workouts below still work.`;
+      listSay(`Your drills for the week didn't load. ${tracker.lost(x) ? 'They\'ll show up when the signal is back.' : x.message} The workouts below still work.`);
+      if (tracker.lost(x)) tracker.soon(again);
     }
   }
   $('mgo').addEventListener('click', () => begin(0, 'mine'));

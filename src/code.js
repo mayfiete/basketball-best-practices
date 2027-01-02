@@ -11,5 +11,10 @@ function codeBox(changed) {
     say('Checking...');
     try { await tracker.sign(code); say(''); $('wcode').value = ''; known(); changed(); } catch (x) { say(x.message, true); }
   });
-  $('wleave').addEventListener('click', () => { tracker.leave(); known(); changed(); });
+  $('wleave').addEventListener('click', async () => {
+    const was = tracker.code, left = () => { if (!tracker.code) say(tracker.waiting(was).length ? `Practice for ${was} is still on this phone. It goes to Coach when there's a signal.` : ''); };
+    tracker.leave(); known(); changed(); left();
+    await tracker.flush();
+    left();
+  });
 }
