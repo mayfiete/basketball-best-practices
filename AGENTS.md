@@ -15,6 +15,7 @@ Before changing anything, read the general rules in `../app-best-practices/PRACT
 
 - Run it locally: `node dev.mjs`, then open `http://localhost:3000`
 - Build and test: `npm test`. Run this before calling work done.
+- Use the site in a real Chrome: `npm run regression`. Run this too when a page, a script or the server changed. See `regression/README.md`.
 
 ## Rules for this app
 

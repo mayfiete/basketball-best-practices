@@ -53,3 +53,12 @@ export async function site(t, env, options) {
   };
   return { homework, base, call };
 }
+
+// A made-up clip, with the same parts as one from a phone and nothing to see in it
+const text = s => [...s].map(c => c.charCodeAt(0)), n32 = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255], zeros = n => Array(n).fill(0);
+const box = (type, ...kids) => { const body = kids.flat(Infinity); return [...n32(body.length + 8), ...text(type), ...body]; };
+export const track = (kind, codec) => box('trak', box('tkhd', zeros(84)), box('meta', text('a phone')), box('mdia', box('hdlr', zeros(8), text(kind), zeros(13)), box('minf', box('stbl', box('stsd', zeros(4), n32(1), box(codec, zeros(20)))))));
+export const film = (...tracks) => new Blob([new Uint8Array([
+  ...box('ftyp', text('qt  '), zeros(4)), ...box('wide'), ...box('mdat', text('picture and sound')),
+  ...box('moov', box('mvhd', zeros(12), n32(600), n32(27000), zeros(80)), tracks, box('meta', text('+37.1-077.1/'))), ...box('uuid', zeros(20)),
+])]);

@@ -446,6 +446,8 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 | `practice.test.mjs` | Saving practice, who can see it, and deleting it |
 | `assign.test.mjs` | The weekly picks, full weeks and levels |
 
+`npm run regression` opens the site in Chrome and uses it like a player and a coach would. It takes about a minute. [Its own page](regression/README.md) lists what it covers and what still needs a real phone. GitHub runs it too, next to `npm test`.
+
 ## Fix common problems
 
 | What you see | What to do |
@@ -467,6 +469,6 @@ The usual `AWS_` names for the storage settings work too, such as `AWS_ACCESS_KE
 - **No player information.** No names, photos, rosters, practice places or schedules. Keep the list of who has which code somewhere private.
 - **No secrets.** Passwords, keys and real codes go in Railway's variables.
 - **No video files.** Use the coach page, or a link in `content/videos.json`.
-- **Every push to `main` updates the live site.** Run `npm test` first.
+- **Every push to `main` updates the live site.** Run `npm test` and `npm run regression` first.
 
 [AGENTS.md](AGENTS.md) has the full list, including the rules for AI tools.
