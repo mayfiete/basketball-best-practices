@@ -137,6 +137,7 @@
   /* ---------- the player's code, when Coach is keeping track ---------- */
   // This week's drills, one from each category. The server picks them, so they're the same on every phone.
   async function list() {
+    $('wlistsay').textContent = '';
     if (!tracker.on || !tracker.code) { mine = []; $('mine').hidden = true; return; }
     try {
       await tracker.flush();
@@ -152,18 +153,22 @@
       $('mgo').lastChild.textContent = !left.length ? 'Do them again' : left.length < r.drills.length ? `Start the ${left.length} you have left` : 'Start your drills';
       $('mfoot').textContent = `${r.drills.length - left.length} of ${r.drills.length} done this week. Full weeks finished at this level: ${r.full}.${r.ready ? ' You\'re ready for the next level. Ask Coach!' : ''}`;
       if ($('stage').hidden && $('finish').hidden) $('mine').hidden = false;
-    } catch { if (!mine.length) $('mine').hidden = true; /* no signal: the workouts below still work */ }
+    } catch (x) {
+      if (!mine.length) $('mine').hidden = true;
+      $('wlistsay').textContent = `Your drills for the week didn't load. ${x.message} The workouts below still work.`;
+    }
   }
   $('mgo').addEventListener('click', () => begin(0, 'mine'));
   $('screen').addEventListener('close', () => $('stage').hidden && setTimeout(list, 300));
   const known = () => { $('wcodeform').hidden = !!tracker.code; $('wknown').hidden = !tracker.code; $('wknowncode').textContent = tracker.code; };
   tracker.ready.then(() => { $('wtrack').hidden = !tracker.on; known(); list(); });
+  const codeSay = (text, wrong = false) => { $('wcodesay').textContent = text; $('wcode').setAttribute('aria-invalid', wrong); if (wrong) $('wcode').focus(); };
   $('wcodeform').addEventListener('submit', async e => {
     e.preventDefault();
     const code = $('wcode').value.trim().toUpperCase();
-    if (!code) return;
-    $('wcodesay').textContent = 'Checking...';
-    try { await tracker.sign(code); $('wcodesay').textContent = ''; $('wcode').value = ''; known(); list(); } catch (x) { $('wcodesay').textContent = x.message; }
+    if (!code) return codeSay('Type the code Coach gave you.', true);
+    codeSay('Checking...');
+    try { await tracker.sign(code); codeSay(''); $('wcode').value = ''; known(); list(); } catch (x) { codeSay(x.message, true); }
   });
   $('wleave').addEventListener('click', () => { tracker.leave(); known(); list(); });
 

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
 import { readFileSync, statSync } from 'node:fs';
 import { endHand, readVideo } from './build.mjs';
 import { createHomework } from './homework.mjs';
@@ -160,4 +161,45 @@ test('The team rules are on the home page, in order', () => {
   assert.equal(at.length, 5);
   assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)));
   assert.ok(!home.includes('Coach is writing these'));
+});
+
+test('every page can be used by keyboard, and every field has a label', () => {
+  for (const [name, p] of Object.entries({ ...pages, coach: read('dist/coach.html') })) {
+    if (name !== 'coach') {
+      const to = p.match(/<a class="skip" href="#([^"]+)"/)?.[1];
+      assert.ok(to && p.includes(` id="${to}"`), `${name} has a way past the menu`);
+    }
+    for (const [tag, id] of p.matchAll(/<(?:input|select)[^>]*? id="([^"]+)"[^>]*>/g)) {
+      if (/ hidden/.test(tag)) continue;
+      assert.ok(p.includes(`for="${id}"`) || / aria-label=/.test(tag) || new RegExp(`<label[^>]*><input[^>]* id="${id}"`).test(p), `${id} on ${name} has a label`);
+    }
+  }
+  assert.match(pages.workout, /id="wcode"[^>]*aria-describedby="wcodesay"/);
+  assert.match(read('dist/coach.html'), /id="password"[^>]*aria-describedby="say"/);
+});
+
+test('nothing comes from another site until someone asks for it', () => {
+  for (const [name, p] of Object.entries(pages)) assert.ok(!/<(script|img|iframe|link|audio|video)\b[^>]*(src|href)="(https?:)?\/\//.test(p), name);
+});
+
+test('no other site can frame these pages', async t => {
+  await new Promise(r => server.listen(0, r));
+  t.after(() => server.close());
+  for (const p of ['/', '/workout', '/style']) assert.match((await fetch(`http://localhost:${server.address().port}${p}`)).headers.get('content-security-policy'), /frame-ancestors 'none'/, p);
+});
+
+test('a lost answer and a refusal read differently, and a lost one stays on the phone', async () => {
+  const kept = new Map([['player-code', '"TEST22"']]);
+  let answer = async () => ({ ok: true, json: async () => ({ on: true }) });
+  const g = { localStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }, fetch: (...a) => answer(...a), addEventListener() {}, Date, Error, Object, JSON, String };
+  g.globalThis = g;
+  runInNewContext(read('src/track.js'), g);
+  await g.tracker.ready;
+  answer = async () => { throw TypeError('Failed to fetch'); };
+  await assert.rejects(g.tracker.assigned(), /No answer came back/);
+  g.tracker.add('mikan', 'd');
+  await g.tracker.flush();
+  assert.equal(JSON.parse(kept.get('to-send')).length, 1);
+  answer = async () => ({ ok: false, status: 400, json: async () => ({ error: 'That code isn\'t on the list.' }) });
+  await assert.rejects(g.tracker.assigned(), /isn't on the list/);
 });

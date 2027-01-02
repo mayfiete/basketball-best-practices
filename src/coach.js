@@ -2,13 +2,14 @@
   const $ = id => document.getElementById(id), make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   let data, week;
   async function ask(path, body) {
-    const res = await fetch(path, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    // No answer isn't a no: the change may have gone through, and every change here is safe to send twice
+    const res = await fetch(path, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => { throw Error('No answer came back, so it may not have saved. Check your signal, then try again. Trying twice is safe.'); });
     const r = await res.json().catch(() => ({}));
     if (res.status === 401 && path !== '/api/coach/sign-in') door(true);
     if (!res.ok) throw Error(r.error || 'That didn\'t work. Try again.');
     return r;
   }
-  const tell = text => { $('say').textContent = text; };
+  const tell = (text, wrong = false) => { $('say').textContent = text; $('password').setAttribute('aria-invalid', wrong); if (wrong) $('password').focus(); };
   const door = shut => { $('signin').hidden = !shut; $('examples').hidden = $('out').hidden = shut; $('board').hidden = $('practice').hidden = shut || !data.on; if (shut && $('room').open) $('room').close(); };
 
   function draw() {
@@ -40,11 +41,13 @@
   function sure(text, go) {
     const b = make('button', { textContent: text });
     let armed;
+    const calm = () => { clearTimeout(armed); armed = 0; b.textContent = text; };
     b.onclick = () => {
       if (armed) { clearTimeout(armed); armed = 0; b.disabled = true; return go(); }
-      b.textContent = 'Tap again to delete';
-      armed = setTimeout(() => { armed = 0; b.textContent = text; }, 4000);
+      b.textContent = `Tap again to ${text === 'Remove' ? 'remove' : 'delete'} for good`;
+      armed = setTimeout(calm, 4000);
     };
+    b.onkeydown = e => { if (e.key === 'Escape' && armed) calm(); };
     return b;
   }
   async function gone(e, what) { try { await ask('/api/coach/delete', { id: e.id, what }); await open(); } catch (x) { tell(x.message); draw(); } }
@@ -187,9 +190,13 @@
 
   $('signin').addEventListener('submit', async e => {
     e.preventDefault();
-    try { await ask('/api/coach/sign-in', { password: $('password').value }); $('password').value = ''; await open(); } catch (x) { tell(x.message); }
+    try { await ask('/api/coach/sign-in', { password: $('password').value }); $('password').value = ''; await open(); } catch (x) { tell(x.message, true); }
   });
-  $('out').addEventListener('click', async () => { await ask('/api/coach/sign-out', {}).catch(() => {}); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('arows').replaceChildren(); $('pweek').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true); });
+  $('out').addEventListener('click', async () => {
+    // Still signed in? Then say so, or the next person on this phone gets in
+    try { await ask('/api/coach/sign-out', {}); } catch (x) { tell(`You're still signed in. ${x.message}`); scrollTo(0, 0); return; }
+    tell(''); data = null; $('rows').replaceChildren(); $('prows').replaceChildren(); $('arows').replaceChildren(); $('pweek').replaceChildren(); $('pdrills').replaceChildren(); $('list').replaceChildren(); door(true);
+  });
   $('close').addEventListener('click', () => $('screen').close());
   $('screen').addEventListener('close', () => { $('player').removeAttribute('src'); $('player').load(); });
   open().catch(x => { if ($('signin').hidden) tell(x.message); });

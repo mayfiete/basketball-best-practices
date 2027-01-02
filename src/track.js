@@ -5,7 +5,8 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private browsing */ } };
   const today = () => { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`; };
   const post = async (body, to = 'practice') => {
-    const r = await fetch(`/api/${to}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    // No answer isn't a no. Sending the same thing twice is safe here, because each record is saved once a day.
+    const r = await fetch(`/api/${to}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => { throw Error('No answer came back. Check your signal, then try again.'); });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(Error(d.error || 'That didn\'t go through. Try again in a minute.'), { status: r.status });
     return d;
