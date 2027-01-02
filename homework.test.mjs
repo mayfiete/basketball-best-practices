@@ -155,3 +155,13 @@ test('a made-up address doesn\'t get around the limit on wrong tries', async t =
   assert.equal((await call('/api/practice', { code: 'TEST22' })).status, 200, 'it opens again after 15 minutes');
   assert.equal((await coach(ENV.COACH_PASSWORD, '10.0.3.1')).status, 200);
 });
+
+test('a request from a page with no address of its own is refused, not called a failed save', async t => {
+  const box = await fakeBucket(t), { call } = await site(t, { ...ENV, ...box.env });
+  for (const origin of ['null', 'nonsense']) {
+    const r = await call('/api/homework', good, { origin });
+    assert.equal(r.status, 403, origin);
+    assert.equal(r.error, 'Wrong site');
+  }
+  assert.equal(box.files.size, 0);
+});

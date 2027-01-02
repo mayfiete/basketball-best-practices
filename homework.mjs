@@ -41,7 +41,8 @@ export function createHomework(env, { now = () => Date.now(), store } = {}) {
   const stop = (status, message) => Object.assign(Error(message), { status });
   async function body(req) {
     if (!/^application\/json\b/.test(req.headers['content-type'] || '')) throw stop(415, 'Send JSON');
-    if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) throw stop(403, 'Wrong site');
+    const from = req.headers.origin; // some pages send the word null, which is no site of ours
+    if (from && (!URL.canParse(from) || new URL(from).host !== req.headers.host)) throw stop(403, 'Wrong site');
     let text = '';
     for await (const part of req) if ((text += part).length > 4000) throw stop(413, 'Too much');
     try { const b = JSON.parse(text); if (b && typeof b === 'object') return b; } catch { /* below */ }
