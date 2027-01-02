@@ -122,3 +122,10 @@ test('pages are small, and only what was built is served', async t => {
   assert.match(await (await fetch(`${base}/style`)).text(), /How this site looks/);
   for (const p of ['/coach', '/README', '/program/', '/content/rules.json', '/build.mjs']) assert.equal((await fetch(base + p)).status, 404, p);
 });
+
+test('The team rules are on the home page, in order', () => {
+  const home = read('dist/index.html'), at = JSON.parse(read('content/rules.json')).promise.map(r => home.indexOf(r.replaceAll("'", '&#39;')));
+  assert.equal(at.length, 5);
+  assert.ok(at.every((x, i) => x > (i ? at[i - 1] : 0)));
+  assert.ok(!home.includes('Coach is writing these'));
+});

@@ -21,7 +21,7 @@ Everything is in `content/`. Edit a file, push to `main`, and the site updates.
 
 | To change | Edit |
 | --- | --- |
-| The game rules and what to bring, on the home page | `content/rules.json`. The team rules box is marked `pending`. Fill in `items` and delete the `pending` line. |
+| The team rules, the game rules and what to bring, on the home page | `content/rules.json` |
 | A skill page: its cues, rules and drills | `content/shooting.json`, `passing.json`, `defense.json`, `cardio.json`. `where` is `home` or `practice`. A new drill also needs a line in `content/videos.json`. |
 | The cues, rules and move how-tos on the dribbling page | `content/dribbling.json` |
 | Dribbling drills and the home plan | `content/practice.json` |
