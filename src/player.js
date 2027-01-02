@@ -6,7 +6,6 @@
   const ICON = { play: 'M7 3v18l15-9z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z' };
   const READY = { tag: 'Get ready', hand: '', rows: [[1, 2, 3, 4, 5, 6]], note: 'Ball, water, a hoop and 4 cones', id: '' };
   let now, lock, dragging = false, started = false, seen = true;
-  document.documentElement.classList.add('js');
 
   const title = x => [x.tag, x.hand].filter(Boolean).join(', ');
   const row = r => { const p = document.createElement('p'); for (const n of r) p.append(Object.assign(document.createElement('i'), { textContent: n, className: `m${n}` })); return p; };

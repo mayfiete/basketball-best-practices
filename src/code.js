@@ -1,9 +1,11 @@
 // The box where a player puts their code in, on the Workout and Videos pages. `changed` runs at the start and whenever the code changes.
 function codeBox(changed) {
   const $ = id => document.getElementById(id);
-  const known = () => { $('wcodeform').hidden = !!tracker.code; $('wknown').hidden = !tracker.code; $('wknowncode').textContent = tracker.code; };
+  const known = () => { document.documentElement.classList.toggle('coded', !!tracker.code); $('wknowncode').textContent = tracker.code; };
   const say = (text, wrong = false) => { $('wcodesay').textContent = text; $('wcode').setAttribute('aria-invalid', wrong); if (wrong) $('wcode').focus(); };
-  tracker.ready.then(() => { $('wtrack').hidden = !tracker.on; known(); changed(); });
+  known();
+  // The box keeps its place while the site says if tracking is on, so nothing below it moves
+  tracker.ready.then(() => { $('wtrack').hidden = !tracker.on; $('wtrack').classList.remove('wait'); known(); changed(); });
   $('wcodeform').addEventListener('submit', async e => {
     e.preventDefault();
     const code = $('wcode').value.trim().toUpperCase();

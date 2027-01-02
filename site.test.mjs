@@ -385,3 +385,17 @@ test('the beeps ask to play on a silenced iPhone, and wake up again after a call
   assert.match(read('src/workout.js'), /if \(on\) \{ sound\.wake\(\);/, 'every start and resume wakes the sound');
   assert.match(pages.workout, /function makeSound/);
 });
+
+test('pages start out the right shape, so nothing jumps while they load', () => {
+  for (const [n, page] of Object.entries(pages)) {
+    const head = page.slice(0, page.indexOf('</head>')), script = head.match(/<script>(document\.documentElement[^<]*)<\/script>/)?.[1];
+    assert.ok(script, `${n} sets its shape in the head`);
+    for (const [saved, want] of [['"TEST22"', ['js', 'coded']], ['""', ['js']], [null, ['js']], ['not json', ['js']]]) {
+      const got = [];
+      runInNewContext(script, { document: { documentElement: { classList: { add: c => got.push(c) } } }, localStorage: { getItem: () => saved } });
+      assert.deepEqual(got, want, `${n} with ${saved}`);
+    }
+  }
+  for (const n of ['workout', 'videos']) assert.match(pages[n], /<div id="wtrack" class="wait">/, `${n} holds a place for the code box`);
+  assert.equal(pages.workout.match(/<li aria-hidden="true">/g).length, 6, 'and for the week\'s six drills');
+});

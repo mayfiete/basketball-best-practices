@@ -1,8 +1,8 @@
 <header id="top" class="band paint">
   <h1>{{title}}</h1>
   <p class="lead">{{line}}</p>
-  <p id="wmine" class="acts" hidden><a class="btn" href="#mine">See my drills this week</a></p>
-  <div id="begin" class="acts" hidden><button id="wgo" class="go"><span class="tri"></span><span id="wgoname">Start workout 1</span></button><button id="wfresh" class="ghost" hidden>Start from the beginning</button></div>
+  <p id="wmine" class="acts"><a class="btn" href="#mine">See my drills this week</a></p>
+  <div id="begin" class="acts"><button id="wgo" class="go"><span class="tri"></span><span id="wgoname">Start workout 1</span></button><button id="wfresh" class="ghost" hidden>Start from the beginning</button></div>
   <ul class="need">{{need}}</ul>
   {{code}}
 </header>
@@ -19,17 +19,17 @@
   <p id="wcount"></p>
   <div class="tools"><button id="wagain">See the next workout</button></div>
 </section>
-<section id="mine" class="band floor" hidden>
+<section id="mine" class="band floor">
   <h2>Your drills this week</h2>
-  <p id="mlevel"></p>
-  <ol class="library" id="mlist"></ol>
-  <div class="acts"><button id="mgo" class="go"><span class="tri"></span>Start your drills</button></div>
+  <p id="mlevel">Getting your drills. One from each skill. Watch it, then practice it. You get new ones every Monday.</p>
+  <ol class="library" id="mlist">{{waiting}}</ol>
+  <div class="acts"><button id="mgo" class="go" disabled><span class="tri"></span>Start your drills</button></div>
   <p class="foot" id="mfoot" role="status"></p>
 </section>
 <section id="plan" class="band">
   <h2>What you'll do</h2>
   <p>Each drill is about a minute and a half. You get 30 seconds before it to read the steps or watch the video. There are four workouts, so the drills keep changing.</p>
-  <div id="wpick" class="acts" hidden role="group" aria-label="Pick a workout">{{picks}}</div>
+  <div id="wpick" class="acts" role="group" aria-label="Pick a workout">{{picks}}</div>
   {{mixes}}
 </section>
 <section id="safe" class="band night">

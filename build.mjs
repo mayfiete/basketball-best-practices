@@ -239,7 +239,9 @@ const script = (...names) => names.map(f => readFileSync(at(`src/${f}.js`), 'utf
 const SITE = 'Basketball Best Practices';
 const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ff7a2b'/%3E%3Cpath d='M1 16h30M16 1v30M5 5q9 11 0 22M27 5q-9 11 0 22' fill='none' stroke='%23131a3a' stroke-width='2'/%3E%3C/svg%3E";
 // What lets a phone put the site on its home screen, and open it with no signal
-const app = '<link rel="manifest" href="/site.webmanifest">\n<link rel="apple-touch-icon" href="/icons/icon-180.png">\n<script>if (\'serviceWorker\' in navigator) addEventListener(\'load\', () => navigator.serviceWorker.register(\'/sw.js\').catch(() => {}));</script>';
+// The script in the head runs before anything is drawn, so the page starts out the right shape instead of jumping into it:
+// js shows the controls that need scripts, and coded means this phone has a player's code saved.
+const app = '<script>document.documentElement.classList.add(\'js\');try{if(JSON.parse(localStorage.getItem(\'player-code\')))document.documentElement.classList.add(\'coded\')}catch{}</script>\n<link rel="manifest" href="/site.webmanifest">\n<link rel="apple-touch-icon" href="/icons/icon-180.png">\n<script>if (\'serviceWorker\' in navigator) addEventListener(\'load\', () => navigator.serviceWorker.register(\'/sw.js\').catch(() => {}));</script>';
 const manifest = {
   name: SITE, short_name: 'Basketball', id: '/', start_url: '/', scope: '/', display: 'standalone', background_color: '#131a3a', theme_color: '#131a3a',
   icons: [192, 512].flatMap(n => ['any', 'maskable'].map(purpose => ({ src: `/icons/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))),
@@ -308,7 +310,7 @@ const site = {
     title: esc(inspiration.title), line: esc(inspiration.line), fine: esc(inspiration.fine),
     groups: inspiration.groups.map((g, i) => `<section class="band${['', ' floor', ' night'][i % 3]}"><h2>${esc(g.title)}</h2><ul class="library">${g.videos.map(inspire).join('')}</ul></section>`).join('\n'),
   }) }),
-  workout: framed({ title: `${esc(workout.title)} | ${SITE}`, about: esc(workout.line), nav: nav('workout'), motto: esc(workout.motto), body: into(src('workout'), training),
+  workout: framed({ title: `${esc(workout.title)} | ${SITE}`, about: esc(workout.line), nav: nav('workout'), motto: esc(workout.motto), body: into(src('workout'), { ...training, waiting: workout.order.map(() => '<li aria-hidden="true"><span>&nbsp;</span><b>&nbsp;</b><p class="mstate">&nbsp;</p><div class="watch"></div></li>').join('') }),
     extra: `${SCREEN}<script type="application/json" id="wdata">${JSON.stringify({ seconds: wSecs, mixes: workout.mixes, warm: workout.warm, water: workout.water, cool: workout.cool }).replace(/</g, '\\u003c')}</script><script>${script('track', 'favorites', 'video', 'code', 'sound', 'workout')}</script>` }),
   dribbling: html,
   ...Object.fromEntries(PAGES.slice(1).map(p => [p.id, framed({

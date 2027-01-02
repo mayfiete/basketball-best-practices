@@ -96,6 +96,7 @@ flowchart LR
 - **Content is apart from code.** Most changes are a one-file edit in `content/`.
 - **Mistakes stop the build.** A missing video line, an impossible dribble sequence or a workout that isn't 30:00 fails with a clear message.
 - **No database.** The few records there are fit in file names in the bucket.
+- **Pages don't jump while they load.** A short script in the head sets `js`, and `coded` when a player's code is saved, before anything is drawn. Parts that wait on the server hold their place.
 - **Extras are off until they're set up.** With no settings at all, the public pages still work.
 - **Videos skip the server.** They go straight between the phone and the bucket.
 

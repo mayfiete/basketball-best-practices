@@ -3,7 +3,6 @@
   const $ = id => document.getElementById(id), KEY = 'workout';
   const { seconds, mixes, warm, water, cool } = JSON.parse($('wdata').textContent);
   const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  document.documentElement.classList.add('js');
   let save = { done: 0 };
   try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* private browsing: it works, it just forgets */ }
   if (!Number.isInteger(save.done) || save.done < 0) save.done = 0;
@@ -90,6 +89,7 @@
     scrollTo({ top: 0, behavior: 'instant' });
   }
   function begin(from, m = picked) {
+    if (!ids(m).length) return;
     mix = m;
     document.querySelector('.dots').replaceChildren(...ids(m).map(() => document.createElement('i')));
     sound.wake();
@@ -115,7 +115,6 @@
     $('wfresh').hidden = !back;
   }
 
-  $('begin').hidden = $('wpick').hidden = false;
   choose(mix);
   document.querySelectorAll('#wpick button').forEach((b, n) => b.addEventListener('click', () => choose(n)));
   $('wgo').addEventListener('click', () => begin(save.at?.mix === picked ? save.at.i : 0));
@@ -143,6 +142,7 @@
           Object.assign(document.createElement('p'), { className: 'mstate', textContent: d.done ? '\u2713 Practiced' : d.watched ? 'Watched. Now practice it.' : 'Not yet' }), b);
         return li;
       }));
+      $('mgo').disabled = false;
       $('mgo').lastChild.textContent = !left.length ? 'Do them again' : left.length < r.drills.length ? `Start the ${left.length} you have left` : 'Start your drills';
       $('mfoot').textContent = `${r.drills.length - left.length} of ${r.drills.length} done this week. Full weeks finished at this level: ${r.full}.${r.ready ? ' You\'re ready for the next level. Ask Coach!' : ''}`;
       listSay('');
